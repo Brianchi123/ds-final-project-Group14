@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${query != null and !query.isEmpty()} ? ${query} + ' - Lookup' : 'Lookup'">Lookup</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body th:classappend="${searched} ? 'has-results' : 'home'">
+
+<main class="wrap">
+    <header class="brand">
+        <a th:href="@{/}" class="logo">Lookup<span class="dot">.</span></a>
+        <p class="tagline">用 Tavily Search API 做的小搜尋引擎</p>
+    </header>
+
+    <form class="search" th:action="@{/}" method="get" role="search">
+        <input type="text" name="q" th:value="${query}" placeholder="輸入關鍵字…"
+               autocomplete="off" autofocus required aria-label="搜尋關鍵字">
+        <button type="submit">搜尋</button>
+    </form>
+
+    <section th:if="${searched}" class="results">
+        <p class="meta" th:if="${results != null and !results.isEmpty()}">
+            「<strong th:text="${query}">query</strong>」共 <span th:text="${results.size()}">0</span> 筆結果
+            （<span th:text="${elapsed}">0</span> 秒）
+        </p>
+
+        <ol th:if="${results != null and !results.isEmpty()}" class="list">
+            <li th:each="r, stat : ${results}" class="item">
+                <span class="num" th:text="${stat.count}">1</span>
+                <div class="body">
+                    <a class="title" th:href="${r.url}" th:text="${r.title}" target="_blank" rel="noopener">title</a>
+                    <div class="url" th:text="${r.url}">url</div>
+                    <p class="snippet" th:if="${!r.content.isEmpty()}" th:text="${r.content}">snippet</p>
+                </div>
+            </li>
+        </ol>
+
+        <div th:if="${message}" class="empty">
+            <p th:text="${message}">沒有找到結果</p>
+        </div>
+    </section>
+</main>
+
+<footer class="foot">Powered by Tavily Search API</footer>
+</body>
+</html>
