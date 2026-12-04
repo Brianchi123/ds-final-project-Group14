@@ -46,6 +46,16 @@ Spring Boot 3.3 + Thymeleaf，套件 `com.example.search`：
 - **測試不能呼叫真的 Tavily 或連網路**：用 Mockito mock `TavilySearchService`，HTML 用 `src/test/resources/` 裡的固定檔案。
 - Tavily 每次搜尋都會扣 credit。開發時要開快取（`cache/`），不要寫迴圈大量呼叫。
 
+## Claude Code 工具
+
+| 類型 | 名稱 | 用途 |
+| --- | --- | --- |
+| MCP | `tavily`（`.mcp.json`） | 實測 Tavily 查詢、查看 raw_content。key 從環境變數 `TAVILY_API_KEY` 讀取，**會扣 credit**，用完就關 |
+| Agent | `ranking-tuner` | 用 10 組測試查詢調整 ScoreConfig，記錄到 `docs/tuning-log.md` |
+| Agent | `regex-checker` | 檢查中英年資 regex 有沒有漏抓或誤抓（樣本在 `src/test/resources/exp-samples.tsv`） |
+| Agent | `llm-eval` | Stage 6：評估 LLM 輸出，產生 `eval/report.md` |
+| Skill | `/code-review`、`/security-review` | 開 PR 前檢查；security-review 特別檢查 API key 有沒有外洩 |
+
 ## 不能做的事
 
 - 不能 commit `secret.properties`、`.env`、`cache/`、任何 API key；key 也不能出現在前端或 log。
