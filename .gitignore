@@ -8,3 +8,11 @@ target/
 *.iml
 .vscode/
 .DS_Store
+
+# 快取與輸出
+cache/
+out/
+
+# Claude Code 個人設定
+CLAUDE.local.md
+.claude/settings.local.json
