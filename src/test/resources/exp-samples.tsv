@@ -1,0 +1,198 @@
+# 年資要求句樣本。欄位：lang	expected	sentence	source
+# 標註規則見 docs/exp-regex-tuning.md。可以新增樣本，不要刪除既有樣本。
+lang	expected	sentence	source
+zh	HIT	管理新聞數位系統 其他條件 1.1~2年以上系統、網路相關工作經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=186921&HIRE_ID=13810027
+zh	HIT	其他條件 具Data Mart 架構設計實務經驗,或至少3年以上數據相關開發經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=497576&HIRE_ID=14801017
+zh	MISS	認養會、課程活動、大型活動皆須參與規劃&執行 協會收入均為捐款來源,薪資無太多調幅空間 薪資視經驗調整:無經驗者起薪$30,000~$32,000 一年以上到二年相關經驗者$32,000~$38,000,可議	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2363619&HIRE_ID=14654853
+zh	HIT	會計專員: 1~2年以上會計經驗,有會計師事務所經驗尤佳	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2289963&HIRE_ID=14860417
+zh	HIT	本科系畢或二年以上助理經驗或準師經驗(有染、洗髮基礎)	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2436107&HIRE_ID=13927177
+zh	HIT	本科系畢或一年以上沙龍助理經驗(有染、洗髮基礎),但缺乏實務經驗者	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2435771&HIRE_ID=13926637
+zh	HIT	三年以上設計工務實務經驗,有商場精裝修經驗優先錄用	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=1058118&HIRE_ID=14473769
+zh	HIT	英文讀寫流利 (需美國管理線合約管理經驗,具3年以上船公司NVO貨代 Inside operation)經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2306009&HIRE_ID=14551653
+zh	HIT	具3年以上業務銷售相關經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=186921&HIRE_ID=13792723
+zh	HIT	•具備2年以上國貿外銷經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=152143&HIRE_ID=14827479
+zh	HIT	具備 2 年以上數位行銷或整合行銷經驗,熟悉跨平台操作與整合行銷實務	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=1236&HIRE_ID=14820753
+zh	HIT	曾任食品相關業別微生物實驗室操作/品質管理,具ISO 17025管理系統執行或維護經驗,且須3年以上微生物檢驗經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=41434&HIRE_ID=14807769
+zh	HIT	有餐廳相關工作經驗二年以上	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=86947&HIRE_ID=14824019
+zh	HIT	具一年以上生鮮肉品分切處理經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=91719&HIRE_ID=12451041
+zh	HIT	需具備攝影記者相關經驗2年以上	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=186921&HIRE_ID=13789193
+zh	HIT	收視率分析 其他條件 1.5年以上傳播媒體工作經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=186921&HIRE_ID=13809713
+zh	HIT	具一年以上飯店櫃檯服務經驗,熟金旭系統者尤佳	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=999732&HIRE_ID=14252683
+zh	HIT	具國際新聞編譯一年以上經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=186921&HIRE_ID=13792697
+zh	HIT	一年以上媒體公關或媒體從業相關工作經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=186921&HIRE_ID=13792727
+zh	HIT	工作經驗三年以上,需含一年以上產品管理或專案管理相關工作經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2453411&HIRE_ID=14805287
+zh	HIT	三年以上會計實務經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=761560&HIRE_ID=14045353
+zh	HIT	三年以上電視或網路節目企劃工作經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=186921&HIRE_ID=13839049
+zh	HIT	具職業小客車以上駕照,具實際駕照一年以上經驗,熟悉手排車操作與機械常識	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=19954&HIRE_ID=14739209
+zh	HIT	正職人員 【必備條件】 • 餐飲經驗: 具備服務熱忱及手搖飲或餐飲外場服務經驗 1 年以上(熟悉吧台出餐節奏與基本收銀)	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2724423&HIRE_ID=14813265
+zh	HIT	具有1年以上銀行系統維運部門工作經驗且能獨立作業者 語言及電腦水準 對網路、系統管理及資訊安全有概念,具有較佳中文寫作能力	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2563989&HIRE_ID=14371643
+zh	HIT	需具中/泰式等異國料理兩年以上炒爐經驗者	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2501547&HIRE_ID=14722375
+zh	HIT	具飯店工作經驗三年以上	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=1189883&HIRE_ID=14857081
+zh	HIT	大學需具2年以上相關工作經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=380383&HIRE_ID=14808243
+zh	HIT	專科學校需具3年以上相關工作經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=380383&HIRE_ID=14808243
+zh	HIT	高職需具7年以上擔任監造工作經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=380383&HIRE_ID=14808243
+zh	HIT	**相關業務工作二年以上 **試用期三個月,期滿6個月依能力再調整經常性薪資	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=1126118&HIRE_ID=14812019
+zh	HIT	具有1年工作經驗者,應附1年以上個人勞保投保紀錄	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=149532&HIRE_ID=14832417
+zh	HIT	或大學畢業具有與擬任工作相當之專業訓練或研究工作一年以上著有成績,或具有與擬任工作有關之重要工作經驗二年以上者	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=51864&HIRE_ID=14776433
+zh	HIT	二年以上電視或網路節目相關工作經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=186921&HIRE_ID=13817411
+zh	HIT	社會工作師:具有二年以上長期照顧服務相關工作經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2395771&HIRE_ID=14776141
+zh	HIT	護理師:具二年以上臨床護理相關工作經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2395771&HIRE_ID=14776141
+zh	HIT	護士:具四年以上臨床護理相關工作經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2395771&HIRE_ID=14776141
+zh	HIT	社會工作相關科、系、所、學位學程畢業:具三年以上長照服務相關工作經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2395771&HIRE_ID=14776141
+zh	HIT	依身心障礙照顧服務資源布建計畫及其各年度身心障礙者服務中心獎(補)助計畫,社會 工作相關系(所)畢業,且從事身心障礙福利服務工作滿2年以上或社會工作實務滿4年以 上	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=578827&HIRE_ID=14811779
+zh	HIT	具內/外科或機構實務工作二年以上(若不符資格者亦可面試洽談,薪資另議)	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=19954&HIRE_ID=14584017
+zh	HIT	錄影現場掌控 其他條件 1.7年以上傳播媒體工作經驗 2.5年以上新聞節目製作經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=186921&HIRE_ID=13810009
+zh	HIT	具有長照服務相關工作經驗至少一年以上(根據「長期照顧服務人員訓練認證繼續教育及登錄辦法」規定) 115年12月12日	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2395771&HIRE_ID=14776137
+zh	HIT	商業直覺:具備5年零售或餐飲數位行銷經驗,能清楚說明「數位動作」 如何直接影響「來客數」	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=3416&HIRE_ID=14856221
+zh	HIT	需具飯店房務一年相關經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=97381&HIRE_ID=14090929
+zh	MISS	AL:已有5-8年經驗者	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=761560&HIRE_ID=14045291
+zh	MISS	廚師需具有6個月以上廚務經驗 *到職日需自備[一年效期供膳體檢表]*	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2216585&HIRE_ID=14858541
+zh	MISS	2021年尾牙,我們抽了11台gogogro	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2338157&HIRE_ID=12227829
+zh	MISS	在台北深耕十六年的時光裡,我們始終堅信,舞蹈教室從來就不只是一個學舞步的場域	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2428969&HIRE_ID=14808229
+zh	MISS	Bureau Veritas必維集團成立於1828年 (以下簡稱BV),為全球首屈一指為客戶提供產品測試、檢驗、認證服務的第三方公證機構	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=14225&HIRE_ID=14789747
+zh	MISS	任職一個完整年度,獎金上看8個月	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=16458&HIRE_ID=12537183
+zh	MISS	能海外出差(一年約在5次以內,出差天數為2周內)	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=49323&HIRE_ID=14846057
+zh	MISS	其它說明:需出差,一年累積時間2個月以內	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=49323&HIRE_ID=14846057
+zh	MISS	預定起聘日期為116年8月1日	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=49116&HIRE_ID=14829851
+zh	MISS	無法出具勞保投保紀錄者,應自行出具就業滿1年之切結書,本處恕不提供格式	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=149532&HIRE_ID=14832417
+zh	MISS	4年度專案執行成果報告彙整與撰寫	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=307013&HIRE_ID=14815679
+zh	MISS	年節獎金:依前一年薪資做計算,總計共年薪 3% 分五節發放	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2569041&HIRE_ID=13813887
+zh	MISS	工作職缺:台北巿停車管理工程處-行政人員 1·薪水33990元.年終1個月(按比例給予)	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2208093&HIRE_ID=14860869
+zh	MISS	【亞曼瑞美式社交舞教室|核心教學與企劃團隊招募】 自 1912 年起,亞曼瑞將具有百年底蘊的國際教學體系帶入世界各地	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2428969&HIRE_ID=14808229
+zh	MISS	~TAJIMAYA Shabu Shabu 但馬家涮涮鍋~ 位於文華精品的TAJIMAYA Shabu Shabu 但馬家涮涮鍋餐廳,連續五年獲米其林餐盤推薦殊榮,擁有神戶和牛進口認證金牌	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2308605&HIRE_ID=14333685
+zh	MISS	與原廠及內部技術團隊協作專案需求 【我們將提供】 1.80年代理商與技術服務經驗	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=153108&HIRE_ID=14673751
+zh	MISS	具新聞、節目或影音內容製作經驗者佳	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=186921&HIRE_ID=14399075
+zh	MISS	具金融保險業相關經驗尤佳	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=497576&HIRE_ID=14801017
+zh	MISS	• 有個人專案、作品或其他有趣經驗者加分	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2728579&HIRE_ID=14832887
+zh	MISS	無相關經驗可,具西餐服務經驗尤佳	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=1189883&HIRE_ID=14857057
+zh	MISS	有相關經驗佳,就算你還沒有經驗也沒關係	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2442347&HIRE_ID=14762513
+zh	MISS	加分條件:具備縫製設備或成衣廠經驗優先考量	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=152143&HIRE_ID=14827479
+zh	MISS	大傳畢業相關科系尤佳,有電視台相關工作經驗者優先考慮	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=186921&HIRE_ID=13926177
+zh	MISS	傳播相關科系畢,無經驗可	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=186921&HIRE_ID=13817121
+zh	MISS	無經驗但學習態度良好者可	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=2529033&HIRE_ID=14102329
+zh	MISS	5無經驗可培訓,有經驗者依學經歷敘薪	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=351287&HIRE_ID=14748355
+zh	MISS	年資不限	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=761560&HIRE_ID=14099219
+zh	MISS	大專以上無經驗可,有經驗者依能力調整起薪	https://job.taiwanjobs.gov.tw/Internet/jobwanted/JobDetail.aspx?EMPLOYER_ID=578867&HIRE_ID=14255927
+zh	HIT	需具備 1 年以上工作經驗	https://www.cake.me/companies/bespo-marketing/jobs/05abf7
+zh	HIT	需具備 2 年以上工作經驗	https://www.cake.me/companies/bespo-marketing/jobs/business-development-manager-09d
+zh	HIT	需具備 3 年以上工作經驗	https://www.cake.me/companies/cake/jobs/business-development-representative-malaysia
+zh	HIT	【代理商實戰經驗】 具備至少 1 年以上廣告、公關、數位行銷或相關產業的業務開發經驗	https://www.cake.me/companies/bespo-marketing/jobs/business-development-manager-09d
+zh	HIT	【具體績效證明】 面試時請提供過去一年以上的具體實績(如:業績達成率、新客戶開發數)或獎金/收入證明	https://www.cake.me/companies/bespo-marketing/jobs/business-development-manager-09d
+zh	MISS	混合遠端工作:滿一年享額外 14 天 Remote Days,讓你在喜歡的地方工作	https://www.cake.me/companies/bespo-marketing/jobs/advertising-public-relations-talent-transition-business-development-specialist-bd-consulta-922
+zh	MISS	不限年資	https://www.cake.me/companies/bespo-marketing/jobs/advertising-public-relations-talent-transition-business-development-specialist-bd-consulta-922
+zh	MISS	績效優良者每年已有多次加薪10000以上之案例	https://www.cake.me/companies/bespo-marketing/jobs/05abf7
+zh	MISS	65萬 ~ 130萬 TWD / 年	https://www.cake.me/companies/bespo-marketing/jobs/advertising-public-relations-talent-transition-business-development-specialist-bd-consulta-922
+zh	MISS	資深產品經理 (保證年薪 1.4M - 2.1M)	https://www.cake.me/companies/bespo-marketing/jobs/advertising-public-relations-talent-transition-business-development-specialist-bd-consulta-922
+zh	MISS	不需要有業務經驗,也不需要一開始就懂口碑行銷	https://www.cake.me/companies/bespo-marketing/jobs/advertising-public-relations-talent-transition-business-development-specialist-bd-consulta-922
+zh	MISS	行銷業務 (一對一培訓、 無經驗可)	https://www.cake.me/companies/cake/jobs/associate-project-manager-2027-2028-management-trainee-program
+zh	MISS	2026 Turing Plan 儲備AI科學家 - 百萬年薪 熱烈開放申請中	https://www.cake.me/companies/cake/jobs/business-development-representative-malaysia
+zh	MISS	Sales / BD / Marketing 實習經驗	https://www.cake.me/companies/bespo-marketing/jobs/advertising-public-relations-talent-transition-business-development-specialist-bd-consulta-922
+en	MISS	A recent graduate with a strong bachelor’s or master’s degree in any discipline, ideally with no more than two years of full-time professional experience	https://www.cake.me/companies/cake/jobs/associate-project-manager-2027-2028-management-trainee-program
+en	HIT	A recent graduate with a strong bachelor’s or master’s degree in any discipline, ideally with more than two years of full-time professional experience	https://www.cake.me/companies/cake/jobs/business-development-representative-malaysia
+en	HIT	A bachelor’s or master’s degree in any discipline, with 2+ years of relevant full-time professional experience	https://www.cake.me/companies/cake/jobs/business-development-representative-jp
+en	HIT	1–5+ years of experience in B2B sales or business development (Sales / BD / AM/ Recruitment Consultant)	https://www.cake.me/companies/cake/jobs/business-development-representative-recruitment-consultant-team-jd-d78
+en	MISS	Acquired 20 top-tier clients within a year and reached 20% market penetration in a specific area	https://www.cake.me/companies/cake/jobs/associate-project-manager-2027-2028-management-trainee-program
+en	MISS	Experience in business development, sales, strategic partnerships, or marketing is a plus	https://www.cake.me/companies/cake/jobs/business-development-representative-jp
+en	HIT	At least 2 years of relevant working experience in digital marketing	https://job-boards.greenhouse.io/appier/jobs/6999346
+en	HIT	1+ years working experience	https://job-boards.greenhouse.io/appier/jobs/1501724
+en	HIT	5+ years experience developing marketing automation strategy and executing campaigns through a marketing automation platform	https://job-boards.greenhouse.io/appier/jobs/8418401
+en	HIT	About 1–3 years of software development experience, with the ability to independently build and ship small to mid-sized systems	https://job-boards.greenhouse.io/appier/jobs/8238768
+en	HIT	7+ years of experience in IT operations or related fields	https://job-boards.greenhouse.io/appier/jobs/8392225
+en	HIT	1+ years of experience in people management	https://job-boards.greenhouse.io/appier/jobs/8392225
+en	HIT	5+ years of experience in IT operations or related fields	https://job-boards.greenhouse.io/appier/jobs/8090549
+en	HIT	1+ years of experience leading a team or project workstream	https://job-boards.greenhouse.io/appier/jobs/8090549
+en	HIT	Minimum 1 year of legal experience at a law firm or as in-house counsel, using Japanese as a working language (experience does not need to be based in Japan)	https://job-boards.greenhouse.io/appier/jobs/4250101
+en	HIT	2–4 years in product roles with demonstrated ownership of requirements, prioritization, and delivery (data-platform, API, or infrastructure products preferred)	https://job-boards.greenhouse.io/appier/jobs/8166843
+en	HIT	5-10 year of experiences in digital media sales	https://job-boards.greenhouse.io/appier/jobs/1499233
+en	HIT	Minimum 4 years of experience in cybersecurity, Dev	https://job-boards.greenhouse.io/appier/jobs/7949831
+en	HIT	5+ years of experience in backend software development, with hands-on SRE / reliability / infrastructure responsibilities	https://job-boards.greenhouse.io/appier/jobs/8045764
+en	HIT	5+ years of experience in software development	https://job-boards.greenhouse.io/appier/jobs/4869920
+en	HIT	2~4 years of hands-on experience in backend software development, particularly with high-performance, high-concurrency systems	https://job-boards.greenhouse.io/appier/jobs/7160226
+en	HIT	3-5+ years of hands-on experience in backend software development , particularly with high-performance, high-concurrency systems	https://job-boards.greenhouse.io/appier/jobs/7033252
+en	HIT	2+ years of experience in building and operating large-scale distributed systems or applications	https://job-boards.greenhouse.io/appier/jobs/8203672
+en	HIT	10+ years of experience in software development	https://job-boards.greenhouse.io/appier/jobs/7058491
+en	HIT	4+ years of industry experience in ad tech , with a focus on performance optimization	https://job-boards.greenhouse.io/appier/jobs/6897205
+en	HIT	3+ years of experience as a Technical PM, ideally in adtech or e-commerce	https://job-boards.greenhouse.io/appier/jobs/8213076
+en	HIT	Relevant BSC degree with 3+ years of experience in a relevant position	https://job-boards.greenhouse.io/appier/jobs/8441277
+en	HIT	Relevant BSc degree with 2 years of experience in a relevant position	https://job-boards.greenhouse.io/appier/jobs/3267291
+en	HIT	5+ years of internet product management, including 3+ years in recommendation / growth strategy , with measurable incremental impact from strategy initiatives you owned	https://job-boards.eu.greenhouse.io/binance/jobs/5002703101
+en	HIT	5+ years of experience in security engineering, software engineering, infrastructure security, or related technical disciplines, with strong hands-on engineering capability	https://job-boards.eu.greenhouse.io/binance/jobs/5030531101
+en	HIT	MSc or PhD in Machine Learning, Computer Vision, Computer Science, or Applied Mathematics, with at least 5 years of relevant industry experience (experience in the content domain is preferred)	https://job-boards.eu.greenhouse.io/binance/jobs/5002683101
+en	HIT	5 years of Android development, with strong Kotlin (coroutines, Flow) and solid Java	https://job-boards.eu.greenhouse.io/binance/jobs/5002607101
+en	HIT	Over 5 years’ Android developer experience	https://job-boards.eu.greenhouse.io/binance/jobs/5002677101
+en	HIT	Minimum 5 years of professional experience in building high-throughput distributed applications	https://job-boards.eu.greenhouse.io/binance/jobs/5008234101
+en	HIT	Minimum 4 years of professional experience in building high-throughput distributed applications	https://job-boards.eu.greenhouse.io/binance/jobs/5002387101
+en	MISS	Currently pursuing a bachelor's degree or a recent graduate with up to 1 year of experience	https://job-boards.eu.greenhouse.io/binance/jobs/5010675101
+en	HIT	1–3 years of experience in risk, controls, compliance, audit or a related area	https://job-boards.eu.greenhouse.io/binance/jobs/5029235101
+en	HIT	5+ year experience in a relevant Data Analyst/ Science position	https://job-boards.eu.greenhouse.io/binance/jobs/5024711101
+en	HIT	5+ years of experience as an AML/CFT compliance officer in the financial sector or a VASP	https://job-boards.eu.greenhouse.io/binance/jobs/5002473101
+en	HIT	5+ years of experience in data development, big data, or data platforms	https://job-boards.eu.greenhouse.io/binance/jobs/5002687101
+en	HIT	8+ years of experience in developing production-ready web applications using Java	https://job-boards.eu.greenhouse.io/binance/jobs/5002661101
+en	HIT	Bachelor's or above in Computer Science or a related AI field preferred, with 3–5 years of experience and ideally a content community, social, live streaming, or audio/video background	https://job-boards.eu.greenhouse.io/binance/jobs/5028202101
+en	HIT	3–8 years of frontend or full stack engineering experience, including consumer-facing products taken from zero to one or evolved over multiple years	https://job-boards.eu.greenhouse.io/binance/jobs/5007086101
+en	HIT	2+ years of product operations and growth experience in CEX / De	https://job-boards.eu.greenhouse.io/binance/jobs/5002377101
+en	HIT	5+ years of experience in similar roles - e.g	https://job-boards.eu.greenhouse.io/binance/jobs/5036434101
+en	HIT	4+ years of internal audit experience in the financial or VASP industry	https://job-boards.eu.greenhouse.io/binance/jobs/5002471101
+en	HIT	At least 5 years of IT / Security experience (either operational or as part of the control functions)	https://job-boards.eu.greenhouse.io/binance/jobs/5025781101
+en	HIT	3+ years of experience in CDD, KYC, AML, compliance operations, or financial crime compliance	https://job-boards.eu.greenhouse.io/binance/jobs/5013821101
+en	HIT	5+ years of experience in roles involving financial administration	https://job-boards.eu.greenhouse.io/binance/jobs/5002295101
+en	HIT	At least 2 years of deep-learning/NLP experience, including 1+ year practical LLM work (SFT, DPO, RAG, quantization, inference optimization, etc.)	https://job-boards.eu.greenhouse.io/binance/jobs/5009522101
+en	HIT	5+ years of experience in cards, payments or fintech industries	https://job-boards.eu.greenhouse.io/binance/jobs/5002513101
+en	HIT	3+ years of client-side development experience, with Android or Web development capability	https://job-boards.eu.greenhouse.io/binance/jobs/5029666101
+en	HIT	7+ years in risk management, with meaningful time in regulated financial services or crypto/digital assets	https://job-boards.eu.greenhouse.io/binance/jobs/5041410101
+en	MISS	0–5 years of industry or research experience in applied ML or AI engineering	https://job-boards.eu.greenhouse.io/binance/jobs/5002729101
+en	MISS	0–5 years of research or industry experience in ML/AI	https://job-boards.eu.greenhouse.io/binance/jobs/5002565101
+en	HIT	3+ years of backend or platform engineering experience, including Dev	https://job-boards.eu.greenhouse.io/binance/jobs/5041039101
+en	HIT	7+ years of product management experience, with team leadership experience preferred	https://job-boards.eu.greenhouse.io/binance/jobs/5002689101
+en	HIT	5–10 years of backend engineering experience with expert-level proficiency in Golang and recent hands-on production experience in high-concurrency systems	https://job-boards.eu.greenhouse.io/binance/jobs/5021408101
+en	HIT	5+ years’ experience in fraud detection, risk analysis, AML/KYC compliance knowledge, or a related field, preferably within a fintech, financial services, or crypto organisation	https://job-boards.eu.greenhouse.io/binance/jobs/5039791101
+en	HIT	5+ years of experience in risk control, fraud prevention, or financial crime prevention in the financial sector or an exchange	https://job-boards.eu.greenhouse.io/binance/jobs/5002467101
+en	HIT	5+ years of experience in a similar role, preferably in quantitative trading firms, brokers, and trading houses, with a proven track record of success	https://job-boards.eu.greenhouse.io/binance/jobs/5002369101
+en	HIT	5+ years of native Android development experience, with a track record of shipping commercial products end-to-end	https://job-boards.eu.greenhouse.io/binance/jobs/5002707101
+en	HIT	More than 6 years of application security experience or software development, more than 10 years is preferred	https://job-boards.eu.greenhouse.io/binance/jobs/5002487101
+en	HIT	5+ years of big data development experience	https://job-boards.eu.greenhouse.io/binance/jobs/5047457101
+en	HIT	Bachelor’s or Master’s degree in Computer Science, Data Engineering, Software Engineering, or related fields, with 5+ years of relevant industry experience	https://job-boards.eu.greenhouse.io/binance/jobs/5028320101
+en	HIT	7+ years of experience in risk management within financial services, fintech, payments, digital assets, or other regulated industries, with strong exposure to enterprise and operational risk	https://job-boards.eu.greenhouse.io/binance/jobs/5021503101
+en	HIT	7+ years of experience in cards, payments or fintech industries	https://job-boards.eu.greenhouse.io/binance/jobs/5002517101
+en	HIT	At least 5 years of experience in the Trad	https://job-boards.eu.greenhouse.io/binance/jobs/5056744101
+en	HIT	3–5+ years of Product Management experience in financial products	https://job-boards.eu.greenhouse.io/binance/jobs/5002305101
+en	HIT	5+ years of product management experience (preferably focused on front-end), including hands-on experience in market data/financial data products or product growth	https://job-boards.eu.greenhouse.io/binance/jobs/5047657101
+en	HIT	5+ years of software engineering experience, with strong Go or Python (Rust or Java also welcome) and the ability to build and run production services on your own	https://job-boards.eu.greenhouse.io/binance/jobs/5048967101
+en	HIT	Minimum of 7 years of technical recruiting experience, preferably within top-tier tech or Web3 companies	https://job-boards.eu.greenhouse.io/binance/jobs/5002559101
+en	HIT	At least 4-5 years of full stack development experience in a similar role supporting large scale production systems, preferably 2-3 years in the Crypto or Security space	https://job-boards.eu.greenhouse.io/binance/jobs/5002691101
+en	HIT	10+ years of experience in similar roles - e.g	https://job-boards.eu.greenhouse.io/binance/jobs/5041062101
+en	MISS	3+ years management experience is strongly preferred while still needing this role to be very hands-on	https://job-boards.eu.greenhouse.io/binance/jobs/5041062101
+en	HIT	3+ years with scripting or programming skills, etc	https://job-boards.eu.greenhouse.io/binance/jobs/5041062101
+en	HIT	3+ years Cloud Infra (AWS) experience	https://job-boards.eu.greenhouse.io/binance/jobs/5041062101
+en	HIT	3+ years Web or App related project support experience with HTTP protocol, Java	https://job-boards.eu.greenhouse.io/binance/jobs/5041062101
+en	HIT	3+ years working experience in sales and client services function with international financial background in banking, investments, FX sales	https://job-boards.eu.greenhouse.io/binance/jobs/5002629101
+en	HIT	2+ years of experience in product operations, growth, lifecycle marketing, or product marketing, preferably in internet, fintech, crypto, or platform businesses	https://job-boards.eu.greenhouse.io/binance/jobs/5013122101
+en	HIT	4–6 years in crypto wallet solutions, blockchain infrastructure, technical integration, or a related role	https://job-boards.eu.greenhouse.io/binance/jobs/5009524101
+en	MISS	Performance marketing or App optimization experience is a plus	https://job-boards.greenhouse.io/appier/jobs/6999346
+en	MISS	RTB/Programmatic buying experience a plus	https://job-boards.greenhouse.io/appier/jobs/1501724
+en	MISS	Internship experience in product analytics or related data analysis roles preferred	https://job-boards.eu.greenhouse.io/binance/jobs/5013528101
+en	MISS	Experience in financial services or a regulated environment is an advantage	https://job-boards.eu.greenhouse.io/binance/jobs/5029235101
+en	MISS	Product experience is not a must but preferred	https://job-boards.eu.greenhouse.io/binance/jobs/5002535101
+en	MISS	Bonus: Experience working on high-throughput, low-latency real-time systems (e.g., RTB engines, stream inference)	https://job-boards.greenhouse.io/appier/jobs/6897205
+zh	HIT	兩年以上行銷經驗	spec
+zh	HIT	相關經驗 1 年	spec
+zh	HIT	須具備3年以上經驗	spec
+zh	HIT	工作經驗：2年以上	spec
+zh	HIT	需 2 年以上相關工作經驗	spec
+zh	MISS	經驗不拘	spec
+zh	MISS	具相關經驗佳	spec
+zh	MISS	無經驗可	spec
+zh	MISS	工作經驗：不限	spec
+en	HIT	3+ years of experience	spec
+en	HIT	At least 2 years in marketing	spec
+en	MISS	Experience is a plus	spec
+en	MISS	No experience required	spec
+en	MISS	0 years of experience	spec
+en	HIT	10 years of experience	spec
+zh	MISS	公司成立 10 年以上，是業界領導品牌	manual
+zh	MISS	深耕台灣市場 20 年以上	manual
+zh	MISS	具 1 年以上相關經驗者佳	manual
+zh	MISS	有 2 年以上行銷經驗者優先	manual
+zh	HIT	具 2 年以上 SEO 最佳化經驗	manual
+en	MISS	2+ years of experience preferred	manual
+en	MISS	We have been serving clients for over 10 years	manual
