@@ -1,8 +1,5 @@
 package com.example.search.service;
 
-import com.example.search.core.Keyword;
-import com.example.search.core.KeywordCount;
-import com.example.search.model.KeywordStat;
 import com.example.search.core.Node;
 import com.example.search.model.PageRankResult;
 import com.example.search.core.ScoreConfig;
@@ -85,7 +82,7 @@ public class Stage1Ranker {
             PageContent page = handler.fetch(url);
             node.setContent(page.title(), page.headText(), page.bodyText());
         } catch (IOException | RuntimeException e) {
-            node.markFailed(describe(e));
+            node.markFailed(HTMLHandler.describe(e));
         }
         node.calculateNodeScore();
         return node;
@@ -96,25 +93,8 @@ public class Stage1Ranker {
     }
 
     static PageRankResult toResult(int rank, Node n) {
-        List<KeywordStat> stats = new ArrayList<>();
-        for (Map.Entry<Keyword, KeywordCount> e : n.getKeywordCounts().entrySet()) {
-            Keyword k = e.getKey();
-            KeywordCount c = e.getValue();
-            stats.add(new KeywordStat(k.term(), k.group(), k.weight(),
-                    c.getTitle(), c.getHead(), c.getBody(), c.score(k.weight())));
-        }
         return new PageRankResult(rank, n.getUrl(), n.getTitle(), score(n), n.getNodeScore(),
-                n.getDomainBonus(), n.getExpCount(), n.isFetched(), n.getError(), stats);
-    }
-
-    private static String describe(Exception e) {
-        if (e instanceof UnusablePageException) return e.getMessage();
-        if (e instanceof org.jsoup.HttpStatusException h) {
-            return "HTTP " + h.getStatusCode() + (h.getStatusCode() == 403 ? "（網站拒絕程式讀取）" : "");
-        }
-        if (e instanceof java.net.SocketTimeoutException) return "逾時";
-        if (e instanceof org.jsoup.UnsupportedMimeTypeException m) return "非 HTML（" + m.getMimeType() + "）";
-        return e.getClass().getSimpleName() + (e.getMessage() == null ? "" : "：" + e.getMessage());
+                n.getDomainBonus(), n.getExpCount(), n.isFetched(), n.getError(), ResultMapper.keywordStats(n));
     }
 
     /** 每行一個網址；略過空行與 # 開頭的註解；依正規化網址去重，保留第一次出現的順序。 */
