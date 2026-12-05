@@ -43,3 +43,18 @@ mvn spring-boot:run
 （或直接在 IDE 執行 `SearchApplication.java`）
 
 打開 http://localhost:8080
+
+## 期末專案：Stage 1（Page Ranking）
+
+規格見 `docs/spec.md` §4.1、§6。讀 `data/stage1_urls.txt` 的每個網址（只讀 root），依關鍵字次數計分並排序。
+
+```bash
+mvn package
+java -jar target/app.jar rank-pages data/stage1_urls.txt   # 印出排名與每個關鍵字的次數，另存 out/stage1.json
+mvn spring-boot:run                                        # 網站：http://localhost:8081/stage1，JSON：/api/stage1
+```
+
+- 計分參數都在 `core/ScoreConfig.java`。
+- 讀到的 HTML 會快取在 `cache/html/`（1 天），Demo 時重跑結果穩定。
+- 被擋（403）、找不到頁面、需要 JavaScript 才有內容的網址，會列為「讀取失敗」並寫出原因（spec §7.3）。
+- 年資扣分句型的調整過程：`docs/exp-regex-tuning.md`。

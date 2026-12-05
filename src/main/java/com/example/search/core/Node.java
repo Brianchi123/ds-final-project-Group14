@@ -1,0 +1,103 @@
+package com.example.search.core;
+
+import com.example.search.core.DomainBonus;
+import com.example.search.core.ExperienceDetector;
+import com.example.search.core.KeywordCounter;
+import com.example.search.core.TextNormalizer;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** 一個網頁節點。Stage 1 只用 root（depth 0）；Stage 2 起會掛上 children。 */
+public class Node {
+    private final String url;
+    private final int depth;
+
+    private String title = "";
+    private String headText = "";
+    private String bodyText = "";
+    private boolean fetched;
+    private String error;
+
+    private final Map<Keyword, KeywordCount> keywordCounts = new LinkedHashMap<>();
+    private int expCount;
+    private double nodeScore;
+
+    private final List<Node> children = new ArrayList<>();
+
+    public Node(String url, int depth) {
+        this.url = url;
+        this.depth = depth;
+    }
+
+    /** 設定讀到的內容（原始文字，尚未正規化）。 */
+    public void setContent(String title, String headText, String bodyText) {
+        this.title = title == null ? "" : title;
+        this.headText = headText == null ? "" : headText;
+        this.bodyText = bodyText == null ? "" : bodyText;
+        this.fetched = true;
+        this.error = null;
+    }
+
+    public void markFailed(String error) {
+        this.fetched = false;
+        this.error = error;
+    }
+
+    /**
+     * §6.5：nodeScore = Σ_k w_k·(3·c_title + 2·c_head + min(c_body, 10)) − 5·e(n)。
+     * 同時把每個關鍵字的次數存進 keywordCounts、年資句數存進 expCount。
+     */
+    public double calculateNodeScore() {
+        keywordCounts.clear();
+        expCount = 0;
+        nodeScore = 0;
+        if (!fetched) {
+            return 0;
+        }
+        String t = TextNormalizer.normalize(title);
+        String h = TextNormalizer.normalize(headText);
+        String b = TextNormalizer.normalize(bodyText);
+
+        KeywordCounter counter = KeywordCounter.DEFAULT;
+        Map<Keyword, Integer> ct = counter.count(t);
+        Map<Keyword, Integer> ch = counter.count(h);
+        Map<Keyword, Integer> cb = counter.count(b);
+
+        double score = 0;
+        // 依關鍵字表順序存放，輸出時比較好讀
+        for (Keyword k : ScoreConfig.KEYWORDS) {
+            KeywordCount kc = new KeywordCount(ct.getOrDefault(k, 0), ch.getOrDefault(k, 0), cb.getOrDefault(k, 0));
+            if (kc.isZero()) continue;
+            keywordCounts.put(k, kc);
+            score += kc.score(k.weight());
+        }
+
+        // 年資句：標題、標題列、內文都看
+        expCount = ExperienceDetector.count(t + "\n" + h + "\n" + b);
+        score -= ScoreConfig.EXP_PENALTY * expCount;
+
+        nodeScore = score;
+        return score;
+    }
+
+    /** §6.6：只有 root 有網域加分。 */
+    public double getDomainBonus() {
+        return depth == 0 ? DomainBonus.of(url) : 0;
+    }
+
+    public void addChild(Node child) { children.add(child); }
+
+    public String getUrl() { return url; }
+    public int getDepth() { return depth; }
+    public String getTitle() { return title; }
+    public boolean isFetched() { return fetched; }
+    public String getError() { return error; }
+    public Map<Keyword, KeywordCount> getKeywordCounts() { return Collections.unmodifiableMap(keywordCounts); }
+    public int getExpCount() { return expCount; }
+    public double getNodeScore() { return nodeScore; }
+    public List<Node> getChildren() { return Collections.unmodifiableList(children); }
+}
