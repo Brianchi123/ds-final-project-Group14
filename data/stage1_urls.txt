@@ -1,0 +1,28 @@
+# Stage 1 / Stage 2 測試網址（每行一個，# 開頭為註解）
+# 2026-12-05 用 rank-pages 實測過，每一類都可以讀到內容，104 除外（見下方說明）。
+# 要換網址時，先跑 rank-pages，看「讀取失敗」的原因再決定。
+
+# 官網實習 / 徵才頁
+https://www.amazon.jobs/en/teams/internships-for-students
+https://careers.microsoft.com/v2/global/en/students
+https://www.trendmicro.com/zh_tw/about/careers.html
+https://job-boards.greenhouse.io/appier/jobs/8382372
+
+# 求職平台的實習頁與實習職缺
+https://www.cake.me/campaigns/internship
+https://www.cake.me/companies/dcard/jobs/advertising-platform-operations-intern
+https://www.cake.me/companies/cyntec/jobs/hr-intern-one-year-contract
+# 104 會回 HTTP 403，刻意保留，用來展示讀取失敗的處理（spec §11）。
+# Yourator 的搜尋頁需要 JavaScript 才有內容，所以沒有放；Stage 3 起這兩個網站改用 Tavily 的 raw_content。
+https://www.104.com.tw/jobs/main/intern
+
+# 政府實習與就業平台
+https://ustart.yda.gov.tw/
+https://www.taiwanjobs.gov.tw/
+
+# 心得文 / 論壇
+https://vocus.cc/tags/%E5%AF%A6%E7%BF%92%E5%BF%83%E5%BE%97
+https://www.ptt.cc/bbs/Salary/index.html
+
+# 課程廣告
+https://www.pcschool.com.tw/
