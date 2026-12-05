@@ -35,7 +35,7 @@ Spring Boot 3.3 + Thymeleaf，套件 `com.example.search`：
 
 - **計分參數只放在 `ScoreConfig`**（權重、係數、上限、年資扣分、網域清單、地區與期別字典），其他地方不能寫死數字。
 - **treeScore 的子頁面分數取平均**：`nodeScore + B + 0.5 × avg(子頁面 treeScore)`，用 post-order 計算。不要改回加總（原因見 spec §14-1）。
-- 關鍵字比對一律**長詞優先**；英文用 `\b` 字邊界，不分大小寫；文字先做 NFKC 正規化。
+- 關鍵字比對一律**長詞優先**；英文用字邊界（`(?<![a-z0-9])…(?![a-z0-9])`，等同 `\b`），不分大小寫；文字先做 NFKC 正規化。
 - 子連結要自己用 Jsoup 擷取並建成 Tree，**不要**改用 Tavily 的 `/crawl`、`/map`（Stage 2 的評分重點）。
 - Tavily 的 `score` 只用來記錄原始名次，**不能**參與我們的排序。
 - 網路讀取要有 timeout，一個頁面讀取失敗不能讓整次查詢失敗（處理方式見 spec §11）。
