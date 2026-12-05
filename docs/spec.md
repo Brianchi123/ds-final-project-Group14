@@ -58,9 +58,20 @@
 
 ### 4.1 Stage 1：Page Ranking（`rank-pages`）
 
-- 輸入：`data/stage1_urls.txt`（每行一個 URL，10～15 個，涵蓋官網實習頁、104、Yourator、心得文、課程廣告）與 ScoreConfig 的關鍵字表。
+- 輸入：`data/stage1_urls.txt`（每行一個 URL，10～15 個，涵蓋官網實習頁、求職平台、心得文、課程廣告）與 ScoreConfig 的關鍵字表。
+- **網址由組員人工挑選**，不需要另外寫篩選程式；挑選方式見下方「網址挑選規則」。
 - 執行：`java -jar app.jar rank-pages data/stage1_urls.txt`，網站上也有 `/stage1` 頁面可以展示。
-- 處理：只讀 root，不展開子連結；依 §6.1～6.6 計算 nodeScore。
+- 處理：只讀 root，不展開子連結；依 §6.1～6.6 計算 nodeScore。讀不到或不能用的頁面（HTTP 錯誤、逾時、§7.3）列為「讀取失敗」並寫出原因，排在最後；Stage 1、2 沒有 Tavily，所以不改用 raw_content。
+
+**網址挑選規則**
+
+1. 每一類至少 1 個：公司官網的實習或徵才頁、求職平台的實習頁或實習職缺、政府實習平台、心得文或論壇、課程廣告。干擾類（心得、課程）是用來檢查它們會不會被排到後面。
+2. 挑選後先跑一次 `rank-pages`，有「讀取失敗」的網址，依原因處理：
+   - 軟 404、內容過少（JavaScript 動態載入）：換成同類型、讀得到內容的網址。
+   - 讀得到但內容明顯不對（例如職缺由 JavaScript 載入，只讀到導覽列，關鍵字 0 次）：一樣替換；程式判斷不出這種情況（§7.3）。
+   - HTTP 403、防爬蟲驗證頁：網站擋程式讀取，**不嘗試繞過**。可以刻意保留 1 個，用來展示讀取失敗的處理（§11）。
+3. 檔案裡用註解寫明每個網址屬於哪一類，以及刻意保留的失敗網址。
+4. 2026-12-05 實測：104 回 403（保留 1 個展示失敗）；Yourator 搜尋頁、Shopee 徵才頁、Hahow、TibaMe 需要 JavaScript；Google Careers 學生頁只讀得到外框；國泰世華、富邦的舊徵才網址是軟 404。求職平台改用 Cake 的實習專區與實習職缺頁。這些網站在 Stage 3 起由 Tavily 的 raw_content 補足。
 - 輸出（console 表格，並另存 `out/stage1.json`）：
 
 ```
@@ -227,15 +238,25 @@ Rank  Score  URL
 
 ### 6.4 年資要求扣分
 
-每找到一句要求經驗的句子扣 5 分（`EXP_PENALTY`）。
+每找到一句要求經驗的句子扣 5 分（`EXP_PENALTY`）。句型、例外詞與加分條件都在 `ScoreConfig`（`EXP_RULES`、`EXP_EXCEPTIONS`、`EXP_PLUS_MARKER`）。
 
-| 語言 | 句型（Java `Pattern`，第 9 週收集各 20 個真實職缺後補齊） |
-| --- | --- |
-| 中文 | `([0-9一二兩三四五六七八九十]+)\s*年以上`、`相關(工作)?經驗\s*[0-9一二兩三四五六七八九十]+\s*年`、`(需\|須)具(備)?\s*[0-9一二兩三四五六七八九十]+\s*年.{0,4}經驗` |
-| 英文 | `\b(\d+)\+?\s*(years?\|yrs?)\s+(of\s+)?(\w+\s+){0,2}experience`、`\b(at least\|minimum( of)?)\s+\d+\s+years?` |
+第 9 週已收集 195 句真實職缺句子（中文 100、英文 95，來源：台灣就業通開放資料、Greenhouse/Lever 公開職缺、Cake）並據此收緊與擴充句型；樣本在 `src/test/resources/exp-samples.tsv`，過程與標註規則見 `docs/exp-regex-tuning.md`。原本的句型在樣本上漏抓 23 句、誤抓 8 句，調整後兩者都是 0。
 
-- 不扣分的例外：句子裡有「不拘」、「不限」、「無經驗可」、"no experience"、"0 years"。
-- 「具相關經驗佳」、"experience is a plus" 是加分條件，不是門檻，**不扣分**。
+| 名稱 | 句型（`N` = 數字或一～十；英文另含 one～ten 與範圍 2-4、3+、2~4） | 例 |
+| --- | --- | --- |
+| zh-年以上 | `N\s*年以上`，**而且同一子句含**經驗、工作、年資、實務、資歷、從事、擔任、經歷、背景、實績、具 之一 | 具3年以上業務銷售相關經驗；相關業務工作二年以上 |
+| zh-相關經驗N年 | `相關(工作)?經驗\s*N\s*年` | 相關經驗 1 年 |
+| zh-需具N年經驗 | `(需\|須\|具\|要求)` 後 15 字內出現 `N 年`，再 15 字內出現「經驗」（不跨子句） | 具備5年零售或餐飲數位行銷經驗；需具飯店房務一年相關經驗 |
+| en-N-years-experience | `N years` 後 0～6 個字內出現 experience | 2~4 years of hands-on experience；3+ years Cloud Infra (AWS) experience |
+| en-bullet-N-years | 句首（條列項目）`N years of/in/with/as` | 7+ years in risk management |
+| en-at-least-N-years | `(at least\|minimum( of)?\|more than) N years` | at least 2 years；more than two years |
+
+**子句**：以 `, ， 。 ; ； ( ) （ ） 【 】 [ ]` 分隔（「、」不分隔，因為「系統、網路相關工作經驗」是同一個條件）。
+
+**不扣分**：
+- 整句含例外詞：「不拘」、「不限」、「無經驗」、「無相關經驗」、「免經驗」、"no experience"；下限是 0（"0 years"、"0–5 years"）；上限而不是門檻（"up to 1 year"、"no more than two years"、"less than"、"under"）。
+- **加分條件**：命中處之後、同一子句內出現「佳」、「尤佳」、「為佳」、「優先」、「加分」、"preferred"、"a plus"、"an advantage"、"nice to have" 等。例：「具 1 年以上相關經驗者佳」、"3+ years management experience is strongly preferred" 不扣分；但「三年以上設計工務實務經驗，有商場精裝修經驗優先錄用」的「優先」在下一個子句，仍扣分。
+- 不到 1 年（「6個月以上」）、和工作經驗無關的年份（「公司成立 10 年以上」、「年終1個月」、"serving clients for over 10 years"）。
 
 ### 6.5 nodeScore
 
@@ -360,6 +381,18 @@ Comparator<Tree> RANKING =
 - 解碼順序：HTTP header 的 charset → `<meta charset>` → 預設 UTF-8（支援 Big5）。
 - 讀到的 HTML 存到 `cache/html/<hash>.html`，有效期 1 天。這樣 Demo 時重跑結果穩定，也比較快。
 
+### 7.3 讀得到但不能用的頁面
+
+HTTP 200 不代表內容可以計分。HTMLHandler 讀到頁面後依序檢查，符合任一條就視為讀取失敗（處理方式同 §11 的「解析失敗」）：
+
+| 狀況 | 判斷方式（`ScoreConfig`） | 實例 |
+| --- | --- | --- |
+| 防爬蟲驗證頁 | 標題含 "just a moment"、"access denied" 等（`BOT_CHALLENGE_TITLE_TOKENS`）。**不嘗試繞過** | Cloudflare 驗證頁 |
+| 軟 404 | 標題含 "404"、"not found"、「找不到」、「頁面不存在」等（`SOFT_404_TITLE_TOKENS`） | 國泰世華、富邦的舊徵才網址 |
+| 內容過少 | title + h1～h3 + 內文的非空白字元少於 150（`MIN_CONTENT_CHARS`），多半是 JavaScript 動態載入 | Shopee 徵才頁、Yourator 搜尋頁、Hahow |
+
+`MIN_CONTENT_CHARS` 的依據：2026-12-05 實測 20 個網址，JavaScript 空殼頁 0～93 字，正常頁面 841 字以上。內容由 JavaScript 載入、但外框文字超過門檻的頁面（例如 Google Careers 學生頁）無法用這個方法判斷，只能在挑選 Stage 1 網址時排除；Stage 3 起由 Tavily 的 raw_content 補足。
+
 ---
 
 ## 8. 網站（Stage 5）
@@ -456,7 +489,7 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 | 對象 | 測試內容 |
 | --- | --- |
 | countKeywords | 長詞優先（「暑期實習」、"summer internship"）；內文上限 10 次；`intern` 不會比對到 `internal` |
-| 年資 regex | 中文：「2 年以上」、「兩年以上」、「相關經驗 1 年」會命中；英文："3+ years of experience"、"at least 2 years" 會命中；「經驗不拘」、「具相關經驗佳」、"experience is a plus" 不會命中 |
+| 年資 regex | `exp-samples.tsv` 的 195 句全部判斷正確（`ExperiencePatternTest`）。重點案例：「需 2 年以上相關工作經驗」、「兩年以上行銷經驗」、「相關經驗 1 年」、"3+ years of experience"、"at least 2 years" 會命中；「經驗不拘」、「具相關經驗佳」、「具 1 年以上相關經驗者佳」、「公司成立 10 年以上」、"experience is a plus"、"up to 1 year of experience" 不會命中 |
 | calculateTreeScore | proposal 範例 A=36、B=16、C=8；1 個 12 分子頁面和 5 個 12 分子頁面的貢獻相同，都是 6 |
 | PreferenceMatcher | 選台北時，「新北市板橋」和 "New Taipei" 判為 CONFLICT；"Taipei" 判為 MATCH |
 | BoManager.rank | prefLevel 高的在前；同 prefLevel 依 treeScore；低於門檻的樹不會被往前排 |
@@ -480,7 +513,7 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 | 輸入空白 | 前端不送出並顯示提示；後端回 400 |
 | 沒設定 TAVILY_API_KEY、API 錯誤（401/429/5xx） | 有快取就用快取；沒有就回 503 並顯示「搜尋服務暫時無法使用」 |
 | Tavily 沒有結果 | 顯示「找不到結果」 |
-| 單頁 403、逾時、解析失敗 | root 改用 raw_content 或 content 計分；子頁面略過，不算進平均 |
+| 單頁 403、逾時、解析失敗、§7.3 的不能用頁面 | root 改用 raw_content 或 content 計分（Stage 1、2 沒有 Tavily，列為讀取失敗並排在最後）；子頁面略過，不算進平均 |
 | 整次查詢超過 `QUERY_DEADLINE_MS` | 取消還沒完成的任務，用已完成的部分排序，回傳 `partial: true` |
 
 ---
@@ -497,7 +530,7 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 
 | 週次 | 工作 | Stage |
 | --- | --- | --- |
-| 第 9 週 | 繳 proposal；實測 Tavily 回傳的內容與 raw_content；收集中英年資句型各 20 句 | — |
+| 第 9 週 | 繳 proposal；實測 Tavily 回傳的內容與 raw_content；收集中英年資句型各 20 句（已完成：195 句，見 `docs/exp-regex-tuning.md`） | — |
 | 第 10 週 | 計分、`rank-pages` 指令模式 | 1 |
 | 第 11 週 | 建樹、`rank-sites`、子連結選擇規則 | 2 |
 | 第 12 週 | TavilySearchService、查詢擴展（中英）、偏好排序、Spring Boot API | 3 |
