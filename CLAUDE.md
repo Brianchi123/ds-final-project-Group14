@@ -51,10 +51,15 @@ Spring Boot 3.3 + Thymeleaf，套件 `com.example.search`：
 | 類型 | 名稱 | 用途 |
 | --- | --- | --- |
 | MCP | `tavily`（`.mcp.json`） | 實測 Tavily 查詢、查看 raw_content。key 從環境變數 `TAVILY_API_KEY` 讀取，**會扣 credit**，用完就關 |
+| MCP | `context7`（`.mcp.json`） | 查 Spring Boot、Jsoup、Jackson 等函式庫的最新文件，不用 key |
+| MCP | `playwright`（`.mcp.json`） | Stage 5：用瀏覽器實際操作網頁 UI、截圖驗證。第一次執行會透過 `npx` 下載 |
 | Agent | `ranking-tuner` | 用 10 組測試查詢調整 ScoreConfig，記錄到 `docs/tuning-log.md` |
 | Agent | `regex-checker` | 檢查中英年資 regex 有沒有漏抓或誤抓（樣本在 `src/test/resources/exp-samples.tsv`） |
 | Agent | `llm-eval` | Stage 6：評估 LLM 輸出，產生 `eval/report.md` |
 | Skill | `/code-review`、`/security-review` | 開 PR 前檢查；security-review 特別檢查 API key 有沒有外洩 |
+| Skill | `impeccable`（`.claude/skills/impeccable/`） | 設計、檢查、修飾前端 UI（Thymeleaf 頁面與 CSS）。從個人環境複製進來，更新時要手動同步 |
+
+MCP 需要 Node.js（`npx`）。第一次開啟專案時，Claude Code 會詢問是否信任 `.mcp.json` 裡的伺服器。
 
 ## 不能做的事
 
