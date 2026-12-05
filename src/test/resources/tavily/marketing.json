@@ -1,0 +1,33 @@
+{
+  "query": "行銷 實習",
+  "response_time": 1.2,
+  "results": [
+    {
+      "title": "暑期實習生招募｜範例公司",
+      "url": "https://careers.example.com/intern",
+      "content": "範例公司 2027 暑期實習，不限科系，地點台北。",
+      "raw_content": "暑期實習生招募\n不限科系，歡迎新手。實習津貼每月 30,000 元。工作地點：台北市信義區。",
+      "score": 0.91
+    },
+    {
+      "title": "行銷實習心得分享",
+      "url": "https://blog.example.com/post/1",
+      "content": "我的行銷實習心得與課程推薦。",
+      "raw_content": "實習心得 課程 懶人包",
+      "score": 0.88
+    },
+    {
+      "title": "沒有網址的結果",
+      "url": "",
+      "content": "略過",
+      "score": 0.5
+    },
+    {
+      "title": "Marketing Intern - Example Inc.",
+      "url": "https://www.cake.me/jobs/marketing-intern",
+      "content": "Marketing intern, Taipei, no experience required.",
+      "raw_content": null,
+      "score": 0.7
+    }
+  ]
+}

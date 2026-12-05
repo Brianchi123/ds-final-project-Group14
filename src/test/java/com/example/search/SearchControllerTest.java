@@ -1,49 +1,52 @@
 package com.example.search;
 
 import com.example.search.controller.SearchController;
-import com.example.search.model.SearchResult;
-import com.example.search.service.TavilySearchService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.List;
-
 import static org.hamcrest.Matchers.containsString;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/** 首頁只帶入表單值，結果由前端呼叫 /api/search（見 ApiControllerTest）。 */
 @WebMvcTest(SearchController.class)
 class SearchControllerTest {
 
     @Autowired
     private MockMvc mvc;
 
-    @MockBean
-    private TavilySearchService service;
-
     @Test
-    void showsResults() throws Exception {
-        when(service.isReady()).thenReturn(true);
-        when(service.search(anyString())).thenReturn(List.of(
-                new SearchResult("Data structure - Wikipedia", "https://en.wikipedia.org/wiki/Data_structure", "A data structure is...")));
-        mvc.perform(get("/").param("q", "data structures"))
+    void homePageHasFormAndPreferences() throws Exception {
+        mvc.perform(get("/"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Data structure - Wikipedia")))
-                .andExpect(content().string(containsString("筆結果")));
+                .andExpect(content().string(containsString("name=\"region\"")))
+                .andExpect(content().string(containsString("新竹")))
+                .andExpect(content().string(containsString("學期")));
     }
 
     @Test
-    void showsNoResultMessage() throws Exception {
-        when(service.isReady()).thenReturn(true);
-        when(service.search(anyString())).thenReturn(List.of());
-        mvc.perform(get("/").param("q", "asdkjqwe"))
+    void prefillsQueryAndPreferences() throws Exception {
+        mvc.perform(get("/").param("q", "行銷").param("region", "TAIPEI").param("period", "SUMMER"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("沒有找到結果")));
+                .andExpect(content().string(containsString("value=\"行銷\"")))
+                .andExpect(content().string(containsString("value=\"TAIPEI\" selected")))
+                .andExpect(content().string(containsString("value=\"SUMMER\" selected")));
+    }
+
+    @Test
+    void invalidPreferenceFallsBackToAny() throws Exception {
+        mvc.perform(get("/").param("q", "行銷").param("region", "火星"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("value=\"ANY\" selected")));
+    }
+
+    @Test
+    void escapesQuery() throws Exception {
+        mvc.perform(get("/").param("q", "<script>"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("value=\"&lt;script&gt;\"")));
     }
 }

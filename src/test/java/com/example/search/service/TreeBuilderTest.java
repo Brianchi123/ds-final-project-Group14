@@ -193,4 +193,41 @@ class TreeBuilderTest {
         new TreeBuilder(h).build(List.of("https://a.com"), 10_000);
         assertEquals(1, calls.get());
     }
+
+    // ---------------- Stage 3：root 讀不到時改用 Tavily 內容（§5.2） ----------------
+
+    @Test
+    void failedRootUsesFallbackContent() {
+        FakeHandler h = new FakeHandler();   // 沒有登記任何頁面 → 404
+        TreeBuilder.Seed seed = new TreeBuilder.Seed("https://careers.example.com/intern", "暑期實習",
+                "不限科系 實習津貼", "Tavily raw_content");
+        TreeBuilder.Result r = new TreeBuilder(h).buildSeeds(List.of(seed), 10_000);
+        Node root = r.trees().get(0).getRoot();
+        assertTrue(root.isFetched());
+        assertEquals("Tavily raw_content", root.getFallback());
+        assertEquals("HTTP 404", root.getError());
+        assertTrue(root.getChildren().isEmpty());   // 沒有 HTML，不展開子連結
+        // 9（暑期實習 title）+ 3（不限科系）+ 2（實習津貼）+ 20（網域加分）
+        assertEquals(34, r.trees().get(0).getScore(), 1e-9);
+        assertEquals(0, r.pagesFetched());   // 改用 Tavily 內容不算「讀到」
+        assertEquals(1, r.pagesFailed());
+    }
+
+    @Test
+    void fallbackIsOnlyForRoot() {
+        FakeHandler h = new FakeHandler().page("https://a.com", "實習", "", "/gone");
+        TreeBuilder.Seed seed = new TreeBuilder.Seed("https://a.com", "t", "實習", "Tavily content");
+        Node root = new TreeBuilder(h).buildSeeds(List.of(seed), 10_000).trees().get(0).getRoot();
+        assertNull(root.getFallback());
+        Node gone = child(root, "https://a.com/gone");
+        assertFalse(gone.isFetched());
+        assertNull(gone.getFallback());
+    }
+
+    @Test
+    void seedWithoutFallbackStillFails() {
+        Node root = new TreeBuilder(new FakeHandler()).buildSeeds(List.of(TreeBuilder.Seed.of("https://gone.com")), 10_000)
+                .trees().get(0).getRoot();
+        assertFalse(root.isFetched());
+    }
 }

@@ -19,6 +19,8 @@ public class Tree {
     private final Set<String> visited = new HashSet<>();
     /** §6.8 偏好符合程度（Stage 3 起使用；Stage 2 一律 0）。 */
     private int prefLevel;
+    /** §6.11 查詢相關度：2 = 查詢詞在 root 的標題或 h1～h3，1 = 只在內文或子頁，0 = 沒有（Stage 1、2 一律 0）。 */
+    private int queryLevel;
 
     public Tree(String rootUrl) {
         this.root = new Node(rootUrl, 0);
@@ -65,4 +67,6 @@ public class Tree {
     public Node getRoot() { return root; }
     public int getPrefLevel() { return prefLevel; }
     public void setPrefLevel(int prefLevel) { this.prefLevel = prefLevel; }
+    public int getQueryLevel() { return queryLevel; }
+    public void setQueryLevel(int queryLevel) { this.queryLevel = queryLevel; }
 }

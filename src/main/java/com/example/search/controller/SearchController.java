@@ -1,54 +1,44 @@
 package com.example.search.controller;
 
-import com.example.search.model.SearchResult;
-import com.example.search.service.TavilySearchService;
+import com.example.search.model.Period;
+import com.example.search.model.Region;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.client.RestClientException;
 
 import java.util.List;
 
+/**
+ * 首頁（Stage 3 搜尋）。頁面本身只帶入表單的值；搜尋結果由前端呼叫 /api/search 取得，
+ * 才能在搜尋中顯示 loading、停用按鈕（§8.3）。/?q=行銷&region=TAIPEI&related=數位行銷&expand=true 這種網址可以直接分享。
+ */
 @Controller
 public class SearchController {
 
-    private final TavilySearchService searchService;
-
-    public SearchController(TavilySearchService searchService) {
-        this.searchService = searchService;
+    @GetMapping("/")
+    public String index(@RequestParam(value = "q", required = false) String q,
+                        @RequestParam(value = "region", required = false) String region,
+                        @RequestParam(value = "period", required = false) String period,
+                        @RequestParam(value = "related", required = false) String related,
+                        @RequestParam(value = "expand", defaultValue = "false") boolean expand,
+                        Model model) {
+        model.addAttribute("query", q == null ? "" : q.strip());
+        model.addAttribute("related", related == null ? "" : related.strip());
+        model.addAttribute("expand", expand);
+        model.addAttribute("region", parseOrAny(() -> Region.fromParam(region), Region.ANY).name());
+        model.addAttribute("period", parseOrAny(() -> Period.fromParam(period), Period.ANY).name());
+        model.addAttribute("regions", List.of(Region.values()));
+        model.addAttribute("periods", List.of(Period.values()));
+        return "index";
     }
 
-    @GetMapping("/")
-    public String index(@RequestParam(value = "q", required = false) String q, Model model) {
-        String query = q == null ? "" : q.trim();
-        model.addAttribute("query", query);
-
-        if (query.isEmpty()) {
-            return "index";   // 首頁，還沒搜尋
-        }
-
-        model.addAttribute("searched", true);
-
-        if (!searchService.isReady()) {
-            model.addAttribute("message", "搜尋功能尚未設定：請確認 tavily.enabled=true 並設定 API 金鑰。");
-            return "index";
-        }
-
+    /** 網址上的偏好值不合法時當成「不限」，頁面照常顯示。 */
+    private static <T> T parseOrAny(java.util.function.Supplier<T> parse, T any) {
         try {
-            long start = System.currentTimeMillis();
-            List<SearchResult> results = searchService.search(query);
-            long ms = System.currentTimeMillis() - start;
-
-            model.addAttribute("results", results);
-            model.addAttribute("elapsed", String.format("%.2f", ms / 1000.0));
-            if (results.isEmpty()) {
-                model.addAttribute("message", "沒有找到結果，換個關鍵字試試看。");
-            }
-        } catch (RestClientException e) {
-            model.addAttribute("message", "暫時無法取得搜尋結果，請稍後再試。");
+            return parse.get();
+        } catch (IllegalArgumentException e) {
+            return any;
         }
-
-        return "index";
     }
 }

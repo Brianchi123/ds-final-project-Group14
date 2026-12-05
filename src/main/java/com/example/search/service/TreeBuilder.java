@@ -38,7 +38,24 @@ public class TreeBuilder {
     public record Result(List<Tree> trees, boolean partial, int pagesFetched, int pagesFailed) {
     }
 
-    private record Job(int treeIndex, Tree tree, Node node) {
+    /**
+     * 一個起始網址，以及 root 讀取失敗時的備用內容（§5.2：Stage 3 起改用 Tavily 的 raw_content 或 content）。
+     *
+     * @param fallbackTitle  備用標題（Tavily 的 title）
+     * @param fallbackText   備用內文；null 或空白時表示沒有備用內容（Stage 1、2）
+     * @param fallbackSource 備用內容的來源，例如 "Tavily raw_content"
+     */
+    public record Seed(String url, String fallbackTitle, String fallbackText, String fallbackSource) {
+        public static Seed of(String url) {
+            return new Seed(url, null, null, null);
+        }
+
+        boolean hasFallback() {
+            return fallbackText != null && !fallbackText.isBlank();
+        }
+    }
+
+    private record Job(int treeIndex, Tree tree, Node node, Seed seed) {
     }
 
     /** 超過時限、沒讀完的頁面的失敗原因。 */
@@ -50,14 +67,20 @@ public class TreeBuilder {
         this.handler = handler;
     }
 
+    /** Stage 1、2：沒有備用內容，root 讀取失敗就是失敗。 */
     public Result build(List<String> rootUrls, long deadlineMs) {
+        return buildSeeds(rootUrls.stream().map(Seed::of).toList(), deadlineMs);
+    }
+
+    /** Stage 3：root 讀取失敗時改用 Seed 的備用內容計分（§5.2、§6.5）；子頁面失敗一樣略過。 */
+    public Result buildSeeds(List<Seed> seeds, long deadlineMs) {
         long deadline = System.currentTimeMillis() + deadlineMs;
         List<Tree> trees = new ArrayList<>();
         List<Job> level = new ArrayList<>();
-        for (int i = 0; i < rootUrls.size(); i++) {
-            Tree t = new Tree(rootUrls.get(i));
+        for (int i = 0; i < seeds.size(); i++) {
+            Tree t = new Tree(seeds.get(i).url());
             trees.add(t);
-            level.add(new Job(i, t, t.getRoot()));
+            level.add(new Job(i, t, t.getRoot(), seeds.get(i)));
         }
 
         java.util.Set<String> blocked = new java.util.HashSet<>();
@@ -69,7 +92,7 @@ public class TreeBuilder {
             for (int depth = 0; depth <= ScoreConfig.MAX_DEPTH && !level.isEmpty(); depth++) {
                 Map<Node, PageContent> pages = fetchLevel(pool, level, deadline);
                 for (Job j : level) {
-                    if (j.node().isFetched()) fetched++;
+                    if (j.node().isFetched() && j.node().getFallback() == null) fetched++;
                     else failed++;
                     if (DEADLINE_REASON.equals(j.node().getError())) partial = true;
                     if (isRefusal(j.node().getError())) blocked.add(blockKey(j.node().getUrl()));
@@ -104,17 +127,27 @@ public class TreeBuilder {
                 if (node.getDepth() == 0) j.tree().visit(page.finalUrl());   // 轉址後的網址也算 visited
             } catch (TimeoutException | CancellationException e) {
                 f.cancel(true);
-                node.markFailed(DEADLINE_REASON);
+                fail(j, DEADLINE_REASON);
             } catch (ExecutionException e) {
                 Throwable cause = e.getCause();
-                node.markFailed(cause instanceof Exception ex ? HTMLHandler.describe(ex) : String.valueOf(cause));
+                fail(j, cause instanceof Exception ex ? HTMLHandler.describe(ex) : String.valueOf(cause));
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 f.cancel(true);
-                node.markFailed("中斷");
+                fail(j, "中斷");
             }
         }
         return pages;
+    }
+
+    /** 讀取失敗：root 有備用內容時改用它（沒有 Document，所以不會展開子連結），否則標成失敗。 */
+    private static void fail(Job j, String reason) {
+        Seed seed = j.seed();
+        if (j.node().getDepth() == 0 && seed != null && seed.hasFallback()) {
+            j.node().setFallbackContent(seed.fallbackTitle(), seed.fallbackText(), reason, seed.fallbackSource());
+        } else {
+            j.node().markFailed(reason);
+        }
     }
 
     /** 依樹的順序，為每個讀到內容的節點選子連結（§7.1），並建立下一層的節點。 */
@@ -129,7 +162,7 @@ public class TreeBuilder {
                 if (!j.tree().visit(link)) continue;
                 Node child = new Node(link, childDepth);
                 j.node().addChild(child);
-                next.add(new Job(j.treeIndex(), j.tree(), child));
+                next.add(new Job(j.treeIndex(), j.tree(), child, null));
             }
         }
         return next;

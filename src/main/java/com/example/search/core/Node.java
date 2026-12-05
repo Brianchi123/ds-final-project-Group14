@@ -1,10 +1,5 @@
 package com.example.search.core;
 
-import com.example.search.core.DomainBonus;
-import com.example.search.core.ExperienceDetector;
-import com.example.search.core.KeywordCounter;
-import com.example.search.core.TextNormalizer;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -21,6 +16,8 @@ public class Node {
     private String bodyText = "";
     private boolean fetched;
     private String error;
+    /** 內容不是自己讀到的，而是改用 Tavily 的 raw_content 或 content 時，記下來源（§5.2）。 */
+    private String fallback;
 
     private final Map<Keyword, KeywordCount> keywordCounts = new LinkedHashMap<>();
     private int expCount;
@@ -41,11 +38,25 @@ public class Node {
         this.bodyText = bodyText == null ? "" : bodyText;
         this.fetched = true;
         this.error = null;
+        this.fallback = null;
+    }
+
+    /**
+     * §5.2、§6.5：root 讀取失敗時，改用 Tavily 的內容計分。節點視為有內容（fetched），
+     * 但保留原本的失敗原因（error）與內容來源（fallback），讓輸出可以註明。
+     *
+     * @param source 內容來源，例如 "Tavily raw_content"
+     */
+    public void setFallbackContent(String title, String bodyText, String error, String source) {
+        setContent(title, "", bodyText);
+        this.error = error;
+        this.fallback = source;
     }
 
     public void markFailed(String error) {
         this.fetched = false;
         this.error = error;
+        this.fallback = null;
     }
 
     /**
@@ -119,6 +130,9 @@ public class Node {
     public String getUrl() { return url; }
     public int getDepth() { return depth; }
     public String getTitle() { return title; }
+    public String getHeadText() { return headText; }
+    public String getBodyText() { return bodyText; }
+    public String getFallback() { return fallback; }
     public boolean isFetched() { return fetched; }
     public String getError() { return error; }
     public Map<Keyword, KeywordCount> getKeywordCounts() { return Collections.unmodifiableMap(keywordCounts); }

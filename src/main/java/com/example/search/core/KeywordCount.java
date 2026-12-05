@@ -27,10 +27,10 @@ public class KeywordCount {
         return title == 0 && head == 0 && body == 0;
     }
 
-    /** w · (3·title + 2·head + min(body, BODY_CAP)) */
+    /** w · (3·title + 2·min(head, HEAD_CAP) + min(body, BODY_CAP)) */
     public double score(double weight) {
         return weight * (ScoreConfig.TITLE_FACTOR * title
-                + ScoreConfig.HEAD_FACTOR * head
+                + ScoreConfig.HEAD_FACTOR * Math.min(head, ScoreConfig.HEAD_CAP)
                 + Math.min(body, ScoreConfig.BODY_CAP));
     }
 }

@@ -34,7 +34,7 @@ public final class ResultMapper {
         for (Node c : n.getChildren()) children.add(node(c));
         return new NodeResult(n.getUrl(), n.getTitle(), n.getDepth(), n.getNodeScore(),
                 n.isFetched() ? n.getDomainBonus() : 0, n.getTreeScore(), n.isFetched(), n.getError(),
-                n.getExpCount(), keywordStats(n), children);
+                n.getFallback(), n.getExpCount(), keywordStats(n), children);
     }
 
     public static SiteRankResult site(int rank, Tree t) {
