@@ -22,12 +22,12 @@ Spring Boot 3.3 + Thymeleaf，套件 `com.example.search`：
 
 | 套件 | 內容 |
 | --- | --- |
-| `controller/` | `SearchController`（頁面）；之後加 `ApiController`（`/api/search`、`/api/stage1`、`/api/stage2`） |
-| `service/` | `TavilySearchService`（呼叫 Tavily）、QueryExpander、HTMLHandler、PreferenceMatcher、RelatedTermExtractor |
-| `model/` | SearchResult、SearchRequest、UserPreference、DTO |
-| `core/`（待建） | Keyword、Node、Tree、BoManager、ScoreConfig：計分與樹，是這門課的重點 |
-| `command/`（待建） | Facade（Singleton）、AbstractCommand、SearchCommand、RelatedCommand（Command Pattern） |
-| `cli/`（待建） | `rank-pages`、`rank-sites`（Stage 1、2 的輸出） |
+| `controller/` | `SearchController`（首頁）、`StagePageController`、`ApiController`（`/api/search`、`/api/stage1`、`/api/stage2`） |
+| `service/` | `TavilySearchService`（呼叫 Tavily、快取）、QueryExpander、FieldDictionary、HTMLHandler、TreeBuilder、QueryRelevance、PreferenceMatcher、RelatedTermExtractor |
+| `model/` | SearchResult、SearchRequest、UserPreference（Region、Period）、DTO |
+| `core/` | Keyword、Node、Tree、BoManager、ScoreConfig：計分與樹，是這門課的重點 |
+| `command/` | Facade（Singleton）、AbstractCommand、SearchCommand、RelatedCommand（Command Pattern） |
+| `cli/` | `rank-pages`、`rank-sites`（Stage 1、2 的輸出） |
 
 老師的評分分成 Stage 1～6，對照表在 spec §2。每個 Stage 都要能單獨展示。
 

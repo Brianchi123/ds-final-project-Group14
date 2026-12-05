@@ -3,46 +3,220 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${query != null and !query.isEmpty()} ? ${query} + ' - Lookup' : 'Lookup'">Lookup</title>
+    <title th:text="${!query.isEmpty()} ? ${query} + ' - 實習搜尋' : '實習搜尋'">實習搜尋</title>
     <link rel="stylesheet" th:href="@{/style.css}">
 </head>
-<body th:classappend="${searched} ? 'has-results' : 'home'">
+<body th:class="${query.isEmpty()} ? 'home' : 'has-results'">
 
 <main class="wrap">
     <header class="brand">
-        <a th:href="@{/}" class="logo">Lookup<span class="dot">.</span></a>
-        <p class="tagline">用 Tavily Search API 做的小搜尋引擎</p>
+        <a th:href="@{/}" class="logo">實習搜尋<span class="dot">.</span></a>
+        <p class="tagline">給沒有相關經驗的大學生：找台灣的暑期與學期實習</p>
     </header>
 
-    <form class="search" th:action="@{/}" method="get" role="search">
-        <input type="text" name="q" th:value="${query}" placeholder="輸入關鍵字…"
-               autocomplete="off" autofocus required aria-label="搜尋關鍵字">
-        <button type="submit">搜尋</button>
+    <form id="search-form" class="search-form" th:action="@{/}" method="get" role="search"
+          th:attr="data-related=${related}">
+        <div class="search">
+            <input type="text" name="q" th:value="${query}" placeholder="輸入領域或技能，例如：行銷、Python、marketing"
+                   maxlength="30" autocomplete="off" autofocus required aria-label="領域或技能">
+            <button type="submit" id="submit">搜尋</button>
+        </div>
+        <div class="prefs">
+            <label>實習地區
+                <select name="region">
+                    <option th:each="r : ${regions}" th:value="${r.name()}" th:text="${r.label()}"
+                            th:selected="${r.name() == region}">不限</option>
+                </select>
+            </label>
+            <label>實習期別
+                <select name="period">
+                    <option th:each="p : ${periods}" th:value="${p.name()}" th:text="${p.label()}"
+                            th:selected="${p.name() == period}">不限</option>
+                </select>
+            </label>
+            <label class="check" title="取前 2 個相關詞各多搜尋一次，和原本的結果合併排序（多用 2 個 Tavily credit）">
+                <input type="checkbox" name="expand" value="true" th:checked="${expand}"> 自動延伸一輪
+            </label>
+            <span class="hint">符合偏好的結果排前面，不符合的照樣顯示</span>
+        </div>
     </form>
 
-    <section th:if="${searched}" class="results">
-        <p class="meta" th:if="${results != null and !results.isEmpty()}">
-            「<strong th:text="${query}">query</strong>」共 <span th:text="${results.size()}">0</span> 筆結果
-            （<span th:text="${elapsed}">0</span> 秒）
-        </p>
-
-        <ol th:if="${results != null and !results.isEmpty()}" class="list">
-            <li th:each="r, stat : ${results}" class="item">
-                <span class="num" th:text="${stat.count}">1</span>
-                <div class="body">
-                    <a class="title" th:href="${r.url}" th:text="${r.title}" target="_blank" rel="noopener">title</a>
-                    <div class="url" th:text="${r.url}">url</div>
-                    <p class="snippet" th:if="${!r.content.isEmpty()}" th:text="${r.content}">snippet</p>
-                </div>
-            </li>
-        </ol>
-
-        <div th:if="${message}" class="empty">
-            <p th:text="${message}">沒有找到結果</p>
-        </div>
+    <section class="results" aria-live="polite">
+        <p id="status" class="meta"></p>
+        <div id="related" class="related" hidden></div>
+        <ol id="list" class="list" hidden></ol>
+        <div id="empty" class="empty" hidden><p></p></div>
     </section>
 </main>
 
-<footer class="foot">Powered by Tavily Search API</footer>
+<footer class="foot">
+    搜尋結果來自 Tavily，排序依本系統的計分規則 ·
+    <a href="/stage1">Stage 1</a> · <a href="/stage2">Stage 2</a>
+</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1 = n => Number(n).toFixed(1);
+const form = $('#search-form');
+
+// 目前點選的相關詞（§4.4）：重新輸入查詢就清掉
+let related = form.dataset.related || '';
+form.q.addEventListener('input', () => { related = ''; });
+
+function params() {
+    const p = new URLSearchParams({q: form.q.value.trim(), region: form.region.value, period: form.period.value});
+    if (form.expand.checked) p.set('expand', 'true');
+    if (related) p.set('related', related);
+    return p;
+}
+
+function go() {
+    const p = params();
+    history.pushState(null, '', '/?' + p);
+    run(p);
+}
+
+form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!form.q.value.trim()) { showEmpty('請輸入領域或技能'); form.q.focus(); return; }
+    go();
+});
+
+$('#related').addEventListener('click', e => {
+    const b = e.target.closest('button[data-term]');
+    if (!b) return;
+    related = b.dataset.term;   // 空字串 = 取消相關詞
+    go();
+});
+
+window.addEventListener('popstate', () => location.reload());
+
+if (form.q.value.trim()) run(params());
+
+async function run(params) {
+    document.body.className = 'has-results';
+    document.title = params.get('q') + ' - 實習搜尋';
+    $('#submit').disabled = true;
+    $('#submit').textContent = '搜尋中…';
+    $('#list').hidden = true;
+    $('#empty').hidden = true;
+    $('#related').hidden = true;
+    $('#status').textContent = '搜尋並讀取每個網頁的子連結，第一次查詢（沒有快取）約需 30 秒'
+        + (params.get('expand') ? '，自動延伸再約 20 秒' : '') + '…';
+    try {
+        const res = await fetch('/api/search?' + params);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+        render(data);
+    } catch (err) {
+        $('#status').textContent = '';
+        showEmpty(err.message === 'Failed to fetch' ? '無法連線到伺服器' : err.message);
+    } finally {
+        $('#submit').disabled = false;
+        $('#submit').textContent = '搜尋';
+    }
+}
+
+function showEmpty(msg) {
+    $('#list').hidden = true;
+    $('#related').hidden = true;
+    $('#empty').hidden = false;
+    $('#empty p').textContent = msg;
+}
+
+function render(data) {
+    const m = data.meta;
+    if (!data.results.length) {
+        $('#status').textContent = '';
+        showEmpty('找不到結果，換個關鍵字試試看。');
+        return;
+    }
+    $('#status').innerHTML = `共 ${data.results.length} 筆結果（${(m.elapsedMs / 1000).toFixed(1)} 秒，讀到 ${m.pagesFetched} 頁）`
+        + (m.partial ? '<span class="warn">　超過時限，部分頁面未讀取</span>' : '')
+        + (m.failedQueries.length ? `<span class="warn">　${m.failedQueries.length} 個查詢失敗</span>` : '')
+        + `<br><span class="queries">查詢：${m.queries.map(esc).join('、')}`
+        + (m.expandQueries.length ? `；延伸：${m.expandQueries.map(esc).join('、')}` : '') + '</span>';
+    renderRelated(data.relatedTerms);
+    $('#list').innerHTML = data.results.map(item).join('');
+    $('#list').hidden = false;
+}
+
+function renderRelated(terms) {
+    const q = esc(form.q.value.trim());
+    const current = related
+        ? `<span class="current">目前：${q} + ${esc(related)} <button type="button" data-term="" title="取消相關詞">✕</button></span>`
+        : '';
+    const buttons = terms.filter(t => t !== related)
+        .map(t => `<button type="button" class="term" data-term="${esc(t)}">${esc(t)}</button>`).join('');
+    if (!current && !buttons) { $('#related').hidden = true; return; }
+    $('#related').innerHTML = current + (buttons ? `<span class="label">相關詞：</span>${buttons}` : '');
+    $('#related').hidden = false;
+}
+
+function move(r) {
+    if (r.round) return `<span class="chip move" title="在延伸查詢中的 Tavily 名次">Tavily #${r.tavilyRank} → 本系統 #${r.rank}</span>`;
+    const d = r.tavilyRank - r.rank;
+    const arrow = d > 0 ? `<b class="up">▲${d}</b>` : d < 0 ? `<b class="down">▼${-d}</b>` : '<b>—</b>';
+    return `<span class="chip move" title="Tavily 原始名次 → 本系統名次">Tavily #${r.tavilyRank} → 本系統 #${r.rank} ${arrow}</span>`;
+}
+
+function tag(t) {
+    const cls = t.endsWith('✓') ? 'ok' : t.endsWith('不符') ? 'bad' : 'unknown';
+    return `<span class="chip ${cls}">${esc(t)}</span>`;
+}
+
+function item(r) {
+    const root = r.root;
+    const fallback = root.fallback ? `<span class="chip unknown" title="${esc(root.error)}">改用 ${esc(root.fallback)}</span>` : '';
+    return `<li class="item">
+        <span class="num">${r.rank}</span>
+        <div class="body">
+            <a class="title" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>
+            <div class="url">${esc(r.domain)} · ${esc(r.url)}</div>
+            <div class="chips">
+                <span class="chip score" title="treeScore">${f1(r.treeScore)} 分</span>
+                ${r.round ? `<span class="chip round" title="自動延伸一輪找到的結果">延伸「${esc(r.roundTerm)}」</span>` : ''}
+                ${move(r)}
+                <span class="chip ${['bad', 'unknown', 'ok'][r.queryLevel]}" title="查詢相關度：標題或 h1～h3 > 內文或子頁 > 未提到，排序時第一個比較">${esc(r.queryTag)}</span>
+                ${r.prefTags.map(tag).join('')}
+                <span class="chip lang">${r.lang === 'zh' ? '中文' : 'English'}</span>
+                ${fallback}
+            </div>
+            ${r.snippet ? `<p class="snippet">${esc(r.snippet)}</p>` : ''}
+            <details class="tree"><summary>樹狀結構與關鍵字次數（讀到 ${r.pages} / ${r.pages + r.failedPages} 頁）</summary>
+                ${nodeHtml(root)}</details>
+        </div>
+    </li>`;
+}
+
+function kwSummary(n) {
+    const parts = n.keywords.map(k => k.keyword + (k.title ? ' t' + k.title : '') + (k.head ? ' h' + k.head : '') + (k.body ? ' b' + k.body : ''));
+    if (n.expCount) parts.push('年資句 ' + n.expCount);
+    return parts.join(' | ');
+}
+
+function kwTable(n) {
+    if (!n.keywords.length) return '<p class="kw">沒有比對到任何關鍵字</p>';
+    return `<table class="kwtable"><thead><tr><th>關鍵字</th><th>title</th><th>head</th><th>body</th><th>分數</th></tr></thead><tbody>${
+        n.keywords.map(k => `<tr><td>${esc(k.keyword)}</td><td>${k.title}</td><td>${k.head}</td><td>${k.body}</td><td class="${k.score < 0 ? 'neg' : ''}">${f1(k.score)}</td></tr>`).join('')
+    }</tbody></table>`;
+}
+
+function shortUrl(u) {
+    try { const x = new URL(u); return (x.pathname + x.search) || '/'; } catch { return u; }
+}
+
+function nodeHtml(n) {
+    const head = n.fetched
+        ? `nodeScore <b>${f1(n.nodeScore)}</b>${n.domainBonus ? ' (+' + f1(n.domainBonus) + ')' : ''}${n.children.length ? ' · 子樹 ' + f1(n.treeScore) : ''}`
+        : `<span class="neg">讀取失敗（${esc(n.error)}）</span>`;
+    const note = n.fallback ? `<p class="kw">讀取失敗（${esc(n.error)}），改用 ${esc(n.fallback)} 計分</p>` : '';
+    const body = n.fetched ? note + kwTable(n) + (n.expCount ? `<p class="kw">年資要求句：${n.expCount} 句</p>` : '') : '';
+    return `<details class="node"${n.depth === 0 ? ' open' : ''}><summary><span class="depth">d${n.depth}</span>${head}
+        ${n.depth > 0 ? `<span class="kw"> ${esc(shortUrl(n.url))}</span>` : ''}<br><span class="kw">${esc(kwSummary(n))}</span></summary>
+        ${body}${n.children.map(nodeHtml).join('')}</details>`;
+}
+</script>
 </body>
 </html>

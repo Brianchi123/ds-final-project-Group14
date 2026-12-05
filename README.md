@@ -1,25 +1,30 @@
-# HW8 - Lookup（Tavily Search API）
+# 無經驗學生實習搜尋引擎（資料結構期末專案 Group 14）
 
-輸入關鍵字，後端呼叫 Tavily Search API，把標題、網址、摘要顯示在自己的頁面上。查無結果時會顯示「沒有找到結果」。
+使用者輸入領域或技能（例如「行銷」、「Python」、"marketing"），系統用 Tavily 搜尋候選網頁，自己讀取每個網頁與它的子連結並建成樹，再依我們的計分規則，把**適合沒有經驗的大學生、在台灣的實習頁**排在前面。支援繁體中文與英文頁面。
 
-## 技術
-- Spring Boot 3 + Thymeleaf
-- Tavily Search API（`POST https://api.tavily.com/search`）
+完整規格見 [`docs/spec.md`](docs/spec.md)。
 
-## 專案結構
-```
-src/main/java/com/example/search/
-├── SearchApplication.java          # 主程式
-├── controller/SearchController.java # 接收 ?q=，把結果交給頁面
-├── service/TavilySearchService.java # 呼叫 Tavily、整理 JSON
-└── model/SearchResult.java          # 標題 / 網址 / 摘要
-src/main/resources/
-├── application.properties
-├── templates/index.html
-└── static/style.css
-```
+## 進度（對照老師的 Stage 1～6）
+
+| Stage | 內容 | 狀態 |
+| --- | --- | --- |
+| 1 Page Ranking | `rank-pages`：只讀 root，依關鍵字次數算 nodeScore 並排序，列出每個關鍵字的次數 | 完成 |
+| 2 Site Ranking | `rank-sites`：每個網址展開成樹（depth 2、每頁最多 5 個子連結），post-order 計算 treeScore | 完成 |
+| 3 搜尋與排序 | 查詢擴展 → Tavily 搜尋 → 建樹 → 排序；顯示 Tavily 原始名次與名次變化；地區、期別偏好優先 | 完成 |
+| 4 相關關鍵字 | 從前 10 名網頁擷取相關詞，可點擊重搜或自動延伸一輪 | 完成 |
+| 5 上線 | REST API + 單頁前端，Docker 部署 | 待做 |
+| 6 與 LLM 比較 | 同一組查詢比較本系統、Tavily 原始排序與 ChatGPT、Gemini、DeepSeek | 待做 |
+
+首頁 `/` 就是搜尋頁；JSON API 是 `/api/search?q=行銷&region=TAIPEI&period=SUMMER`。
+Stage 4：結果上方的相關詞按鈕會以「行銷 + 相關詞」重新搜尋（`&related=品牌`）；勾選「自動延伸一輪」（`&expand=true`）會取前 2 個相關詞各多搜尋一次，多用 2 個 credit、多約 20 秒。
+
+## 環境需求
+
+- Java 17 以上、Maven 3.9
+- Tavily API key（Stage 3 起才需要；Stage 1、2 不呼叫 Tavily）。每次搜尋送 2～4 個查詢，每個查詢扣 1 credit；結果快取在 `cache/tavily/`（7 天），重複查詢不扣 credit。沒有金鑰也沒有快取時，搜尋回「搜尋服務暫時無法使用」（503）。
 
 ## 設定 API 金鑰
+
 金鑰**沒有**放在 repo 裡，二選一：
 
 **方法 1：環境變數**
@@ -36,29 +41,73 @@ $env:TAVILY_API_KEY="tvly-xxxxxxxx"
 tavily.apiKey=tvly-xxxxxxxx
 ```
 
+`secret.properties`、`.env`、`cache/`、`out/` 都不能 commit。
+
 ## 執行
+
 ```bash
-mvn spring-boot:run
+mvn spring-boot:run      # 網站：http://localhost:8081
+mvn test                 # 跑全部單元測試（不連網路、不呼叫 Tavily）
+mvn package              # 打包成 target/app.jar
 ```
-（或直接在 IDE 執行 `SearchApplication.java`）
 
-打開 http://localhost:8080
-
-## 期末專案：Stage 1（Page Ranking）、Stage 2（Site Ranking）
-
-規格見 `docs/spec.md` §4.1、§4.2、§6、§7。
-- Stage 1：讀 `data/stage1_urls.txt` 的每個網址（只讀 root），依關鍵字次數計分並排序。
-- Stage 2：每個網址往下展開子連結建成樹（最多到 depth 2、每頁 5 個），子頁面分數取平均加回上一層，依 treeScore 排序。
+### Stage 1、2（指令模式）
 
 ```bash
-mvn package
 java -jar target/app.jar rank-pages data/stage1_urls.txt   # Stage 1：排名與每個關鍵字的次數，另存 out/stage1.json
 java -jar target/app.jar rank-sites data/stage1_urls.txt   # Stage 2：排名與樹狀結構，另存 out/stage2.json
-mvn spring-boot:run                                        # 網站：http://localhost:8081/stage1、/stage2；JSON：/api/stage1、/api/stage2
 ```
 
-- 計分參數都在 `core/ScoreConfig.java`。
-- 讀到的 HTML 會快取在 `cache/html/`（1 天），Demo 時重跑結果穩定。Stage 2 第一次（沒有快取）約 45 秒，**Demo 前先跑一次**。
-- 同一網站每秒最多 1 個請求；網站回 429 時暫停 60 秒、不重試（spec §7）。
-- 被擋（403）、找不到頁面、需要 JavaScript 才有內容的網址，會列為「讀取失敗」並寫出原因（spec §7.3）。
-- 年資扣分句型的調整過程：`docs/exp-regex-tuning.md`。
+網站上也可以展示：頁面 `/stage1`、`/stage2`；JSON `/api/stage1`、`/api/stage2`。
+
+- `data/stage1_urls.txt` 由組員人工挑選 10～15 個網址，涵蓋官網實習頁、求職平台、政府實習平台、心得文、課程廣告，檔案註解寫明每個網址的類別（挑選規則見 spec §4.1）。
+- 讀到的 HTML 快取在 `cache/html/`（1 天），Demo 時重跑結果穩定。Stage 2 第一次（沒有快取）約 45 秒、讀約 190 頁，**Demo 前先跑一次**。
+- 同一網站同時最多 1 個連線、每秒最多 1 個請求；網站回 429 時暫停 60 秒、不重試（spec §7）。
+- 被擋（403、防爬蟲驗證頁）、軟 404、需要 JavaScript 才有內容的網址，列為「讀取失敗」並寫出原因，排在最後（spec §7.3）。讀取失敗的子頁面仍列在樹上，但不算進父節點的平均。
+
+## 計分方式（摘要）
+
+所有參數只放在 [`core/ScoreConfig.java`](src/main/java/com/example/search/core/ScoreConfig.java)，詳細規則見 spec §6。
+
+```
+nodeScore(n) = Σ_k  w_k · ( 3·c_title(k) + 2·min(c_head(k), 5) + min(c_body(k), 10) )  −  5·e(n)
+treeScore(n) = nodeScore(n) + B(n) + 0.5 · avg(成功讀到的子頁面 treeScore)
+```
+
+- **關鍵字**分四組：核心詞（實習、internship…，w=3）、條件詞（不限科系、no experience required…，w=3）、資訊詞（實習津貼、how to apply…，w=2）、干擾詞（心得、課程、tutorial…，w=−2）。
+- **比對**：文字先做 NFKC 正規化；長詞優先（「暑期實習」算過就不再算「實習」）；英文用字邊界，`intern` 不會比對到 `internal`。
+- **年資扣分 e(n)**：每句要求 1 年以上經驗的句子扣 5 分；「者佳」、"preferred" 等加分條件與「不拘」、"no experience" 不扣。句型依 195 句真實職缺句子調整，過程見 [`docs/exp-regex-tuning.md`](docs/exp-regex-tuning.md)。
+- **網域加分 B**（只算 root）：網址含 intern、careers、recruit 等的官網 +20；求職平台（104、1111、Yourator、CakeResume、LinkedIn）+10。
+- **子頁面取平均**而不是加總，入口頁不會因為子頁面多就拿高分（spec §14-1）。
+- Stage 3 起排序先比**查詢相關度**（queryLevel：輸入的詞或它的翻譯出現在標題或 h1～h3 是 2、只在內文是 1、沒有是 0），再比偏好符合程度（prefLevel = 符合的維度數 − 不符的維度數），再比 treeScore；treeScore 低於 10 的頁面不會因為符合偏好而往前排。Tavily 的 `score` 不參與排序，只記錄原始名次。
+- Stage 3 的 root 讀不到（403、逾時、需要 JavaScript）時，改用 Tavily 的 raw_content、content 計分，結果上會標示「改用 Tavily raw_content」。
+
+## 專案結構
+
+```
+src/main/java/com/example/search/
+├── SearchApplication.java
+├── controller/   SearchController（首頁）、StagePageController（/stage1、/stage2）、ApiController（/api/*）
+├── command/      Facade（Singleton）、Signal、AbstractCommand、SearchCommand、RelatedCommand（Command Pattern）
+├── service/      TavilySearchService、QueryExpander、FieldDictionary、QueryRelevance、PreferenceMatcher、
+│                 RelatedTermExtractor、HTMLHandler（讀頁、擷取子連結）、
+│                 TreeBuilder、HostThrottle、Stage1Ranker、Stage2Ranker
+├── core/         ScoreConfig、Keyword、KeywordCounter、ExperienceDetector、DictionaryMatcher、LanguageDetector、
+│                 Node、Tree、BoManager、UrlNormalizer、DomainBonus
+├── model/        SearchRequest、UserPreference（Region、Period）、SearchResult、SearchResponse、TreeResult、Stage1/2Report 等
+└── cli/          CliRunner（rank-pages、rank-sites）、Stage1Printer、Stage2Printer
+src/main/resources/
+├── application.properties   # 埠號 8081、tavily.apiKey
+├── templates/index.html
+└── static/                  # style.css、stage1.html、stage2.html
+src/test/                    # JUnit 5 + Mockito；HTML 樣本在 resources/html/，Tavily 回應樣本在 resources/tavily/，年資句樣本在 resources/exp-samples.tsv
+data/stage1_urls.txt         # Stage 1、2 的網址清單
+docs/                        # spec.md、exp-regex-tuning.md
+```
+
+## 文件
+
+- [`docs/spec.md`](docs/spec.md)：規格（以此為準）
+- [`docs/exp-regex-tuning.md`](docs/exp-regex-tuning.md)：年資扣分句型的調整過程
+- [`docs/tuning-log.md`](docs/tuning-log.md)：排序與權重的調整紀錄
+- [`CLAUDE.md`](CLAUDE.md)：開發規則與 Claude Code 工具

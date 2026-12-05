@@ -52,4 +52,16 @@ class BoManagerTest {
         bo.add(negative);
         assertEquals(List.of("https://negative.com", "https://careers.failed.com"), urls(bo.rank()));
     }
+
+    @Test
+    void queryLevelComesBeforePrefLevelAndScore() {
+        BoManager bo = new BoManager();
+        Tree listing = tree("https://listing.com", 9, 1);   // 分數高、符合偏好，但查詢詞只在內文
+        listing.setQueryLevel(1);
+        Tree specific = tree("https://specific.com", 2, 0);  // 標題就有查詢詞
+        specific.setQueryLevel(2);
+        bo.add(listing);
+        bo.add(specific);
+        assertEquals(List.of("https://specific.com", "https://listing.com"), urls(bo.rank()));
+    }
 }

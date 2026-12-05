@@ -138,14 +138,19 @@ Rank  Score  URL
 2. 產生候選詞：
    - 中文：連續 2～4 個中文字的 n-gram；
    - 英文：轉小寫後取 1～2 個單字的片語，並去掉 stopword（the、and、for……）。
-3. 過濾掉：查詢本身的詞、ScoreConfig 關鍵字表裡的詞、地區與期別字典裡的詞、純數字、中文停用詞（我們、公司、可以、相關……）。
-4. 計分：`df_top(t)` 是候選詞 t 出現在前 10 名中幾個不同的網頁；只保留 `df_top ≥ 3` 的詞。如果長詞和它包含的短詞 df 相同，只保留長詞（例如保留「數位行銷」，丟掉「數位行」）。
+3. 過濾掉：查詢本身的詞（原始輸入、字典翻譯、已點選的相關詞）、ScoreConfig 關鍵字表裡的詞、地區與期別字典裡的詞、純數字、中文停用詞（我們、公司、可以、相關……，含有就丟掉，清單在 `RELATED_ZH_STOPWORDS`）。候選詞拿掉這些已知詞後剩不到 2 個字也丟掉（例如「行銷實習」= 查詢詞 + 關鍵字）。
+4. 計分：`df_top(t)` 是候選詞 t 出現在前 10 名中幾個不同的**網站**（同一棵樹的 root 與子頁只算一次）；只保留 `df_top ≥ 3` 的詞。如果長詞和它包含的短詞 df 相同，只保留長詞（例如保留「數位行銷」，丟掉「數位行」）。
+   - 2026-12-06 改為按網站計算。實測「行銷」：按網頁算時前 8 個是「政策、管理、研究、葡萄牙、功能、合作、國際、日本」，因為同一網站的 root 和子頁共用導覽列、頁尾，一個網站就能讓 df 到 6；按網站算是「ai、品牌、工具、教育、數位、數據、金融、人工智慧」。
 5. 依 df_top 由高到低排序，同分時字數較多的在前，取前 8 個。
 
 **反覆搜尋**
 
-- **手動**：結果下方以按鈕顯示相關詞，點擊後以「原始輸入 + 相關詞」重新跑 Stage 3，偏好條件不變。
-- **自動延伸一輪**（勾選框，預設關閉）：取前 2 個相關詞，各送一個查詢（round 1），新結果用網址去重後建樹、計分，和 round 0 的結果合併重新排序。每筆結果標示來自哪一輪。
+- **手動**（`RelatedCommand`，`/api/search?q=行銷&related=社群經營`）：結果上方以按鈕顯示相關詞，點擊後以「原始輸入 + 相關詞」重新跑 Stage 3，偏好條件不變。查詢相關度（§6.11）仍以原始輸入為準。
+- **自動延伸一輪**（勾選框，預設關閉，`expand=true`）：取前 2 個相關詞，各送一個查詢（round 1），新結果用網址去重後建樹、計分，和 round 0 的結果合併重新排序。每筆結果標示來自哪一輪。
+  - 延伸查詢是「原始輸入 相關詞 實習」；相關詞已經包含原始輸入時（「數位行銷」包含「行銷」）只用「相關詞 實習」。
+  - 相關詞只從 round 0 擷取。round 1 建樹的時限另計（`EXPAND_DEADLINE_MS = 20000`）。
+  - round 1 結果的 Tavily 名次是在該延伸查詢中的名次，畫面上不顯示名次變化箭頭。
+  - 2026-12-06 實測「行銷」：延伸「ai」「品牌」新增 13 筆，多是單一職缺頁（「AI 行銷實習生」、「品牌行銷實習生徵才」），補足 round 0 偏向職缺列表頁的問題；整次約 25 秒。
 - 最多延伸 1 輪（`MAX_ROUNDS = 1`），控制 Tavily 用量與等待時間。
 
 ---
@@ -176,7 +181,10 @@ Rank  Score  URL
 | Q3 | 英文輸入，或中文輸入在字典裡查得到 | `marketing internship Taiwan` |
 | Q4 | 有設定任一偏好 | `行銷 暑期實習 台北` |
 
-- 英文輸入、但字典裡查不到中文時：Q1 和 Q2 改用英文，例如 `xxx internship Taiwan`、`xxx intern hiring Taiwan`。
+- 英文輸入、字典裡查得到中文時：Q1、Q2、Q4 用查到的中文，Q3 用原本的英文輸入（例：`Marketing` → `行銷 實習`、`行銷 實習生 招募`、`Marketing internship Taiwan`）。
+- 英文輸入、但字典裡查不到中文時：Q1 和 Q2 改用英文，例如 `xxx internship Taiwan`、`xxx intern hiring Taiwan`；這時 Q3 和 Q1 相同，只送一次；Q4 用原本的輸入。
+- 只設定地區時 Q4 用「實習」，例如 `行銷 實習 台北`。
+- 程式語言、工具類（Python、Excel、SQL…）中文頁面也直接寫英文，所以字典裡中文那一側也是英文，查詢會是 `Python 實習`。
 - 期別選「學期」時，Q4 用「學期實習」；地區選「遠端」時，Q4 用「遠端」。
 
 ### 5.2 Tavily Search API（TavilySearchService）
@@ -211,6 +219,8 @@ Rank  Score  URL
 - 去掉 `#fragment`、結尾的 `/`、追蹤參數（`utm_*`、`fbclid`、`gclid`、`ref`）與語言參數（`locale`、`lang`、`hl`、`hsLang`，同一頁的不同語言視為同一頁）；參數名稱不分大小寫；scheme 和 host 轉小寫。清單在 `ScoreConfig.DROP_QUERY_PARAMS`。
 - 2026-12-05 實測：Cake 的導覽列連結都帶 `?ref=…`、每頁都有 `?locale=ja` 等語言版本，Appier 官網帶 `?hsLang=en`；不去掉時同一頁會被讀好幾次。
 - 用 `LinkedHashSet<String>` 去重，保留第一次出現的順序；Tavily 原始名次以第一次出現時為準。
+- 合併順序：各查詢的結果**輪流取**（Q1 第 1 名、Q2 第 1 名、Q3 第 1 名、Q4 第 1 名、Q1 第 2 名…），取滿 30 筆為止。依序接在一起的話，Q1～Q3 就可能佔滿 30 筆，Q4（偏好）的結果會全部被擠掉。Tavily 原始名次就是合併後清單中的名次。
+- 部分查詢失敗（API 錯誤而且沒有快取）時，用其他查詢的結果繼續，`meta.failedQueries` 列出失敗的查詢；全部失敗才回 503（§11）。
 
 ---
 
@@ -239,8 +249,10 @@ Rank  Score  URL
 | 位置 | 係數 | 次數上限 |
 | --- | --- | --- |
 | `<title>` | 3 | 無 |
-| `<h1>`～`<h3>` | 2 | 無 |
+| `<h1>`～`<h3>` | 2 | 每個關鍵字最多 5 次（`HEAD_CAP`） |
 | 內文 | 1 | 每個關鍵字最多 10 次（`BODY_CAP`） |
+
+`HEAD_CAP` 是 2026-12-06 加的：搜尋「行銷」時，實習職缺總表 careeros.cc 的 h1～h3 有 47 個「實習」，沒有上限時光這個詞就拿 321 分，排第 1 名（見 `docs/tuning-log.md`）。
 
 ### 6.4 年資要求扣分
 
@@ -267,7 +279,7 @@ Rank  Score  URL
 ### 6.5 nodeScore
 
 ```
-nodeScore(n) = Σ_k  w_k · ( 3·c_title(k) + 2·c_head(k) + min(c_body(k), 10) )  −  5·e(n)
+nodeScore(n) = Σ_k  w_k · ( 3·c_title(k) + 2·min(c_head(k), 5) + min(c_body(k), 10) )  −  5·e(n)
 ```
 
 讀取 root 失敗時，依序改用 Tavily 的 raw_content、content 計分（§5.2）。讀取子頁面失敗時，直接略過那個子節點。
@@ -354,13 +366,30 @@ prefLevel = (#MATCH) − (#CONFLICT)            範圍 −2～2
 
 ```java
 Comparator<Tree> RANKING =
-    Comparator.comparingInt(Tree::getPrefLevel).reversed()
+    Comparator.comparingInt(Tree::getQueryLevel).reversed()
+              .thenComparing(Comparator.comparingInt(Tree::getPrefLevel).reversed())
               .thenComparing(Comparator.comparingDouble(Tree::getScore).reversed());
 ```
 
-沒有設定偏好時，所有樹的 prefLevel 都是 0，結果就是單純依 treeScore 排序。
+先比查詢相關度（§6.11），再比偏好，最後比 treeScore。Stage 1、2 沒有查詢與偏好，queryLevel、prefLevel 都是 0，結果就是單純依 treeScore 排序。
 
 實作上在最前面多一個條件：root 完全讀不到的樹排在最後（Stage 1、2 沒有 Tavily 可補；否則 treeScore 為 0 的失敗網站會排在負分的心得文、課程廣告前面）。排序是穩定排序，同分時保留原本順序。
+
+### 6.11 查詢相關度（QueryRelevance，Stage 3 起）
+
+§6.2 的關鍵字表只判斷「是不是適合無經驗學生的實習頁」，不看使用者輸入的詞。2026-12-06 實測「行銷」：前 4 名都是不分領域的實習總表或求職平台首頁（careeros.cc、104 "Top internship Jobs"、政大職涯平台），「行銷」只出現在內文；標題就是「行銷實習生」的 1111、Cake、Yourator 職缺頁排在第 7 名以後。長頁面每個關鍵字都能拿到內文上限，所以只把查詢詞當成加分關鍵字、或給沒提到的頁面乘一個係數都不夠（估算過乘 0.3 仍排在前面），改成和偏好一樣的排序層級。
+
+- **查詢詞**：輸入本身，加上 FieldDictionary 的翻譯（「行銷」→ 行銷、marketing；"Marketing" → Marketing、行銷）。比對規則同 §6.1（NFKC、不分大小寫、英文字邊界）。
+- **queryLevel**：
+
+| 值 | 條件 | 標籤 |
+| --- | --- | --- |
+| 2 | 查詢詞出現在 root 的 `<title>` 或 h1～h3（root 改用 Tavily 內容時，標題是 Tavily 的 title） | 標題含「行銷」 |
+| 1 | 只出現在 root 內文、Tavily 摘要，或 depth 1 子頁面 | 內文提到「行銷」 |
+| 0 | 都沒有 | 未提到「行銷」 |
+
+- 只影響排序，不改 treeScore、不刪除結果。
+- 放在 prefLevel 前面：使用者要的是「行銷的實習」，地區、期別是在相關的結果裡再排先後。
 
 ---
 
@@ -448,8 +477,15 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 | GET | `/api/stage1` | 無（使用伺服器上的 URL 檔） | Stage 1 排名表與關鍵字次數 |
 | GET | `/api/stage2` | 無 | Stage 2 排名與樹狀結構 |
 
-`TreeDTO`：`rank`、`url`、`title`、`domain`、`lang`、`treeScore`、`tavilyRank`、`prefLevel`、`prefTags[]`、`round`、`root: NodeDTO`。
-`NodeDTO`：`url`、`title`、`depth`、`nodeScore`、`keywordCounts: {kw: {title, head, body}}`、`expCount`、`children[]`。
+`TreeDTO`：`rank`、`url`、`title`、`domain`、`lang`、`treeScore`、`tavilyRank`、`prefLevel`、`prefTags[]`、`round`、`root: NodeDTO`；另外有 `snippet`（Tavily 摘要）、`pages` / `failedPages`（讀到的頁數 / 讀取失敗的頁數）。
+`NodeDTO`：`url`、`title`、`depth`、`nodeScore`、`keywordCounts: {kw: {title, head, body}}`、`expCount`、`children[]`；另外有 `fetched`、`error`、`fallback`（root 讀取失敗、改用 Tavily 內容時的來源，例如 `Tavily raw_content`；這時 `error` 保留原本的失敗原因）。實作上 `keywordCounts` 是陣列 `keywords: [{keyword, group, weight, title, head, body, score}]`，與 Stage 2 共用。
+`meta` 另外有 `expandQueries`（自動延伸送出的查詢）、`failedQueries`、`candidates`（建樹的網址數，含 round 1）、`pagesFetched`、`pagesFailed`。改用 Tavily 內容的 root 不算「讀到」。
+`TreeDTO` 的 `round` 是 0 或 1，round 1 另有 `roundTerm`（來自哪個相關詞）；另外有 `queryLevel`、`queryTag`（§6.11）。
+`/api/search` 另外接受 `related`（點選的相關詞，最多 30 字）。
+
+- 錯誤回應：`{ "error": "訊息" }`；輸入不合法（空白、超過 30 字、不支援的地區或期別）回 400，Tavily 無法使用而且沒有快取回 503。
+- `region`、`period` 接受 enum 名稱（`TAIPEI`、`SUMMER`，不分大小寫）或中文（`台北`、`暑期`），空白是「不限」。
+- 首頁 `/?q=…&region=…&period=…` 只帶入表單的值，結果由前端呼叫 `/api/search` 取得（才能顯示 loading、停用按鈕），網址可以直接分享。
 
 ### 8.3 前端
 
@@ -512,8 +548,11 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 | 年資 regex | `exp-samples.tsv` 的 195 句全部判斷正確（`ExperiencePatternTest`）。重點案例：「需 2 年以上相關工作經驗」、「兩年以上行銷經驗」、「相關經驗 1 年」、"3+ years of experience"、"at least 2 years" 會命中；「經驗不拘」、「具相關經驗佳」、「具 1 年以上相關經驗者佳」、「公司成立 10 年以上」、"experience is a plus"、"up to 1 year of experience" 不會命中 |
 | calculateTreeScore | proposal 範例 A=36、B=16、C=8；1 個 12 分子頁面和 5 個 12 分子頁面的貢獻相同，都是 6 |
 | PreferenceMatcher | 選台北時，「新北市板橋」和 "New Taipei" 判為 CONFLICT；"Taipei" 判為 MATCH |
-| BoManager.rank | prefLevel 高的在前；同 prefLevel 依 treeScore；低於門檻的樹不會被往前排 |
-| RelatedTermExtractor | df 相同時保留長詞；過濾掉查詢詞和停用詞 |
+| BoManager.rank | queryLevel 高的在前；其次 prefLevel；最後依 treeScore；低於門檻的樹不會被往前排 |
+| QueryRelevance | 標題或 h1～h3 有查詢詞是 2、只在內文／摘要／子頁是 1、沒有是 0；字典翻譯也算；英文用字邊界（`PM` 不會比對到 `3pm`） |
+| KeywordCount | h1～h3 每個關鍵字最多算 5 次、內文最多 10 次 |
+| RelatedTermExtractor | df 相同時保留長詞；df 較高的短詞保留；過濾掉查詢詞、關鍵字、地區期別、數字和停用詞；df 按網站計算（同一網站多頁只算 1）；只看前 10 名；最多 8 個 |
+| SearchCommand（Stage 4） | 自動延伸送出 2 個查詢、和 round 0 去重合併、標示 round 與相關詞；點選相關詞時查詢是「原始輸入 相關詞」 |
 | QueryExpander | 中文輸入、英文輸入、字典查不到、有偏好四種情況，產生的查詢都正確 |
 | URL 正規化 | 去掉 fragment、utm、ref、locale/lang/hsLang 參數後，視為同一個網址；其他參數保留 |
 | getSubLinks | §7.1 的排除規則、排序（實習詞 → 同網站 → 出現順序）、同一上層路徑最多先挑 2 個 |
@@ -574,6 +613,7 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 7. **新增 Stage 6 的 LLM 比較**（§9）。
 8. **子連結選擇規則**（§7.1）與 **Tavily 原始名次比較**（F3）。
 9. **年資扣分不包含「具相關經驗佳」**（§6.4）。
+10. **加入查詢相關度排序與 h1～h3 次數上限**（§6.3、§6.11）。原本的計分不看使用者輸入的詞，實習總表會排在真正相關的職缺頁前面。
 
 ## 15. 不在範圍
 

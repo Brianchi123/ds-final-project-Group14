@@ -11,6 +11,11 @@ public final class ScoreConfig {
     // ---- §6.3 位置加權與次數上限 ----
     public static final double TITLE_FACTOR = 3;
     public static final double HEAD_FACTOR = 2;
+    /**
+     * h1～h3 每個關鍵字最多算幾次。2026-12-06 實測「行銷」：實習職缺總表 careeros.cc 的 h1～h3 有 47 個「實習」，
+     * 沒有上限時光這個詞就拿 321 分，把真正和查詢相關的職缺頁擠到第 7 名以後。
+     */
+    public static final int HEAD_CAP = 5;
     public static final int BODY_CAP = 10;
 
     // ---- §6.4 年資要求扣分 ----
@@ -153,6 +158,97 @@ public final class ScoreConfig {
     public static final String USER_AGENT =
             "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
                     + "(KHTML, like Gecko) Chrome/124.0 Safari/537.36";
+
+    // ---- §4.3、§5 搜尋（Stage 3）----
+    /** F1：查詢最多幾個字（去掉前後空白後）。 */
+    public static final int QUERY_MAX_LENGTH = 30;
+    /** §5.2：每個查詢向 Tavily 要幾筆結果。 */
+    public static final int TAVILY_MAX_RESULTS = 10;
+    /** §5：多個查詢合併、去重後，最多建幾棵樹。 */
+    public static final int MAX_CANDIDATES = 30;
+    /** §5.2：Tavily 回應快取的有效期（7 天）。過期的快取在 API 無法使用時仍會拿來用（§11）。 */
+    public static final long TAVILY_CACHE_TTL_MS = 7L * 24 * 60 * 60 * 1000;
+    /** 呼叫 Tavily 的連線與讀取逾時。include_raw_content 會讓回應變慢，所以比讀網頁寬鬆。 */
+    public static final int TAVILY_CONNECT_TIMEOUT_MS = 5000;
+    public static final int TAVILY_READ_TIMEOUT_MS = 20_000;
+
+    // ---- §4.4 相關詞與反覆搜尋（Stage 4）----
+    /** 從本輪排序前幾名的樹擷取相關詞。 */
+    public static final int RELATED_TOP_TREES = 10;
+    /** 候選詞至少要出現在幾個不同的網站（df_top，同一棵樹只算一次）。 */
+    public static final int RELATED_MIN_DF = 3;
+    /** 最多回傳幾個相關詞。 */
+    public static final int RELATED_MAX_TERMS = 8;
+    /** 中文 n-gram 的長度範圍。 */
+    public static final int RELATED_ZH_MIN_LEN = 2;
+    public static final int RELATED_ZH_MAX_LEN = 4;
+    /** 英文片語最多幾個單字。 */
+    public static final int RELATED_EN_MAX_WORDS = 2;
+    /** 「自動延伸一輪」取前幾個相關詞，各送一個查詢。 */
+    public static final int EXPAND_TERMS = 2;
+    /** 最多延伸幾輪（控制 Tavily 用量與等待時間）。 */
+    public static final int MAX_ROUNDS = 1;
+    /** 延伸那一輪建樹的時限（round 0 已經用掉 QUERY_DEADLINE_MS 的額度）。 */
+    public static final long EXPAND_DEADLINE_MS = 20_000;
+
+    /** 中文停用詞：候選詞含有其中任一個就丟掉。多半是一般用語、網站導覽列與職缺通用詞。 */
+    public static final List<String> RELATED_ZH_STOPWORDS = List.of(
+            "我們", "你們", "您的", "公司", "可以", "相關", "以及", "或是", "提供", "進行", "透過", "需要", "具備",
+            "能力", "工作", "經驗", "時間", "地點", "更多", "了解", "歡迎", "資訊", "服務", "所有", "首頁", "登入",
+            "註冊", "關於", "聯絡", "隱私", "版權", "條款", "搜尋", "職缺", "查看", "立即", "申請", "應徵", "網站",
+            "平台", "平臺", "會員", "熱門", "最新", "分享", "其他", "如何", "什麼", "如果", "沒有", "這個", "一個",
+            "目前", "今天", "年月", "小時", "以上", "以下", "我的", "中心", "活動", "最佳", "推薦", "免費", "台灣",
+            "臺灣", "職務", "人才", "企業", "求職", "履歷", "薪資", "待遇", "面議", "條件", "內容", "說明",
+            "機會", "有限", "股份", "人員", "加入", "成為", "一起", "專區");
+
+    /** 英文停用詞：片語裡任一個單字是停用詞就丟掉。 */
+    public static final java.util.Set<String> RELATED_EN_STOPWORDS = java.util.Set.of(
+            "a", "an", "the", "and", "or", "for", "with", "of", "to", "in", "on", "at", "by", "from", "as", "is",
+            "are", "be", "was", "were", "it", "its", "this", "that", "these", "those", "our", "your", "you", "we",
+            "us", "they", "their", "will", "can", "may", "all", "any", "more", "most", "new", "about", "into",
+            "not", "no", "yes", "if", "but", "so", "than", "then", "also", "other", "such", "have", "has", "had",
+            "do", "does", "get", "how", "what", "who", "when", "where", "why", "which", "out", "up", "over",
+            "per", "via", "etc", "home", "search", "login", "log", "sign", "privacy", "policy", "terms", "cookie",
+            "cookies", "contact", "view", "see", "apply", "job", "jobs", "work", "company", "team", "help",
+            "taiwan", "taipei", "page", "click", "here", "read", "now", "today", "free", "top", "best", "find",
+            "min", "max", "full", "time", "year", "years", "month", "months", "day", "days", "ago", "hour", "hours",
+            "company's", "companies", "people", "student", "students", "program", "programs");
+
+    // ---- §6.8 偏好比對 ----
+    /** treeScore 低於這個值的樹，不會因為符合偏好而往前排（prefLevel 最多 0）。 */
+    public static final double PREF_MIN_SCORE = 10;
+
+    /**
+     * 地區字典：地區名稱 → 同義詞（字面比對，不分大小寫；英文用字邊界）。比對時所有地區的同義詞一起長詞優先，
+     * 所以「新北市」不會被當成「北市」、"New Taipei" 不會被當成 "Taipei"。
+     */
+    public static final java.util.Map<String, List<String>> REGION_SYNONYMS = orderedMap(
+            "台北", List.of("台北", "臺北", "台北市", "臺北市", "Taipei", "Taipei City", "內湖", "南港", "信義區"),
+            "新北", List.of("新北", "新北市", "New Taipei", "New Taipei City", "板橋", "新店", "三重", "中和", "林口"),
+            "桃園", List.of("桃園", "桃園市", "中壢", "青埔", "Taoyuan"),
+            "新竹", List.of("新竹", "新竹市", "新竹縣", "竹北", "竹科", "Hsinchu"),
+            "台中", List.of("台中", "臺中", "台中市", "臺中市", "Taichung"),
+            "台南", List.of("台南", "臺南", "台南市", "臺南市", "南科", "Tainan"),
+            "高雄", List.of("高雄", "高雄市", "Kaohsiung"),
+            "遠端", List.of("遠端", "遠距", "居家辦公", "remote", "WFH", "work from home"));
+
+    /** 期別字典：期別名稱 → 同義詞（regex，套用在正規化後的文字上；英文用字邊界）。 */
+    public static final java.util.Map<String, List<String>> PERIOD_SYNONYMS = orderedMap(
+            "暑期", List.of("暑期", "暑假", "夏季", "7月", "8月", "summer"),
+            "學期", List.of("學期實習", "學期間", "學年實習", "每週.{0,3}[一二三四1-4]天", "上學期", "下學期",
+                    "semester", "part-time during the semester"));
+
+    /** 判斷頁面語言：漢字數 × 這個倍數 ≥ 英文字母數時視為中文（一個漢字約等於一個英文單字的資訊量）。 */
+    public static final int LANG_HAN_TO_LATIN_RATIO = 5;
+
+    private static <V> java.util.Map<String, V> orderedMap(Object... kv) {
+        java.util.LinkedHashMap<String, V> m = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < kv.length; i += 2) {
+            @SuppressWarnings("unchecked") V v = (V) kv[i + 1];
+            m.put((String) kv[i], v);
+        }
+        return java.util.Collections.unmodifiableMap(m);
+    }
 
     // ---- §6.2 關鍵字表 ----
     public static final String GROUP_CORE = "核心詞";

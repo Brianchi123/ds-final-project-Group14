@@ -19,3 +19,6 @@ CLAUDE.local.md
 
 # Stage 6 評估時抓下來的網頁
 eval/cache/
+
+# Playwright MCP 的截圖與紀錄
+.playwright-mcp/

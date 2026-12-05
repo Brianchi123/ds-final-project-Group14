@@ -58,4 +58,12 @@ class KeywordCounterTest {
         // 3 × (3·1 + 2·1 + min(25,10)) = 45
         assertEquals(45.0, kc.score(3), 1e-9);
     }
+
+    @Test
+    void headAndBodyAreCapped() {
+        Keyword k = kw("實習");   // w = 3
+        // 3·1 + 2·min(47, 5) + min(30, 10) = 23
+        assertEquals(3 * 23, new KeywordCount(1, 47, 30).score(k.weight()), 1e-9);
+        assertEquals(3 * (2 * 4), new KeywordCount(0, 4, 0).score(k.weight()), 1e-9);
+    }
 }

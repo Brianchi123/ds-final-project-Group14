@@ -1,0 +1,230 @@
+package com.example.search.command;
+
+import com.example.search.model.Period;
+import com.example.search.model.Region;
+import com.example.search.model.SearchRequest;
+import com.example.search.model.SearchResponse;
+import com.example.search.model.SearchResult;
+import com.example.search.model.TreeResult;
+import com.example.search.model.UserPreference;
+import com.example.search.service.HTMLHandler;
+import com.example.search.service.PageContent;
+import com.example.search.service.TavilySearchService;
+import com.example.search.service.TavilyUnavailableException;
+import org.jsoup.Jsoup;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+/** Tavily 用 Mockito mock，網頁用記憶體中的固定 HTML，不連網路。 */
+class SearchCommandTest {
+
+    /** 依網址回傳固定 HTML；沒有登記的網址丟出 403。 */
+    static class FakeHandler extends HTMLHandler {
+        final Map<String, String> pages = new HashMap<>();
+
+        FakeHandler page(String url, String title, String body) {
+            pages.put(url, "<html><head><title>" + title + "</title></head><body><p>" + body + " "
+                    + "。".repeat(160) + "</p></body></html>");
+            return this;
+        }
+
+        @Override
+        public PageContent fetch(String url) throws IOException {
+            String html = pages.get(url);
+            if (html == null) throw new org.jsoup.HttpStatusException("forbidden", 403, url);
+            return HTMLHandler.extract(url, Jsoup.parse(html, url));
+        }
+    }
+
+    private static SearchResult r(String url, String title, String content, String raw) {
+        return new SearchResult(title, url, content, raw, 0.5, 0);
+    }
+
+    @Test
+    void mergeInterleavesQueriesDedupesAndRenumbers() {
+        List<SearchResult> q1 = List.of(r("https://a.com/", "A", "", ""), r("https://b.com", "B", "", ""));
+        List<SearchResult> q2 = List.of(r("https://a.com?utm_source=x", "A2", "", ""), r("https://c.com", "C", "", ""));
+        List<SearchResult> merged = SearchCommand.merge(List.of(q1, q2), 30);
+        assertEquals(List.of("https://a.com/", "https://b.com", "https://c.com"),
+                merged.stream().map(SearchResult::url).toList());
+        assertEquals(List.of(1, 2, 3), merged.stream().map(SearchResult::tavilyRank).toList());
+        assertEquals("A", merged.get(0).title());   // 以第一次出現為準
+
+        assertEquals(2, SearchCommand.merge(List.of(q1, q2), 2).size());
+    }
+
+    @Test
+    void ranksByOurScoreNotTavilyOrder() {
+        TavilySearchService tavily = mock(TavilySearchService.class);
+        when(tavily.search(anyString())).thenReturn(List.of(
+                r("https://blog.example.com/post", "心得", "", ""),
+                r("https://careers.example.com/intern", "實習", "", "")));
+        FakeHandler h = new FakeHandler()
+                .page("https://blog.example.com/post", "實習心得", "課程 懶人包")
+                .page("https://careers.example.com/intern", "暑期實習生招募", "不限科系 實習津貼");
+
+        SearchResponse res = new SearchCommand(tavily, h, 10_000).execute(SearchRequest.of("行銷"));
+        List<TreeResult> rs = res.results();
+        assertEquals("https://careers.example.com/intern", rs.get(0).url());
+        assertEquals(2, rs.get(0).tavilyRank());
+        assertEquals(1, rs.get(0).rank());
+        assertEquals("careers.example.com", rs.get(0).domain());
+        assertEquals("zh", rs.get(0).lang());
+        assertEquals(List.of("行銷 實習", "行銷 實習生 招募", "marketing internship Taiwan"), res.meta().queries());
+        assertTrue(res.relatedTerms().isEmpty());
+    }
+
+    @Test
+    void blockedRootFallsBackToRawContentThenContent() {
+        TavilySearchService tavily = mock(TavilySearchService.class);
+        when(tavily.search(anyString())).thenReturn(List.of(
+                r("https://www.104.com.tw/job/1", "行銷實習生", "摘要", "實習 不限科系 實習津貼"),
+                r("https://www.104.com.tw/job/2", "行銷實習生", "實習", "")));
+        SearchResponse res = new SearchCommand(tavily, new FakeHandler(), 10_000).execute(SearchRequest.of("行銷"));
+        TreeResult first = res.results().get(0);
+        assertEquals("https://www.104.com.tw/job/1", first.url());
+        assertEquals("Tavily raw_content", first.root().fallback());
+        assertTrue(first.root().error().startsWith("HTTP 403"));
+        assertEquals("Tavily content", res.results().get(1).root().fallback());
+        assertEquals(0, res.meta().pagesFetched());
+    }
+
+    @Test
+    void queryInTitleBeatsHighScoringListingPage() {
+        TavilySearchService tavily = mock(TavilySearchService.class);
+        when(tavily.search(anyString())).thenReturn(List.of(
+                r("https://careers.listing.com/intern", "", "", ""),
+                r("https://www.cake.me/jobs/marketing-intern", "", "", "")));
+        FakeHandler h = new FakeHandler()
+                .page("https://careers.listing.com/intern", "2027 暑期實習 實習生 internship 總表",
+                        "不限科系 實習津貼 工作內容 應徵方式 行銷、財務、工程")
+                .page("https://www.cake.me/jobs/marketing-intern", "行銷實習生", "工作內容");
+        List<TreeResult> rs = new SearchCommand(tavily, h, 10_000).execute(SearchRequest.of("行銷")).results();
+        assertEquals("https://www.cake.me/jobs/marketing-intern", rs.get(0).url());
+        assertEquals(2, rs.get(0).queryLevel());
+        assertEquals(1, rs.get(1).queryLevel());
+        assertTrue(rs.get(1).treeScore() > rs.get(0).treeScore());
+    }
+
+    @Test
+    void preferenceMovesMatchingTreeUp() {
+        TavilySearchService tavily = mock(TavilySearchService.class);
+        when(tavily.search(anyString())).thenReturn(List.of(
+                r("https://careers.a.com/intern", "", "", ""),
+                r("https://careers.b.com/intern", "", "", "")));
+        FakeHandler h = new FakeHandler()
+                .page("https://careers.a.com/intern", "暑期實習 實習生", "不限科系 工作地點：高雄")
+                .page("https://careers.b.com/intern", "實習生", "工作地點：台北市");
+        SearchRequest req = new SearchRequest("行銷", new UserPreference(Region.TAIPEI, Period.ANY), false);
+        SearchResponse res = new SearchCommand(tavily, h, 10_000).execute(req);
+        assertEquals(4, res.meta().queries().size());   // 有偏好時多一個 Q4
+        TreeResult top = res.results().get(0);
+        assertEquals("https://careers.b.com/intern", top.url());
+        assertEquals(1, top.prefLevel());
+        assertEquals(List.of("台北 ✓"), top.prefTags());
+        assertEquals(List.of("地區不符"), res.results().get(1).prefTags());
+        assertTrue(res.results().get(1).treeScore() > top.treeScore());   // 分數較高但地區不符，排在後面
+    }
+
+    @Test
+    void someQueriesFailingIsOk() {
+        TavilySearchService tavily = mock(TavilySearchService.class);
+        when(tavily.search(anyString())).thenThrow(new TavilyUnavailableException("x"));
+        doReturn(List.of(r("https://a.com", "實習", "實習", ""))).when(tavily).search("行銷 實習");
+        SearchResponse res = new SearchCommand(tavily, new FakeHandler(), 10_000).execute(SearchRequest.of("行銷"));
+        assertEquals(1, res.results().size());
+        assertEquals(List.of("行銷 實習生 招募", "marketing internship Taiwan"), res.meta().failedQueries());
+        assertEquals("未提到「行銷」", res.results().get(0).queryTag());
+    }
+
+    @Test
+    void allQueriesFailingThrows() {
+        TavilySearchService tavily = mock(TavilySearchService.class);
+        when(tavily.search(anyString())).thenThrow(new TavilyUnavailableException("x"));
+        SearchCommand cmd = new SearchCommand(tavily, new FakeHandler(), 10_000);
+        assertThrows(TavilyUnavailableException.class, () -> cmd.execute(SearchRequest.of("行銷")));
+    }
+
+    @Test
+    void noResultsGivesEmptyList() {
+        TavilySearchService tavily = mock(TavilySearchService.class);
+        when(tavily.search(anyString())).thenReturn(List.of());
+        SearchResponse res = new SearchCommand(tavily, new FakeHandler(), 10_000).execute(SearchRequest.of("行銷"));
+        assertTrue(res.results().isEmpty());
+        assertEquals(0, res.meta().candidates());
+    }
+
+    // ---------------- Stage 4（§4.4） ----------------
+
+    /** 三個網站都提到「社群經營」，讓它成為相關詞。 */
+    private static FakeHandler threeMarketingSites() {
+        return new FakeHandler()
+                .page("https://a.com", "行銷實習生", "社群經營 品牌")
+                .page("https://b.com", "行銷實習生", "社群經營 品牌")
+                .page("https://c.com", "行銷實習生", "社群經營 品牌");
+    }
+
+    private static List<SearchResult> threeResults() {
+        return List.of(r("https://a.com", "", "", ""), r("https://b.com", "", "", ""), r("https://c.com", "", "", ""));
+    }
+
+    @Test
+    void returnsRelatedTermsFromTopResults() {
+        TavilySearchService tavily = mock(TavilySearchService.class);
+        when(tavily.search(anyString())).thenReturn(threeResults());
+        SearchResponse res = new SearchCommand(tavily, threeMarketingSites(), 10_000).execute(SearchRequest.of("行銷"));
+        assertTrue(res.relatedTerms().contains("社群經營"), res.relatedTerms().toString());
+        assertTrue(res.meta().expandQueries().isEmpty());
+        assertTrue(res.results().stream().allMatch(t -> t.round() == 0));
+    }
+
+    @Test
+    void expandRunsOneMoreRoundAndMerges() {
+        TavilySearchService tavily = mock(TavilySearchService.class);
+        when(tavily.search(anyString())).thenReturn(threeResults());
+        // 延伸查詢：一筆新的（標題含行銷）、一筆和 round 0 重複
+        doReturn(List.of(r("https://new.com", "", "", ""), r("https://a.com", "", "", "")))
+                .when(tavily).search("行銷 社群經營 實習");
+        FakeHandler h = threeMarketingSites().page("https://new.com", "行銷實習生 社群經營", "社群經營 品牌 不限科系");
+
+        SearchRequest req = new SearchRequest("行銷", null, true);
+        SearchResponse res = new SearchCommand(tavily, h, 10_000).execute(req);
+        assertEquals(2, res.meta().expandQueries().size());
+        assertTrue(res.meta().expandQueries().contains("行銷 社群經營 實習"), res.meta().expandQueries().toString());
+        assertEquals(4, res.results().size());   // a.com 不會重複
+        TreeResult fresh = res.results().stream().filter(t -> t.url().equals("https://new.com")).findFirst().orElseThrow();
+        assertEquals(1, fresh.round());
+        assertEquals("社群經營", fresh.roundTerm());
+        assertEquals(1, fresh.rank());   // 和 round 0 一起重新排序；分數最高
+    }
+
+    @Test
+    void expandQueryAvoidsRepeatingTheQuery() {
+        assertEquals("數位行銷 實習", SearchCommand.expandQuery("行銷", "數位行銷"));
+        assertEquals("行銷 社群經營 實習", SearchCommand.expandQuery("行銷", "社群經營"));
+    }
+
+    @Test
+    void relatedCommandSearchesQueryPlusTermButRanksByOriginalQuery() {
+        TavilySearchService tavily = mock(TavilySearchService.class);
+        when(tavily.search(anyString())).thenReturn(threeResults());
+        SearchRequest req = new SearchRequest("行銷", null, false, "社群經營");
+        SearchResponse res = new RelatedCommand(tavily, threeMarketingSites(), 10_000).execute(req);
+        assertEquals(List.of("行銷 社群經營 實習", "行銷 社群經營 實習生 招募"), res.meta().queries());
+        assertEquals("標題含「行銷」", res.results().get(0).queryTag());
+        assertFalse(res.relatedTerms().contains("社群經營"));   // 已經點選的詞不再列出
+
+        SearchCommand cmd = new RelatedCommand(tavily, threeMarketingSites(), 10_000);
+        assertThrows(IllegalArgumentException.class, () -> cmd.execute(SearchRequest.of("行銷")));
+    }
+}
