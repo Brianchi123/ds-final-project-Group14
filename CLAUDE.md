@@ -56,6 +56,7 @@ Spring Boot 3.3 + Thymeleaf，套件 `com.example.search`：
 | Agent | `ranking-tuner` | 用 10 組測試查詢調整 ScoreConfig，記錄到 `docs/tuning-log.md` |
 | Agent | `regex-checker` | 檢查中英年資 regex 有沒有漏抓或誤抓（樣本在 `src/test/resources/exp-samples.tsv`） |
 | Agent | `llm-eval` | Stage 6：評估 LLM 輸出，產生 `eval/report.md` |
+| Agent | `impeccable-*`（5 個） | impeccable skill 叫用的子 agent（素材製作、設計系統紀錄、完成度審查、手動文字修改、動畫審查），做 Stage 5 網站介面時使用 |
 | Skill | `/code-review`、`/security-review` | 開 PR 前檢查；security-review 特別檢查 API key 有沒有外洩 |
 | Skill | `impeccable`（`.claude/skills/impeccable/`） | 設計、檢查、修飾前端 UI（Thymeleaf 頁面與 CSS）。從個人環境複製進來，更新時要手動同步 |
 
