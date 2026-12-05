@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * §5.3 網址正規化：去掉 #fragment、結尾的 /、追蹤參數（utm_*、fbclid、gclid）；scheme 與 host 轉小寫。
+ * §5.3 網址正規化：去掉 #fragment、結尾的 /、追蹤參數與語言參數（{@link ScoreConfig#DROP_QUERY_PARAMS}）；scheme 與 host 轉小寫。
  * 用字串處理而不是 java.net.URI，因為網址常含未編碼的中文。
  */
 public final class UrlNormalizer {
@@ -44,7 +44,7 @@ public final class UrlNormalizer {
             for (String param : query.split("&")) {
                 if (param.isEmpty()) continue;
                 String key = param.split("=", 2)[0].toLowerCase(Locale.ROOT);
-                if (key.startsWith("utm_") || key.equals("fbclid") || key.equals("gclid")) continue;
+                if (key.startsWith("utm_") || ScoreConfig.DROP_QUERY_PARAMS.contains(key)) continue;
                 kept.add(param);
             }
             if (!kept.isEmpty()) s = s + "?" + String.join("&", kept);

@@ -102,6 +102,11 @@ Rank  Score  URL
 
 （`t` = title 次數、`h` = h1～h3 次數、`b` = 內文次數）
 
+- 執行：`java -jar app.jar rank-sites data/stage1_urls.txt`，另存 `out/stage2.json`；網站上有 `/stage2` 頁面與 `/api/stage2`。
+- 讀取失敗的子頁面**仍列在樹上**，寫出原因（例：`[d1] 讀取失敗（HTTP 404）  /about`），但不算進父節點的平均（§6.7）。root 讀取失敗的網站 treeScore 為 0，排在最後。
+- 每個網站另外列出「讀到的頁數 / 樹上的頁數」，最後一行列出總頁數、失敗頁數與耗時；超過時限時註明部分頁面未讀取。
+- 2026-12-05 實測 13 個網址：沒有快取時約 45 秒、讀到約 190 頁；有快取時幾乎即時。
+
 ### 4.3 Stage 3：搜尋與排序（主功能）
 
 | 編號 | 功能 |
@@ -203,7 +208,8 @@ Rank  Score  URL
 
 ### 5.3 網址正規化與去重
 
-- 去掉 `#fragment`、結尾的 `/`、追蹤參數（`utm_*`、`fbclid`、`gclid`）；scheme 和 host 轉小寫。
+- 去掉 `#fragment`、結尾的 `/`、追蹤參數（`utm_*`、`fbclid`、`gclid`、`ref`）與語言參數（`locale`、`lang`、`hl`、`hsLang`，同一頁的不同語言視為同一頁）；參數名稱不分大小寫；scheme 和 host 轉小寫。清單在 `ScoreConfig.DROP_QUERY_PARAMS`。
+- 2026-12-05 實測：Cake 的導覽列連結都帶 `?ref=…`、每頁都有 `?locale=ja` 等語言版本，Appier 官網帶 `?hsLang=en`；不去掉時同一頁會被讀好幾次。
 - 用 `LinkedHashSet<String>` 去重，保留第一次出現的順序；Tavily 原始名次以第一次出現時為準。
 
 ---
@@ -281,6 +287,7 @@ treeScore(n) = nodeScore(n) + B(n) + 0.5 · avg_{m ∈ validChildren(n)} treeSco
 ```
 
 - `validChildren` 指成功讀到內容的子節點；沒有子節點時，最後一項是 0。
+- 節點本身讀取失敗時 treeScore 為 0（root 讀取失敗也不給網域加分）。Stage 3 起 root 會先改用 Tavily 的 raw_content，所以只有連 content 都沒有時才會是 0。
 - 用平均而不是加總：子頁面的貢獻只看品質，不會因為子頁面多就變大。
 - 仍然用 post-order traversal，由葉節點往上算。
 
@@ -353,6 +360,8 @@ Comparator<Tree> RANKING =
 
 沒有設定偏好時，所有樹的 prefLevel 都是 0，結果就是單純依 treeScore 排序。
 
+實作上在最前面多一個條件：root 完全讀不到的樹排在最後（Stage 1、2 沒有 Tavily 可補；否則 treeScore 為 0 的失敗網站會排在負分的心得文、課程廣告前面）。排序是穩定排序，同分時保留原本順序。
+
 ---
 
 ## 7. 讀取網頁與建樹
@@ -364,17 +373,28 @@ Comparator<Tree> RANKING =
 | `FETCH_TIMEOUT_MS` | 5000 | 單頁連線加讀取的逾時 |
 | `THREAD_POOL` | 16 | `Executors.newFixedThreadPool` |
 | `QUERY_DEADLINE_MS` | 30000 | 整次查詢的上限；超過時，只用已經讀到的頁面計分 |
+| `SITE_RANK_DEADLINE_MS` | 120000 | Stage 2（`rank-sites`）建樹的上限；離線展示、網址較多，所以比查詢寬鬆 |
+| `MAX_CONCURRENT_PER_HOST` | 1 | 同一網站同時最多幾個連線 |
+| `PER_HOST_MIN_INTERVAL_MS` | 1000 | 同一網站兩次請求的最短間隔（只限真正連網，讀快取不受影響） |
+| `HOST_COOLDOWN_AFTER_429_MS` | 60000 | 網站回 429 後暫停對它送請求；期間的請求直接視為失敗（原因：「HTTP 429 後暫停讀取此網站」） |
+| `ROOT_RETRY_ON_TIMEOUT` | 1 | root 逾時時重試一次；其他失敗（403、429、404）不重試 |
 | User-Agent | 一般瀏覽器字串 | 減少被回 403 |
+
+**建樹順序**：一層一層建（所有 root → 所有 depth 1 → 所有 depth 2）。同一層的頁面平行讀取；選子連結、寫入 `visited` 都在主執行緒依樹的順序進行，所以結果不受讀取快慢影響。送出順序在各棵樹之間輪流，分散同一網站的請求。
+
+**對網站的禮貌**：被拒絕（403、429、防爬蟲驗證頁）時不重試、不嘗試繞過。2026-12-05 實測：同時 2 個連線、不設間隔時，Cake 在約 80 個請求內開始回 403、429；間隔 0.5 秒時約 60 個請求後仍會回 429，所以改為間隔 1 秒，並在 429 後暫停。Demo 前先跑一次讓 HTML 快取（1 天）存好。
 
 ### 7.1 子連結選擇規則（HTMLHandler.getSubLinks）
 
-1. 排除：`#` 開頭、`javascript:`、`mailto:`、`tel:`；圖片、`.pdf`、`.zip`；網址或連結文字含 login、signup、privacy、facebook.com、instagram.com 等。
-2. 用 `absUrl("href")` 轉成絕對網址，再依 §5.3 正規化。
-3. 排除這棵樹的 `visited` 裡已經有的網址。
-4. 依下列順序挑前 5 個：
+1. 排除：`#` 開頭、`javascript:`、`mailto:`、`tel:`、非 http(s)；圖片、文件、壓縮檔、影音（`SUBLINK_EXCLUDE_EXTENSIONS`，含 `.pdf`、`.zip`、`.odt` 等）；網址或連結文字含 login、signup、privacy、cookie、登入、註冊等（`SUBLINK_EXCLUDE_TOKENS`）；社群網站 facebook.com、instagram.com、youtube.com、line.me 等（`SUBLINK_EXCLUDE_HOSTS`，比對 host）。
+2. 用 `absUrl("href")` 轉成絕對網址，再依 §5.3 正規化；正規化後重複的只留一個。
+3. 排除這棵樹的 `visited` 裡已經有的網址，以及這頁自己。
+4. 排除上一層被網站拒絕（403、429、防爬蟲驗證頁）的頁面所在的上層路徑（例：`/jobs/for-it` 被拒絕，下一層就不選 `www.cake.me/jobs/` 底下的連結），名額由其他連結遞補。
+5. 依下列順序排序：
    1. 連結文字或網址含實習相關詞（實習、intern、job、職缺、徵才、career）的優先；
-   2. 其次是同網域；
+   2. 其次是同網站（去掉 `www.` 後相同，或互為子網域）；
    3. 最後依連結在頁面上出現的順序。
+6. 依序挑前 5 個，但**同一個上層路徑最多先挑 2 個**（`MAX_CHILDREN_PER_PATH`）；不夠 5 個時，才依序遞補被跳過的連結。原因：求職網站的導覽列（`/jobs/for-it`、`/jobs/for-design`…）都含 job，不限制時 5 個名額全被導覽列佔走（2026-12-05 實測 Cake 職缺頁）。
 
 ### 7.2 編碼與 HTML 快取
 
@@ -495,7 +515,9 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 | BoManager.rank | prefLevel 高的在前；同 prefLevel 依 treeScore；低於門檻的樹不會被往前排 |
 | RelatedTermExtractor | df 相同時保留長詞；過濾掉查詢詞和停用詞 |
 | QueryExpander | 中文輸入、英文輸入、字典查不到、有偏好四種情況，產生的查詢都正確 |
-| URL 正規化 | 去掉 fragment 和 utm 參數後，視為同一個網址 |
+| URL 正規化 | 去掉 fragment、utm、ref、locale/lang/hsLang 參數後，視為同一個網址；其他參數保留 |
+| getSubLinks | §7.1 的排除規則、排序（實習詞 → 同網站 → 出現順序）、同一上層路徑最多先挑 2 個 |
+| TreeBuilder | 最多到 depth 2；visited 避免迴圈與重複；失敗的子頁面列出但不算平均；每棵樹各自的 visited；超過時限時 partial；上一層被拒絕的路徑不再選；root 逾時重試一次、403 不重試（用假的 HTMLHandler，不連網路） |
 
 ### 10.2 整合驗收
 
@@ -515,6 +537,7 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 | Tavily 沒有結果 | 顯示「找不到結果」 |
 | 單頁 403、逾時、解析失敗、§7.3 的不能用頁面 | root 改用 raw_content 或 content 計分（Stage 1、2 沒有 Tavily，列為讀取失敗並排在最後）；子頁面略過，不算進平均 |
 | 整次查詢超過 `QUERY_DEADLINE_MS` | 取消還沒完成的任務，用已完成的部分排序，回傳 `partial: true` |
+| 網站回 429（請求太頻繁） | 不重試；這個網站暫停 `HOST_COOLDOWN_AFTER_429_MS`，期間的子頁面直接列為失敗 |
 
 ---
 

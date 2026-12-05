@@ -11,4 +11,9 @@ public class StagePageController {
     public String stage1() {
         return "forward:/stage1.html";
     }
+
+    @GetMapping("/stage2")
+    public String stage2() {
+        return "forward:/stage2.html";
+    }
 }
