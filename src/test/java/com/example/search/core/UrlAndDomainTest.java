@@ -15,6 +15,14 @@ class UrlAndDomainTest {
     }
 
     @Test
+    void normalizeDropsRefAndLanguageParams() {
+        assertEquals("https://www.cake.me/jobs/for-it", UrlNormalizer.normalize("https://www.cake.me/jobs/for-it?ref=navs_job_search_it"));
+        assertEquals("https://www.cake.me/campaigns/internship", UrlNormalizer.normalize("https://www.cake.me/campaigns/internship?locale=ja"));
+        assertEquals("https://x.com/job?id=3", UrlNormalizer.normalize("https://x.com/job?lang=en&id=3"), "其他參數保留");
+        assertEquals("https://www.appier.com/en/why-appier", UrlNormalizer.normalize("https://www.appier.com/en/why-appier?hsLang=en"));
+    }
+
+    @Test
     void normalizeKeepsPathCaseAndChinese() {
         assertEquals("https://example.com/Jobs/實習", UrlNormalizer.normalize("https://example.com/Jobs/實習/"));
     }

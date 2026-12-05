@@ -25,6 +25,7 @@ public class Node {
     private final Map<Keyword, KeywordCount> keywordCounts = new LinkedHashMap<>();
     private int expCount;
     private double nodeScore;
+    private double treeScore;
 
     private final List<Node> children = new ArrayList<>();
 
@@ -89,6 +90,30 @@ public class Node {
         return depth == 0 ? DomainBonus.of(url) : 0;
     }
 
+    /**
+     * §6.7：treeScore(n) = nodeScore(n) + B(n) + 0.5 · avg_{m ∈ validChildren(n)} treeScore(m)。
+     * <p>以 post-order 由葉節點往上算。validChildren 只含成功讀到內容的子節點；沒有時最後一項是 0。
+     * 子頁面取平均而不是加總，貢獻只看品質，不會因為子頁面多就變大（spec §14-1）。
+     * 這個節點本身讀取失敗時 treeScore 是 0（網域加分也不給）。
+     */
+    public double calculateTreeScore() {
+        if (!fetched) {
+            treeScore = 0;
+            return 0;
+        }
+        double sum = calculateNodeScore() + getDomainBonus();
+        double childSum = 0;
+        int valid = 0;
+        for (Node child : children) {
+            if (!child.isFetched()) continue;
+            childSum += child.calculateTreeScore();
+            valid++;
+        }
+        if (valid > 0) sum += ScoreConfig.CHILD_DECAY * (childSum / valid);
+        treeScore = sum;
+        return sum;
+    }
+
     public void addChild(Node child) { children.add(child); }
 
     public String getUrl() { return url; }
@@ -99,5 +124,6 @@ public class Node {
     public Map<Keyword, KeywordCount> getKeywordCounts() { return Collections.unmodifiableMap(keywordCounts); }
     public int getExpCount() { return expCount; }
     public double getNodeScore() { return nodeScore; }
+    public double getTreeScore() { return treeScore; }
     public List<Node> getChildren() { return Collections.unmodifiableList(children); }
 }

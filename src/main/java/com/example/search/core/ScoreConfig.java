@@ -84,6 +84,56 @@ public final class ScoreConfig {
     // ---- §6.7 treeScore（Stage 2 使用）----
     public static final double CHILD_DECAY = 0.5;
 
+    // ---- §7 建樹（Stage 2 起）----
+    /** root 是 depth 0，最多展開到 depth 2。 */
+    public static final int MAX_DEPTH = 2;
+    /** 每頁最多選幾個子連結。 */
+    public static final int MAX_CHILDREN = 5;
+    /** Stage 3 整次查詢的時限；超過時只用已經讀到的頁面計分。 */
+    public static final long QUERY_DEADLINE_MS = 30_000;
+    /** Stage 2（rank-sites）建樹的時限。Stage 2 是離線展示，網址多、沒有快取時會比較久，所以比查詢寬鬆。 */
+    public static final long SITE_RANK_DEADLINE_MS = 120_000;
+    /**
+     * 同一個網站同時最多幾個連線、兩次請求的最短間隔。2026-12-05 實測：同時 2 個連線、不設間隔時，
+     * Cake 在約 80 個請求內開始回 403、429；間隔 0.5 秒時約 60 個請求後仍會回 429。被擋時不重試、也不嘗試繞過。
+     */
+    public static final int MAX_CONCURRENT_PER_HOST = 1;
+    public static final long PER_HOST_MIN_INTERVAL_MS = 1000;
+    /** 網站回 429（請求太頻繁）後，暫停對它送請求的時間；期間的請求直接視為失敗。 */
+    public static final long HOST_COOLDOWN_AFTER_429_MS = 60_000;
+    /** root 讀取逾時時重試的次數（只有逾時才重試；403、429 不重試）。整棵樹都靠 root，所以值得多等一次。 */
+    public static final int ROOT_RETRY_ON_TIMEOUT = 1;
+
+    // ---- §5.3 網址正規化 ----
+    /**
+     * 正規化時去掉的查詢參數（另外所有 utm_* 也會去掉）。
+     * 追蹤參數：fbclid、gclid、ref；語言版本：locale、lang、hl、hsLang（同一頁的不同語言視為同一頁）。參數名稱不分大小寫。
+     * 2026-12-05 實測：Cake 的導覽列連結都帶 ?ref=…、每頁都有 ?locale=ja 等語言版本，不去掉時同一頁會被讀好幾次。
+     */
+    public static final java.util.Set<String> DROP_QUERY_PARAMS = java.util.Set.of(
+            "fbclid", "gclid", "ref", "locale", "lang", "hl", "hslang");
+
+    // ---- §7.1 子連結選擇規則 ----
+    /** 連結文字或網址含這些詞的子連結優先。 */
+    public static final List<String> SUBLINK_PRIORITY_TOKENS = List.of("實習", "intern", "job", "職缺", "徵才", "career");
+    /**
+     * 同一個上層路徑（例如 /jobs/）最多先選幾個，其他名額留給不同路徑的連結；不夠 MAX_CHILDREN 個時才依序遞補。
+     * 2026-12-05 實測：求職網站的導覽列（/jobs/for-it、/jobs/for-design…）都含 job，不限制時 5 個名額全被導覽列佔走。
+     */
+    public static final int MAX_CHILDREN_PER_PATH = 2;
+    /** 連結文字或網址含這些詞就排除（小寫比對）。 */
+    public static final List<String> SUBLINK_EXCLUDE_TOKENS = List.of(
+            "login", "log-in", "signin", "sign-in", "signup", "sign-up", "logout", "privacy", "cookie",
+            "登入", "註冊", "登出", "隱私");
+    /** 這些網站的連結排除（比對 host 結尾）。 */
+    public static final List<String> SUBLINK_EXCLUDE_HOSTS = List.of(
+            "facebook.com", "instagram.com", "twitter.com", "x.com", "threads.net", "line.me",
+            "youtube.com", "youtu.be", "tiktok.com", "pinterest.com");
+    /** 網址路徑以這些副檔名結尾就排除（圖片、文件、壓縮檔、影音）。 */
+    public static final List<String> SUBLINK_EXCLUDE_EXTENSIONS = List.of(
+            ".jpg", ".jpeg", ".png", ".gif", ".svg", ".webp", ".ico", ".pdf", ".zip", ".rar", ".7z",
+            ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".odt", ".ods", ".odp", ".mp4", ".mp3", ".mov");
+
     // ---- §7 讀取網頁 ----
     public static final int FETCH_TIMEOUT_MS = 5000;
     public static final int THREAD_POOL = 16;
