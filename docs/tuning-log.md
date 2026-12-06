@@ -34,3 +34,5 @@
 
 - 「行銷 實習生 招募」（Q2）Tavily 回 0 筆，可能要改成「行銷 實習生」；等 10 組測試查詢跑完再決定。
 - 求職平台的職缺列表頁（LinkedIn、1111、Cake）現在排很前面；它們是「行銷實習職缺」沒錯，但不是單一職缺頁。Stage 6 評估 P@5 時再看要不要處理。
+
+- 相關詞雜訊（2026-12-06，impeccable 評分時發現）：「行銷」＋台北＋暑期的相關詞出現「也可」、「人的」、「需求」，Render 上則有 university、building、facebook。要補 `RELATED_ZH_STOPWORDS`／`RELATED_EN_STOPWORDS`，或檢查 n-gram 是否切到半個詞；調權重時一起處理。前端目前先只顯示前 4 個。

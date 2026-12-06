@@ -1,0 +1,16 @@
+{
+  "name": "實習搜尋：給無經驗大學生的台灣實習",
+  "short_name": "實習搜尋",
+  "description": "輸入領域或技能，把適合沒有經驗的大學生的台灣實習排在前面",
+  "lang": "zh-Hant-TW",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f1ea",
+  "theme_color": "#2f5d50",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

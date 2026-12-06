@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T17:04:40+08:00",
+  "title": "Design System: 實習搜尋",
+  "extensions": {
+    "colorMeta": {
+      "ledger-green": {
+        "role": "primary",
+        "displayName": "Ledger Green 帳簿綠",
+        "tonalRamp": [
+          "#14271f",
+          "#1f3b32",
+          "#2f5d50",
+          "#447a6b",
+          "#5f978a",
+          "#87b5a9",
+          "#b6d3cb",
+          "#e3ece8"
+        ]
+      },
+      "rust": {
+        "role": "secondary",
+        "displayName": "Rust 鏽色",
+        "tonalRamp": [
+          "#3d1a09",
+          "#5e280f",
+          "#a3461a",
+          "#bd6236",
+          "#d1845e",
+          "#e2a98b",
+          "#efcdb9",
+          "#f6e7dd"
+        ]
+      },
+      "plum": {
+        "role": "tertiary",
+        "displayName": "Plum 梅紫",
+        "tonalRamp": [
+          "#271c37",
+          "#3e2c57",
+          "#6a4c93",
+          "#8167a8",
+          "#9b86bd",
+          "#b8a8d2",
+          "#d6cde6",
+          "#efe9f6"
+        ]
+      },
+      "desk": {
+        "role": "neutral",
+        "displayName": "Desk 桌面"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper 紙"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink 墨水"
+      },
+      "pencil": {
+        "role": "neutral",
+        "displayName": "Pencil 鉛筆灰"
+      },
+      "rule-line": {
+        "role": "neutral",
+        "displayName": "Rule Line 格線"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "首頁置中的 logo。"
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "有結果時的 logo、Stage 頁標題。"
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "結果標題。"
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "網址。"
+      }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "560px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Search Bar",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "搜尋框與按鈕結合成一體。",
+      "html": "<form class=\"ds-search\"><input placeholder=\"行銷、Python、marketing\"><button>搜尋</button></form>",
+      "css": ".ds-search{display:flex;background:#fffdf8;border:1.5px solid #1d1d1b;border-radius:10px;overflow:hidden}.ds-search input{flex:1;border:0;padding:14px 16px;font-size:17px;background:transparent;outline:none}.ds-search button{border:0;border-left:1.5px solid #1d1d1b;padding:0 26px;min-height:48px;font-size:16px;font-weight:600;background:#2f5d50;color:#fffdf8;cursor:pointer}.ds-search button:hover{background:#244a40}.ds-search:focus-within{box-shadow:0 0 0 3px #e3ece8}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip-neutral",
+      "description": "結果的註記標籤。",
+      "html": "<span class=\"ds-chip\">255.5 分</span> <span class=\"ds-chip ds-ok\">台北 ✓</span> <span class=\"ds-chip ds-bad\">新北 不符</span>",
+      "css": ".ds-chip{font-size:12.5px;padding:1px 8px;border-radius:999px;border:1px solid #d9d3c5;color:#6f6a60;background:#f4f1ea;font-variant-numeric:tabular-nums}.ds-ok{color:#2f5d50;background:#e3ece8;border-color:transparent}.ds-bad{color:#a3461a;background:#f6e7dd;border-color:transparent}"
+    },
+    {
+      "name": "Related Term",
+      "kind": "button",
+      "refersTo": "term-button",
+      "description": "相關詞按鈕，點擊後以查詢＋相關詞重新搜尋。",
+      "html": "<button class=\"ds-term\">品牌</button>",
+      "css": ".ds-term{font:inherit;font-size:13.5px;padding:3px 12px;border-radius:999px;border:1px solid #2f5d50;background:#fffdf8;color:#2f5d50;cursor:pointer}.ds-term:hover{background:#e3ece8}.ds-term:focus-visible{outline:2px solid #2f5d50;outline-offset:2px}"
+    },
+    {
+      "name": "Result Sheet",
+      "kind": "card",
+      "refersTo": "result-sheet",
+      "description": "一筆結果：名次圓點、標題、網址、註記。",
+      "html": "<div class=\"ds-item\"><span class=\"ds-num\">1</span><div><a class=\"ds-title\" href=\"#\">Summer Marketing Intern</a><div class=\"ds-url\">tw.linkedin.com/jobs/…</div></div></div>",
+      "css": ".ds-item{display:flex;gap:16px;padding:18px 20px;background:#fffdf8;border:1px solid #d9d3c5;border-radius:10px}.ds-num{flex:none;width:28px;height:28px;border-radius:50%;background:#e3ece8;color:#2f5d50;font-size:13px;font-weight:700;display:grid;place-items:center}.ds-title{font-size:18px;font-weight:600;color:#1d1d1b;text-decoration:none}.ds-title:hover{color:#2f5d50;text-decoration:underline}.ds-url{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#2f5d50}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Research Notebook",
+    "overview": "整個網站像一本攤在桌上的研究筆記本：米白的桌面上放著一張紙，紙上寫著搜尋結果。分數、名次變化、關鍵字次數像頁邊註記，清楚但不搶戲。版面本身負責說明，不靠額外的標籤與說明文字。",
+    "keyCharacteristics": [
+      "米白桌面（desk）上的一張紙（paper），細線分隔，沒有陰影",
+      "一個強調色：帳簿綠，用在動作與「符合」",
+      "襯線字 logo 是唯一的展示字體；其餘全部是系統無襯線字",
+      "數字一律等寬對齊（tabular numerals），像帳本",
+      "名次、分數、樹狀結構的位置固定，讀者靠位置就知道它是什麼"
+    ],
+    "rules": [
+      {
+        "name": "The One Pen Rule",
+        "body": "帳簿綠是唯一的強調色，只用在動作與正面訊號；任何畫面上的綠色面積都不超過一成。",
+        "section": "colors"
+      },
+      {
+        "name": "The Meaning-Only Color Rule",
+        "body": "鏽色、梅紫、警示紅各自只有一個意思，不拿來裝飾或區分版面。",
+        "section": "colors"
+      },
+      {
+        "name": "The Ledger Numerals Rule",
+        "body": "分數、名次、次數一律用 tabular numerals 並靠右對齊，讓上下兩列可以直接比較。",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Paper Rule",
+        "body": "不用陰影、不用玻璃效果；需要分層時，換一張紙或畫一條格線。",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do 讓版面負責說明：位置、分組、層級本身就要能看出「這是名次」、「這是分數」、「這是子頁面」。",
+      "Do 數字用 tabular numerals 靠右對齊。",
+      "Do 只在有意思時用顏色：綠＝符合／上升，鏽＝衝突／下降，紫＝延伸，紅＝負分；讀取失敗用鉛筆灰斜體。",
+      "Do 手機上所有點擊目標至少 44×44px，寬表格自己橫向捲動。",
+      "Do 主題化瀏覽器預設：文字選取、游標、focus 外框都用帳簿綠系。"
+    ],
+    "donts": [
+      "Don't add unnecessary secondary labels and descriptions. Let the layout do the explaining.（不要加不必要的次要標籤與說明文字，讓版面自己說明。）",
+      "Don't 重複同一件事：版面已經顯示的資訊（例如左邊的名次圓點）不要在標籤裡再寫一次。",
+      "Don't 用陰影、漸層文字、玻璃效果或單邊色條。",
+      "Don't 用 Unicode 符號或 emoji 代替圖示；勾號、箭頭、關閉、旋轉都用一致線寬的 SVG。",
+      "Don't 把重要說明只放在 `title` 提示裡；手機與鍵盤使用者看不到。會多花費或影響結果的選項，直接寫在標籤上。",
+      "Don't 在 Stage 1、2 頁面另用一套配色；三個頁面共用 style.css。"
+    ]
+  }
+}
