@@ -1,0 +1,27 @@
+# 金鑰：不能進映像檔（金鑰由平台的環境變數 TAVILY_API_KEY 提供）
+secret.properties
+.env
+*.env
+
+# 快取、輸出、建置結果（映像檔裡會重新建置）
+cache/
+out/
+target/
+eval/
+
+# 版本控制、編輯器、Claude Code 設定
+.git/
+.gitignore
+.idea/
+.vscode/
+*.iml
+.DS_Store
+.claude/
+.mcp.json
+.playwright-mcp/
+CLAUDE.md
+CLAUDE.local.md
+
+# 文件不需要
+docs/
+README.md

@@ -26,7 +26,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(ApiController.class)
+@WebMvcTest(controllers = ApiController.class, properties = "app.rate-limit.per-minute=1000")
 class ApiControllerTest {
 
     @Autowired

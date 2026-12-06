@@ -496,9 +496,18 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 ### 8.4 部署
 
 - 用 `Dockerfile` 做多階段建置（先用 Maven 打包，再用 JRE 執行）。
+  - 執行階段用 `eclipse-temurin:17-jre`、非 root 使用者；複製 `data/`（Stage 1、2 的網址檔），`cache/` 可寫入。
+  - `.dockerignore` 排除 `secret.properties`、`.env`、`cache/`、`.git/` 等，金鑰只能用環境變數傳入。
+  - 埠號用平台給的環境變數 `PORT`（`server.port=${PORT:8081}`）。
 - 部署平台在第 13 週選定（Render、Railway、Fly.io 擇一，先確認免費方案的限制，例如閒置休眠、記憶體大小）。
+  - 2026-12-06 查到的免費方案：Render 免費 512 MB、0.1 CPU，閒置 15 分鐘休眠、喚醒約 1 分鐘，檔案系統不保留（快取重啟後清空）；Railway 免費方案每月 1 美元額度（另有 30 天、5 美元試用）；Fly.io 新帳號多半沒有免費額度。目前先不部署，平台之後再決定。
+- **記憶體**（2026-12-06 實測，讀快取）：「行銷」+ 自動延伸（約 310 頁）、偏好搜尋、`/api/stage2` 三種請求，heap 上限 150 MB 都能跑完，整個程序最多 294 MB（上限 200 MB 時 345 MB）。Dockerfile 設定 heap 為容器記憶體的 50%（512 MB → 256 MB）、SerialGC，並限制執行緒堆疊、metaspace 與程式碼快取，512 MB 的方案夠用。
 - `TAVILY_API_KEY` 設在平台的環境變數裡。
 - 防止被濫用：每個 IP 每分鐘最多 5 次搜尋。
+  - 只限制 `/api/search`（點選相關詞、自動延伸都算 1 次）；首頁與 Stage 1、2 不限制。
+  - 滑動視窗（最近 60 秒），記憶體內計算；被拒絕的請求不算次數。
+  - 超過時回 429，`{ "error": "搜尋太頻繁：每分鐘最多 5 次，請 N 秒後再試" }`，並帶 `Retry-After` header；前端直接顯示這段訊息。
+  - 次數在 `application.properties` 的 `app.rate-limit.per-minute`。部署在反向代理後面時，設定環境變數 `CLIENT_IP_HEADER=X-Forwarded-For`，改用 header 的第一個位址當用戶端 IP（用戶端可以偽造，只能擋一般濫用）。
 
 ---
 
@@ -556,6 +565,7 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 | QueryExpander | 中文輸入、英文輸入、字典查不到、有偏好四種情況，產生的查詢都正確 |
 | URL 正規化 | 去掉 fragment、utm、ref、locale/lang/hsLang 參數後，視為同一個網址；其他參數保留 |
 | getSubLinks | §7.1 的排除規則、排序（實習詞 → 同網站 → 出現順序）、同一上層路徑最多先挑 2 個 |
+| RateLimiter | 每個 IP 60 秒內最多 5 次；不同 IP 各自計算；過期後空出名額；被拒絕的不算次數；閒置的 IP 會被清掉；第 6 次回 429 而且不呼叫 Tavily |
 | TreeBuilder | 最多到 depth 2；visited 避免迴圈與重複；失敗的子頁面列出但不算平均；每棵樹各自的 visited；超過時限時 partial；上一層被拒絕的路徑不再選；root 逾時重試一次、403 不重試（用假的 HTMLHandler，不連網路） |
 
 ### 10.2 整合驗收
@@ -628,5 +638,5 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 | # | 問題 | 決定時間 |
 | --- | --- | --- |
 | 1 | Tavily 免費額度是否夠開發與 Demo 使用 | 第 9 週 |
-| 2 | 部署平台 | 第 13 週 |
+| 2 | 部署平台（Dockerfile、次數限制已完成；免費方案比較見 §8.4） | 第 13 週 |
 | 3 | `PREF_MIN_SCORE`、偏好字典、FieldDictionary 的最終內容 | 第 14 週 |
