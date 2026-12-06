@@ -4,6 +4,7 @@
     --ink: #1d1d1b;
     --muted: #6f6a60;
     --line: #d9d3c5;
+    --field-line: #8f887b;
     --accent: #2f5d50;
     --accent-soft: #e3ece8;
     --accent-deep: #244a40;
@@ -199,7 +200,7 @@ body.has-results .tagline { display: none; }
     font: inherit;
     color: var(--ink);
     background: var(--paper);
-    border: 1px solid var(--line);
+    border: 1px solid var(--field-line);
     border-radius: 6px;
     padding: 4px 8px;
 }
@@ -220,6 +221,9 @@ body.home .prefs { justify-content: center; }
     white-space: nowrap;
 }
 .chip.score { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chip.score .calc { color: var(--muted); font-weight: 400; }
+.chip.neutral { color: var(--ink); }
+.chip.quiet { color: var(--muted); background: transparent; }
 .chip.move b { font-weight: 600; }
 .chip .up { color: var(--accent); }
 .chip .down { color: var(--rust); }
@@ -366,7 +370,6 @@ body.home .legend { display: none; }
 .details-toggle { display: inline-flex; gap: 6px; align-items: center; font-size: 13.5px; color: var(--muted); cursor: pointer; }
 .details-toggle input { accent-color: var(--accent); }
 .queries, .legend { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); }
-.chip.neutral { color: var(--ink); }
 
 /* ---- 搜尋中：骨架列與經過秒數 ---- */
 .busy-line { margin: 0 0 12px; }
@@ -394,7 +397,6 @@ body.home .legend { display: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .search button.cancel { background: var(--paper); color: var(--ink); }
 .search button.cancel:hover { background: var(--bg); }
-.chip.quiet { color: var(--muted); background: transparent; }
 .warn { color: var(--rust); }
 
 /* ---- Stage 頁：展開箭頭（CSS 畫的，不用符號字元） ---- */
@@ -424,3 +426,10 @@ details.node[open] > summary::before { transform: rotate(45deg); top: 0.6em; }
 @media (max-width: 560px) { details.node > summary::before { top: calc(10px + 0.55em); } details.node[open] > summary::before { top: calc(10px + 0.4em); } }
 @media (prefers-reduced-motion: reduce) { details.node > summary::before { transition: none; } }
 .sites .pages { white-space: nowrap; }
+
+/* ---- 手機：搜尋後收起篩選列，點搜尋框或有選偏好時才顯示 ---- */
+@media (max-width: 560px) {
+    body.has-results .search-form:not(:focus-within):not(.prefs-set) .prefs { display: none; }
+    body.has-results .results { margin-top: 20px; }
+}
+body:not(.show-details) .chips:not(:has(> .chip:not(.d-only))) { display: none; }

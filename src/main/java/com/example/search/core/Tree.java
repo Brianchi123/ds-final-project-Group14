@@ -19,8 +19,13 @@ public class Tree {
     private final Set<String> visited = new HashSet<>();
     /** §6.8 偏好符合程度（Stage 3 起使用；Stage 2 一律 0）。 */
     private int prefLevel;
-    /** §6.11 查詢相關度：2 = 查詢詞在 root 的標題或 h1～h3，1 = 只在內文或子頁，0 = 沒有（Stage 1、2 一律 0）。 */
-    private int queryLevel;
+    /** §6.11 查詢相關度：2 = 查詢詞在 root 的標題或 h1～h3，1 = 只在內文或子頁，0 = 沒有；
+     *  {@link #NO_QUERY} 表示沒有查詢（Stage 1、2），係數是 1。 */
+    private int queryLevel = NO_QUERY;
+    /** §6.8 偏好係數（Stage 1、2 與沒選偏好時是 1）。 */
+    private double prefFactor = 1.0;
+
+    public static final int NO_QUERY = -1;
 
     public Tree(String rootUrl) {
         this.root = new Node(rootUrl, 0);
@@ -69,4 +74,29 @@ public class Tree {
     public void setPrefLevel(int prefLevel) { this.prefLevel = prefLevel; }
     public int getQueryLevel() { return queryLevel; }
     public void setQueryLevel(int queryLevel) { this.queryLevel = queryLevel; }
+    public double getPrefFactor() { return prefFactor; }
+    public void setPrefFactor(double prefFactor) { this.prefFactor = prefFactor; }
+
+    /** 查詢相關度係數 × 偏好係數；root 讀不到（用 Tavily 內容）時再乘 {@link ScoreConfig#UNVERIFIED_FACTOR}。 */
+    public double getRankFactor() {
+        if (queryLevel == NO_QUERY) return prefFactor;
+        double q = ScoreConfig.queryFactor(queryLevel);
+        if (isUnverified()) q *= ScoreConfig.UNVERIFIED_FACTOR;
+        return q * prefFactor;
+    }
+
+    /** root 的內容來自 Tavily（網頁讀不到），查詢相關度沒辦法用真的網頁驗證。 */
+    public boolean isUnverified() {
+        return root.getFallback() != null;
+    }
+
+    /**
+     * §6.10 排序分數。treeScore 是負的時候改用除的：負分乘上小於 1 的係數會變得比較不負、反而往前排，
+     * 除以係數才能讓係數小的一樣往後排。
+     */
+    public double getRankScore() {
+        double s = getScore();
+        double f = getRankFactor();
+        return s >= 0 ? s * f : s / f;
+    }
 }

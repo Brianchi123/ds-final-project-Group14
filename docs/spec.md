@@ -52,7 +52,7 @@
 | nodeScore | 單一頁面依關鍵字算出的分數 |
 | treeScore | nodeScore 加上網域加分，再加上子頁面平均分數 |
 | 偏好條件 | 使用者選填的「實習地區」與「實習期別」 |
-| prefLevel | 一棵樹符合偏好條件的程度，排序時第一個比較 |
+| prefLevel | 一棵樹符合偏好條件的程度（−2～2，顯示用）；排序用的是偏好係數（§6.8、§6.10） |
 | round | Stage 4 的延伸輪次；使用者原始查詢是 round 0 |
 
 ---
@@ -167,7 +167,7 @@ Rank  Score  URL
        2. TavilySearchService.search(q)        每個查詢取 10 筆（有快取）
        3. 依正規化網址用 LinkedHashSet 去重      最多 30 筆，記下 Tavily 原始名次
        4. ExecutorService：每筆結果建一棵 Tree  讀 HTML、建子節點、計分
-       5. PreferenceMatcher 計算 prefLevel
+       5. PreferenceMatcher 計算 prefLevel 與偏好係數
        6. BoManager.rank()                     §6.10
        7. RelatedTermExtractor                 §4.4
    → JSON 回傳前端
@@ -357,42 +357,74 @@ public double calculateTreeScore() {
 | UNKNOWN | 都沒比對到，或使用者選了「不限」 |
 
 ```
-prefLevel = (#MATCH) − (#CONFLICT)            範圍 −2～2
-如果 treeScore < PREF_MIN_SCORE（10），prefLevel = min(prefLevel, 0)
+偏好係數 = f(地區) × f(期別)      f(MATCH) = PREF_MATCH_FACTOR（1.2）
+                                  f(CONFLICT) = PREF_CONFLICT_FACTOR（0.6）
+                                  f(UNKNOWN) = 1
+prefLevel = (#MATCH) − (#CONFLICT)            範圍 −2～2，只用來顯示
+如果 treeScore < PREF_MIN_SCORE（10），偏好係數 = min(係數, 1)、prefLevel = min(prefLevel, 0)
 ```
 
 ### 6.9 偏好排序的目的
 
-使用者有輸入地區或期別時，符合的結果要先出現；但分數太低的頁面（例如心得文）不能因為剛好寫了「台北」就排到第一。
+使用者有輸入地區或期別時，符合的結果往前、衝突的往後；但分數太低的頁面（例如心得文）不能因為剛好寫了「台北」就往前排。偏好是乘在分數上的係數，不是硬性分層：分數差很多時，不符合偏好的高分頁面仍可能排在前面（2026-12-06 起，§14 #12）。
 
 ### 6.10 排序（BoManager.rank）
 
-```java
-Comparator<Tree> RANKING =
-    Comparator.comparingInt(Tree::getQueryLevel).reversed()
-              .thenComparing(Comparator.comparingInt(Tree::getPrefLevel).reversed())
-              .thenComparing(Comparator.comparingDouble(Tree::getScore).reversed());
+```
+rankScore = treeScore × 查詢相關度係數（§6.11） × 偏好係數（§6.8）
+            treeScore 是負的時候改成 treeScore ÷ 係數
+
+Comparator<Tree> RANKING = Comparator.comparingDouble(Tree::getRankScore).reversed();
 ```
 
-先比查詢相關度（§6.11），再比偏好，最後比 treeScore。Stage 1、2 沒有查詢與偏好，queryLevel、prefLevel 都是 0，結果就是單純依 treeScore 排序。
+全部結果一起依 rankScore 排序，像一般搜尋引擎一樣只看一個分數，再用係數修正。Stage 1、2 沒有查詢與偏好，係數都是 1，結果就是單純依 treeScore 排序。
+
+- 負分用除的：心得文、課程廣告是負分，乘上小於 1 的係數會變得比較不負、反而往前排。
+- 係數放在 `ScoreConfig`（`queryFactor`、`UNVERIFIED_FACTOR`、`PREF_MATCH_FACTOR`、`PREF_CONFLICT_FACTOR`），之後用 10 組測試查詢調整（§10.2）。
+- API 回傳 `rankScore` 與 `rankFactor`，計分細節顯示「rankScore 分（treeScore × 係數）」。
 
 實作上在最前面多一個條件：root 完全讀不到的樹排在最後（Stage 1、2 沒有 Tavily 可補；否則 treeScore 為 0 的失敗網站會排在負分的心得文、課程廣告前面）。排序是穩定排序，同分時保留原本順序。
 
 ### 6.11 查詢相關度（QueryRelevance，Stage 3 起）
 
-§6.2 的關鍵字表只判斷「是不是適合無經驗學生的實習頁」，不看使用者輸入的詞。2026-12-06 實測「行銷」：前 4 名都是不分領域的實習總表或求職平台首頁（careeros.cc、104 "Top internship Jobs"、政大職涯平台），「行銷」只出現在內文；標題就是「行銷實習生」的 1111、Cake、Yourator 職缺頁排在第 7 名以後。長頁面每個關鍵字都能拿到內文上限，所以只把查詢詞當成加分關鍵字、或給沒提到的頁面乘一個係數都不夠（估算過乘 0.3 仍排在前面），改成和偏好一樣的排序層級。
+§6.2 的關鍵字表只判斷「是不是適合無經驗學生的實習頁」，不看使用者輸入的詞，所以要另外判斷「點進去的頁面上，有沒有和查詢有關的實習」。
 
 - **查詢詞**：輸入本身，加上 FieldDictionary 的翻譯（「行銷」→ 行銷、marketing；"Marketing" → Marketing、行銷）。比對規則同 §6.1（NFKC、不分大小寫、英文字邊界）。
-- **queryLevel**：
+- **職缺行**：同一行同時有查詢詞和實習詞（`ScoreConfig.POSTING_WORDS`：實習、intern、interns、internship、internships），例如「【明基亞太】電商與數位行銷實習生」「Marketing Intern」。「行」是：
+  - `<title>` 依「 | 」「｜」「 - 」「 – 」切開的每一段（「企業實習 | 逢甲大學-行銷學系」切開後，「行銷」只在網站名稱那段，不算）；
+  - 每個 h1～h3；
+  - 內文的每一行（區塊元素之間換行，§7）。
+  - 超過 `POSTING_LINE_MAX_CHARS`（40 字，NFKC 後）的行不算：職缺標題通常很短，心得文的句子很長（「拿到第一份 PM intern offer 之前…」）。Tavily 摘要沒有分行，不套用這個限制。
+- **比對詞的例外**（`FieldDictionary.relevanceTerms`，只影響相關度判斷，不改送給 Tavily 的查詢）：
+  - 「行政」→ 行政、administrative、admin（不用 administration：會比對到 Tourism Administration 等機關名稱）
+  - 「PM」→ PM、產品經理、專案管理、product management、product manager、project management、project manager
+  - 「資料分析」→ 資料分析、數據分析、data analysis、data analytics、data analyst
+- **queryLevel 與係數**：
 
-| 值 | 條件 | 標籤 |
-| --- | --- | --- |
-| 2 | 查詢詞出現在 root 的 `<title>` 或 h1～h3（root 改用 Tavily 內容時，標題是 Tavily 的 title） | 標題含「行銷」 |
-| 1 | 只出現在 root 內文、Tavily 摘要，或 depth 1 子頁面 | 內文提到「行銷」 |
-| 0 | 都沒有 | 未提到「行銷」 |
+| 值 | 條件 | 係數 | 標籤 |
+| --- | --- | --- | --- |
+| 3 | root（使用者點進去看到的頁面）有職缺行 | ×1 | 有「行銷」實習 |
+| 2 | root 沒有，depth 1 子頁面有職缺行（要再點一次） | ×0.6 | 子頁有「行銷」實習 |
+| 1 | 有提到查詢詞，但沒有和實習詞同一行（root、子頁或 Tavily 摘要） | ×0.3 | 提到「行銷」 |
+| 0 | 都沒有 | ×0.1 | 未提到「行銷」 |
 
+- **網頁讀不到**（root 改用 Tavily 的標題與摘要，§11）：同樣規則套在 Tavily 內容上，但內容沒辦法驗證，再乘 `UNVERIFIED_FACTOR`（0.6），標籤後面加「（網頁讀不到，依搜尋摘要）」。
 - 只影響排序，不改 treeScore、不刪除結果。
-- 放在 prefLevel 前面：使用者要的是「行銷的實習」，地區、期別是在相關的結果裡再排先後。
+
+**為什麼這樣判斷（2026-12-06，快取的「行銷」17 筆）**：
+
+1. 最早只看「查詢詞在不在標題」，結果使用者點進去發現：
+   - 1111 的「「行銷｜學生實習」職缺」：程式讀到的是防爬蟲驗證頁（47 字），標題來自 Tavily；使用者打開看到的是人力資源、行政助理職缺。
+   - 逢甲行銷系「企業實習」頁：「行銷」出現 7 次，全部是導覽列的系名，沒有任何行銷實習。
+2. 改用職缺行後：CareerOS、LinkedIn、104、全球實習聯盟、政大職涯平台的 root 各有 5～38 行職缺行（總表本身沒有問題，裡面確實列了行銷實習生）；逢甲行銷系、Careerjet 是 0；1111、Cake、Yourator、Glassdoor、Indeed、Threads 讀不到。
+3. 結果：前 5 名都是點進去就有行銷實習的頁面；讀不到的 8 筆在第 6～13 名；逢甲行銷系從第 9 名降到第 14 名。
+4. 曾考慮的訊號：「應徵／Apply」字樣不可靠（政大職涯平台列了真的職缺卻沒有，CareerOS 抓到「請勿投遞」）；schema.org `JobPosting` 結構化資料最可靠，但這 17 筆的可讀頁面都沒有，10 組測試查詢的資料中也只有 3.7% 的可讀頁面有，決定不做（§16 #5）。
+
+**沿革**：
+
+1. 原本是排序層級（先比 queryLevel：標題含查詢詞 2、內文 1、沒有 0）。分層會讓 245.7 分排在 21.0 分後面，畫面上像排序錯誤。
+2. 改成乘在 treeScore 上的係數（§6.10、§14 #12）。當時比較過 ×1／×0.5／×0.2、×1／×0.3／×0.1、加法 +60／+20／0，前兩組前 5 名相同，加法會讓總表更前面。
+3. 再改成用職缺行判斷（§14 #13），係數改為上表；2026-12-06 用 13 組測試查詢掃過 `UNVERIFIED_FACTOR`（0.3～1.0）與 `CHILD_DECAY`（0.1～0.5），P@5 都不變，維持原值（docs/tuning-log.md）。
 
 ---
 
@@ -480,7 +512,7 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 | GET | `/api/stage1` | 無（使用伺服器上的 URL 檔） | Stage 1 排名表與關鍵字次數 |
 | GET | `/api/stage2` | 無 | Stage 2 排名與樹狀結構 |
 
-`TreeDTO`：`rank`、`url`、`title`、`domain`、`lang`、`treeScore`、`tavilyRank`、`prefLevel`、`prefTags[]`、`round`、`root: NodeDTO`；另外有 `snippet`（Tavily 摘要）、`pages` / `failedPages`（讀到的頁數 / 讀取失敗的頁數）。
+`TreeDTO`：`rank`、`url`、`title`、`domain`、`lang`、`treeScore`、`rankScore`、`rankFactor`、`tavilyRank`、`queryLevel`、`queryTag`、`unverified`、`prefLevel`、`prefTags[]`、`round`、`root: NodeDTO`；另外有 `snippet`（Tavily 摘要）、`pages` / `failedPages`（讀到的頁數 / 讀取失敗的頁數）。
 `NodeDTO`：`url`、`title`、`depth`、`nodeScore`、`keywordCounts: {kw: {title, head, body}}`、`expCount`、`children[]`；另外有 `fetched`、`error`、`fallback`（root 讀取失敗、改用 Tavily 內容時的來源，例如 `Tavily raw_content`；這時 `error` 保留原本的失敗原因）。實作上 `keywordCounts` 是陣列 `keywords: [{keyword, group, weight, title, head, body, score}]`，與 Stage 2 共用。
 `meta` 另外有 `expandQueries`（自動延伸送出的查詢）、`failedQueries`、`candidates`（建樹的網址數，含 round 1）、`pagesFetched`、`pagesFailed`。改用 Tavily 內容的 root 不算「讀到」。
 `TreeDTO` 的 `round` 是 0 或 1，round 1 另有 `roundTerm`（來自哪個相關詞）；另外有 `queryLevel`、`queryTag`（§6.11）。
@@ -493,12 +525,13 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 ### 8.3 前端
 
 - 結果樹用 `<details>`/`<summary>` 巢狀呈現，展開後每個節點顯示關鍵字次數表。
-- 搜尋中顯示 loading，按鈕停用：結果區顯示骨架列與經過秒數。
+- 搜尋中顯示 loading，按鈕停用：結果區顯示骨架列與經過秒數。骨架延遲 300 ms 才出現，讀快取很快回來時不會閃一下。
 - 手機寬度也要能用（細節見 §8.5）。
-- 「顯示計分細節」開關，**預設關閉**（記在瀏覽器）：關閉時只顯示名次、標題、網址、查詢相關度、偏好標籤、摘要；打開時多出分數、Tavily 原始名次與名次變化、送出的查詢、樹狀結構與關鍵字次數表。Demo Stage 3、4 前要先打開。
+- 「顯示計分細節」開關，**預設關閉**（記在瀏覽器）：關閉時只顯示名次、標題、網址、查詢相關度、偏好標籤、摘要；打開時多出分數（rankScore 與算式）、Tavily 原始名次與名次變化、送出的查詢、樹狀結構與關鍵字次數表。Demo Stage 3、4 前要先打開。
+- 查詢相關度標籤：有相關實習（而且網頁讀得到）＝綠、子頁才有或網頁讀不到＝一般、只是提到或沒提到＝灰。
 - 「自動延伸一輪」只在計分細節打開時顯示（會多扣 credit，屬於 Stage 4 的展示功能）；相關詞一直顯示。
 - 相關詞先顯示 4 個，其餘收在「更多」（後端仍回傳最多 `RELATED_MAX_TERMS` 個）。
-- 搜尋中按鈕變成「取消」（中斷請求）；上一頁、下一頁沿用存在瀏覽器歷史裡的結果，不重新搜尋；被限流（429）時依 `Retry-After` 倒數。
+- 搜尋中按鈕變成「取消」（中斷請求）；上一頁、下一頁沿用存在瀏覽器歷史裡的結果，不重新搜尋；被限流（429）時依 `Retry-After` 倒數，倒數期間搜尋按鈕停用。已取消、錯誤、倒數結束時，訊息下方有「重新搜尋」或「再試一次」按鈕，重跑目前網址的查詢。
 - 結果卡的年資標籤：**只看根頁面**（搜尋結果那一頁）的 `expCount`，大於 0 時顯示鏽色「要求工作經驗」；等於 0 不顯示，避免讓人以為保證不要求經驗（子頁面可能是別的職缺，年資句只在計分細節的樹裡看得到）。偏好的「未標示」標籤不顯示。
 - 首頁、Stage 1、Stage 2 共用 `tree.js`（關鍵字表、樹狀結構、搜尋中畫面）。
 - 外觀規則以根目錄的 `DESIGN.md` 為準。
@@ -530,6 +563,7 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
   - 按鈕、相關詞、展開樹的點擊範圍至少 44×44 px。
   - 搜尋框用 `type="search"`、`enterkeyhint="search"`；輸入框字級至少 16 px（避免 iOS 自動放大）。
   - 結果列表在手機上單欄顯示；標籤（分數、名次變化、偏好）自動換行。
+  - 搜尋後收起地區、期別篩選列（點搜尋框時再出現；有選地區或期別時保持顯示），讓第一筆結果出現在第一個畫面裡。
 - **PWA**
   - `manifest.webmanifest`：名稱、短名稱、圖示（192、512 px，另有 maskable）、`display: standalone`、主題色。
   - Service worker：預先快取頁面外框（HTML、CSS、圖示），離線時顯示「需要網路才能搜尋」；**不快取 `/api/` 的回應**（搜尋結果要即時，也避免占用手機空間）。
@@ -588,8 +622,8 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 | 年資 regex | `exp-samples.tsv` 的 195 句全部判斷正確（`ExperiencePatternTest`）。重點案例：「需 2 年以上相關工作經驗」、「兩年以上行銷經驗」、「相關經驗 1 年」、"3+ years of experience"、"at least 2 years" 會命中；「經驗不拘」、「具相關經驗佳」、「具 1 年以上相關經驗者佳」、「公司成立 10 年以上」、"experience is a plus"、"up to 1 year of experience" 不會命中 |
 | calculateTreeScore | proposal 範例 A=36、B=16、C=8；1 個 12 分子頁面和 5 個 12 分子頁面的貢獻相同，都是 6 |
 | PreferenceMatcher | 選台北時，「新北市板橋」和 "New Taipei" 判為 CONFLICT；"Taipei" 判為 MATCH |
-| BoManager.rank | queryLevel 高的在前；其次 prefLevel；最後依 treeScore；低於門檻的樹不會被往前排 |
-| QueryRelevance | 標題或 h1～h3 有查詢詞是 2、只在內文／摘要／子頁是 1、沒有是 0；字典翻譯也算；英文用字邊界（`PM` 不會比對到 `3pm`） |
+| BoManager.rank | 依 rankScore（treeScore × 查詢相關度係數 × 偏好係數）排序；負分用除的；沒有查詢時係數是 1；低於門檻的樹偏好係數最多 1 |
+| QueryRelevance | root 有職缺行（查詢詞＋實習詞同一行）是 3、只有子頁有是 2、只是提到是 1、沒有是 0；標題依「 | 」切段，網站名稱裡的查詢詞不算；字典翻譯也算；英文用字邊界（`PM` 不會比對到 `3pm`、`intern` 不會比對到 `internal`）；讀不到的 root 再乘 UNVERIFIED_FACTOR；超過 40 字的行不算（Tavily 摘要除外）；行政、PM、資料分析使用 relevanceTerms |
 | KeywordCount | h1～h3 每個關鍵字最多算 5 次、內文最多 10 次 |
 | RelatedTermExtractor | df 相同時保留長詞；df 較高的短詞保留；過濾掉查詢詞、關鍵字、地區期別、數字和停用詞；df 按網站計算（同一網站多頁只算 1）；只看前 10 名；最多 8 個 |
 | SearchCommand（Stage 4） | 自動延伸送出 2 個查詢、和 round 0 去重合併、標示 round 與相關詞；點選相關詞時查詢是「原始輸入 相關詞」 |
@@ -656,6 +690,8 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 9. **年資扣分不包含「具相關經驗佳」**（§6.4）。
 10. **加入查詢相關度排序與 h1～h3 次數上限**（§6.3、§6.11）。原本的計分不看使用者輸入的詞，實習總表會排在真正相關的職缺頁前面。
 11. **Stage 6 改為行動化**（§8.5），依老師新版的 Stage 清單；LLM 比較改為 Stage 7。
+12. **排序由分層改為單一分數**（§6.10）：查詢相關度與偏好從排序層級改成乘在 treeScore 上的係數，全部結果一起排序。
+13. **查詢相關度改看職缺行**（§6.11）：從「查詢詞在不在標題」改成「點進去的頁面有沒有一行同時寫著查詢詞和實習」，並對讀不到的網頁打折。
 
 ## 15. 不在範圍
 
@@ -665,6 +701,7 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 - 使用者帳號、收藏、投遞
 - 執行 JavaScript 的動態網頁讀取（讀不到時改用 Tavily 的 raw_content）
 - 原生 App（iOS、Android）：Stage 6 用 PWA 達成，不另外開發原生 App
+- 依職缺日期標示「可能已過期」：2026-12-06 用快取實測「行銷」17 筆，只有 4 筆頁面上有年份，而且都是 2026～2027，沒有過期的；1111、Cake、Yourator 標題裡的「2026年11月」是每月自動更新的字樣，不代表職缺新舊；另有 4 筆是動態網頁，讀不到內容。訊號太少又容易誤判，所以不做
 
 ## 16. 待決事項
 
@@ -674,3 +711,4 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 | 2 | ~~部署平台~~：2026-12-06 決定用 Render（§8.4） | 第 13 週 |
 | 3 | `PREF_MIN_SCORE`、偏好字典、FieldDictionary 的最終內容 | 第 14 週 |
 | 4 | 老師是否接受「手機版網頁＋PWA」作為 Stage 6 的 Mobilize（或要求原生 App） | Demo 前 |
+| 5 | ~~要不要用 schema.org `JobPosting`（可申請的職缺、有截止日）加權~~：2026-12-06 決定不做。13 組測試查詢 304 筆結果中，讀得到的 135 頁只有 5 頁（3.7%）帶 JobPosting，加權幾乎沒有作用；「應徵／Apply」字樣也不可靠（§6.11） | 調權重時 |

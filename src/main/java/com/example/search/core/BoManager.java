@@ -10,16 +10,14 @@ import java.util.List;
 public class BoManager {
 
     /**
-     * §6.10：queryLevel（查詢相關度）高的在前，其次 prefLevel，最後依 treeScore 由高到低。
+     * §6.10：全部結果一起依排序分數（treeScore × 查詢相關度係數 × 偏好係數）由高到低。
      * root 完全讀不到的樹（Stage 1、2 沒有 Tavily 可補）一律排在最後。
-     * Stage 1、2 沒有查詢與偏好，queryLevel、prefLevel 都是 0，結果就是單純依 treeScore 排序。
+     * Stage 1、2 沒有查詢與偏好，係數都是 1，結果就是單純依 treeScore 排序。
      * List.sort 是穩定排序，同分時保留加入的順序。
      */
     public static final Comparator<Tree> RANKING =
             Comparator.comparing((Tree t) -> !t.getRoot().isFetched())
-                    .thenComparing(Comparator.comparingInt(Tree::getQueryLevel).reversed())
-                    .thenComparing(Comparator.comparingInt(Tree::getPrefLevel).reversed())
-                    .thenComparing(Comparator.comparingDouble(Tree::getScore).reversed());
+                    .thenComparing(Comparator.comparingDouble(Tree::getRankScore).reversed());
 
     private final List<Tree> pool = new ArrayList<>();
 

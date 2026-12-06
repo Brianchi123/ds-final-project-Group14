@@ -56,7 +56,7 @@ function render(report) {
       : `<p class="kw fail">讀不到：${esc(r.error)}</p>`;
     return `<li><details><summary><span class="num">${r.rank}</span>
       <span class="score${r.fetched ? '' : ' fail'}">${r.fetched ? f1(r.score) : '失敗'}</span>
-      <span class="t"><span class="name">${esc(r.title || r.url)}</span><div class="url">${esc(r.url)}</div></span></summary>
+      <span class="t"><span class="name">${esc(r.title || decodeUrl(r.url))}</span><div class="url">${esc(decodeUrl(r.url))}</div></span></summary>
       <div class="detail">${body}</div></details></li>`;
   }).join('');
   $('#out').hidden = false;

@@ -18,6 +18,11 @@ function kwTable(n) {
     }</tbody></table></div>`;
 }
 
+// 顯示用：把 %E8%A1%8C 之類的編碼還原成中文；壞掉的編碼就照原樣
+function decodeUrl(u) {
+    try { return decodeURI(u); } catch { return u; }
+}
+
 function shortUrl(u) {
     try { const x = new URL(u); return decodeURI(x.pathname + x.search) || '/'; } catch { return u; }
 }
@@ -38,19 +43,24 @@ function nodeHtml(n) {
 }
 
 // 搜尋中：清單位置放骨架列，上方一行經過秒數（這行不朗讀，避免螢幕閱讀器每秒唸一次）
+// 延遲 300 ms 才出現：讀快取時很快就有結果，不讓骨架閃一下
 function busyView(list, line, expected, doing) {
     const t0 = Date.now();
     const tick = () => {
         const s = Math.floor((Date.now() - t0) / 1000);
         line.textContent = s < expected ? `${doing} · ${s} 秒（約需 ${expected} 秒）` : `比平常久，還在讀取 · ${s} 秒`;
     };
-    tick();
-    const timer = setInterval(tick, 1000);
-    line.hidden = false;
-    list.innerHTML = '<li class="item skeleton" aria-hidden="true"><span></span><div><i></i><i></i><i></i></div></li>'.repeat(4);
-    list.hidden = false;
+    let timer = null;
+    const show = setTimeout(() => {
+        tick();
+        timer = setInterval(tick, 1000);
+        line.hidden = false;
+        const rows = '<li class="item skeleton" aria-hidden="true"><span></span><div><i></i><i></i><i></i></div></li>'.repeat(4);
+        list.innerHTML = /^[OU]L$/.test(list.tagName) ? rows : `<ol class="list">${rows}</ol>`;
+        list.hidden = false;
+    }, 300);
     list.setAttribute('aria-busy', 'true');
-    return () => { clearInterval(timer); line.hidden = true; list.removeAttribute('aria-busy'); };
+    return () => { clearTimeout(show); clearInterval(timer); line.hidden = true; list.removeAttribute('aria-busy'); };
 }
 
 // 只在開始與結束時通知螢幕閱讀器

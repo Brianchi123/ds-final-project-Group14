@@ -1,6 +1,7 @@
 package com.example.search.service;
 
 import com.example.search.core.Node;
+import com.example.search.core.ScoreConfig;
 import com.example.search.core.Tree;
 import com.example.search.model.Period;
 import com.example.search.model.Region;
@@ -61,10 +62,12 @@ class PreferenceMatcherTest {
         PreferenceMatcher.Result r = matcher.match(tree("台北辦公室，暑假兩個月"), "",
                 pref(Region.TAIPEI, Period.SEMESTER));
         assertEquals(0, r.prefLevel());   // 地區 MATCH +1、期別 CONFLICT −1
+        assertEquals(ScoreConfig.PREF_MATCH_FACTOR * ScoreConfig.PREF_CONFLICT_FACTOR, r.factor(), 1e-9);
         assertEquals(List.of("台北 ✓", "期別不符"), r.tags());
 
         PreferenceMatcher.Result unknown = matcher.match(tree("台北辦公室"), "", pref(Region.TAIPEI, Period.SUMMER));
         assertEquals(1, unknown.prefLevel());
+        assertEquals(ScoreConfig.PREF_MATCH_FACTOR, unknown.factor(), 1e-9);   // 未標示 ×1
         assertEquals(List.of("台北 ✓", "期別未標示"), unknown.tags());
     }
 
@@ -99,6 +102,7 @@ class PreferenceMatcherTest {
         PreferenceMatcher.Result r = matcher.apply(low, "", pref(Region.TAIPEI, Period.SUMMER));
         assertEquals(0, r.prefLevel());
         assertEquals(0, low.getPrefLevel());
+        assertEquals(1.0, low.getPrefFactor(), 1e-9);
         // 標籤照樣顯示
         assertEquals(List.of("台北 ✓", "暑期 ✓"), r.tags());
     }
@@ -107,6 +111,7 @@ class PreferenceMatcherTest {
     void noPreferenceMeansLevelZeroAndNoTags() {
         PreferenceMatcher.Result r = matcher.match(tree("台北"), "", UserPreference.NONE);
         assertEquals(0, r.prefLevel());
+        assertEquals(1.0, r.factor(), 1e-9);
         assertTrue(r.tags().isEmpty());
     }
 }

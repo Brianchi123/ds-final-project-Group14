@@ -8,10 +8,13 @@ import java.util.List;
  * @param rank        本系統的名次
  * @param domain      來源網域（去掉 www.）
  * @param lang        root 的語言："zh" 或 "en"
+ * @param rankScore   §6.10 排序分數 = treeScore × rankFactor（負分時改用除的）
+ * @param rankFactor  查詢相關度係數 × 偏好係數
  * @param tavilyRank  Tavily 原始名次：round 0 是合併多個查詢、去重後的順序（§5.3）；
  *                    round 1 是在該相關詞查詢中的名次
- * @param queryLevel  §6.11 查詢相關度：2 = 查詢詞在標題或 h1～h3，1 = 只在內文或子頁，0 = 沒有
- * @param queryTag    查詢相關度的標籤，例如「標題含「行銷」」
+ * @param queryLevel  §6.11 查詢相關度：3 = 點進去的頁面有職缺行，2 = 只有子頁有，1 = 只是提到，0 = 沒有
+ * @param queryTag    查詢相關度的標籤，例如「有「行銷」實習」
+ * @param unverified  root 讀不到、改用 Tavily 內容判斷（排序時再乘 UNVERIFIED_FACTOR）
  * @param prefLevel   §6.8 偏好符合程度（−2～2）
  * @param prefTags    偏好標籤，例如「台北 ✓」「期別未標示」
  * @param round       §4.4 延伸輪次：0 是原始查詢，1 是「自動延伸一輪」找到的
@@ -21,6 +24,6 @@ import java.util.List;
  * @param failedPages 樹上讀取失敗的頁數
  */
 public record TreeResult(int rank, String url, String title, String domain, String lang, double treeScore,
-                         int tavilyRank, int queryLevel, String queryTag, int prefLevel, List<String> prefTags, int round, String roundTerm, String snippet,
+                         double rankScore, double rankFactor, int tavilyRank, int queryLevel, String queryTag, boolean unverified, int prefLevel, List<String> prefTags, int round, String roundTerm, String snippet,
                          int pages, int failedPages, NodeResult root) {
 }
