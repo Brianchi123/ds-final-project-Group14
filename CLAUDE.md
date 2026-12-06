@@ -30,7 +30,7 @@ Spring Boot 3.3 + Thymeleaf，套件 `com.example.search`：
 | `cli/` | `rank-pages`、`rank-sites`（Stage 1、2 的輸出） |
 | `config/` | `WebConfig`、`SearchRateLimitInterceptor`、`RateLimiter`：`/api/search` 每個 IP 每分鐘最多 5 次（Stage 5） |
 
-老師的評分分成 Stage 1～6，對照表在 spec §2。每個 Stage 都要能單獨展示。
+老師的評分分成 Stage 1～6（Stage 6 是行動化），另外 Stage 7 是本組延伸的 LLM 比較；對照表在 spec §2。每個 Stage 都要能單獨展示。
 
 ## 規則
 
@@ -56,7 +56,7 @@ Spring Boot 3.3 + Thymeleaf，套件 `com.example.search`：
 | MCP | `playwright`（`.mcp.json`） | Stage 5：用瀏覽器實際操作網頁 UI、截圖驗證。第一次執行會透過 `npx` 下載 |
 | Agent | `ranking-tuner` | 用 10 組測試查詢調整 ScoreConfig，記錄到 `docs/tuning-log.md` |
 | Agent | `regex-checker` | 檢查中英年資 regex 有沒有漏抓或誤抓（樣本在 `src/test/resources/exp-samples.tsv`） |
-| Agent | `llm-eval` | Stage 6：評估 LLM 輸出，產生 `eval/report.md` |
+| Agent | `llm-eval` | Stage 7：評估 LLM 輸出，產生 `eval/report.md` |
 | Agent | `impeccable-*`（5 個） | impeccable skill 叫用的子 agent（素材製作、設計系統紀錄、完成度審查、手動文字修改、動畫審查），做 Stage 5 網站介面時使用 |
 | Skill | `/code-review`、`/security-review` | 開 PR 前檢查；security-review 特別檢查 API key 有沒有外洩 |
 | Skill | `impeccable`（`.claude/skills/impeccable/`） | 設計、檢查、修飾前端 UI（Thymeleaf 頁面與 CSS）。從個人環境複製進來，更新時要手動同步 |

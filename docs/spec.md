@@ -1,6 +1,6 @@
 # spec.md：無經驗學生實習搜尋引擎
 
-> 依據：Google Doc〈Data Structure Project Proposal：無經驗學生實習搜尋引擎〉（2026-12-03 版），以及老師 project 投影片的 Stage 1～6 評分標準。
+> 依據：Google Doc〈Data Structure Project Proposal：無經驗學生實習搜尋引擎〉（2026-12-03 版），以及老師 project 投影片的 Stage 1～6 評分標準。2026-12-06 起 Stage 6 依老師的新版清單改為「Mobilize」，原本的 LLM 比較改為 Stage 7（本組延伸）。
 > v2（2026-12-04）已定案的決策：
 > 1. 支援中文與英文頁面，範圍仍是台灣。
 > 2. 子頁面分數改用平均（§6.7）。
@@ -25,7 +25,7 @@
 
 ---
 
-## 2. 對照老師的 Stage 1～6
+## 2. 對照老師的 Stage 1～6（另加 Stage 7）
 
 | Stage | 老師要求 | 本專案對應 | 章節 |
 | --- | --- | --- | --- |
@@ -34,9 +34,12 @@
 | 3（70%+）Refine the rank of Google | 只給關鍵字，用搜尋引擎找候選 URL，再套用 Stage 2 的排名 | 查詢擴展 → Tavily 搜尋 → 每筆結果建 Tree → 排序；同時顯示 Tavily 的原始名次，用來比較排名變化 | §4.3、§5 |
 | 4（80%+）Semantics Analysis | 從找到的網站推導相關關鍵字，再把這些關鍵字丟回 Stage 3 反覆分析 | `RelatedTermExtractor` 從前 10 名網頁的內文擷取相關詞；使用者點擊或「自動延伸一輪」再跑 Stage 3 並合併排序 | §4.4 |
 | 5（90%+）Publish online | 把搜尋引擎做成網站或服務 | Spring Boot REST API 加上單頁前端，用 Docker 部署上線 | §8 |
-| 6（100%+）Compare with LLM | 把搜尋技巧寫成 prompt，收集 ChatGPT、Gemini、DeepSeek 等的輸出並比較 | 同一組測試查詢比較本系統、Tavily 原始排序與 LLM 三者，指標見 §9 | §9 |
+| 6（100%+）Mobilize your search engine | 讓搜尋引擎可以在手機上使用 | 手機版介面＋PWA（可以加到主畫面、像 App 一樣開啟），用部署後的公開網址在手機上展示 | §8.5 |
+| 7（延伸）Compare with LLM and Tavily | 把搜尋技巧寫成 prompt，收集 ChatGPT、Gemini、DeepSeek 等的輸出並比較 | 同一組測試查詢比較本系統、Tavily 原始排序與 LLM 三者，指標見 §9 | §9 |
 
 > Stage 3 的標題雖然是 "Refine the rank of Google"，但已確認可以用 Tavily 作為搜尋引擎。
+>
+> 老師的 Stage 清單有兩個版本：舊版的 Stage 6 是 "Compare with LLM"，新版（Stage 3～6 為 Re-rank google web sites、Derive relative keywords、Webrize、Mobilize）的 Stage 6 是 "Mobilize your search engine"。2026-12-06 決定：Stage 6 做 Mobilize，LLM 比較保留為 Stage 7。
 
 ---
 
@@ -206,7 +209,7 @@ Rank  Score  URL
 ```
 
 - 回傳 `results[]` 中取用：`title`、`url`、`content`（摘要）、`raw_content`（整頁純文字）、`score`。
-- **Tavily 的 `score` 不參與我們的排序**，只用來記錄「原始名次」，讓 F3 和 Stage 6 可以比較。
+- **Tavily 的 `score` 不參與我們的排序**，只用來記錄「原始名次」，讓 F3 和 Stage 7 可以比較。
 - **raw_content 的用途**：Jsoup 讀不到頁面時（403、逾時、JavaScript 動態載入），root 改用 raw_content 當內文、`title` 當標題計分；raw_content 也沒有時，才用 `content` 摘要。
 - **不使用** Tavily 的 `/crawl`、`/map`。子連結必須由我們自己的 HTMLHandler 擷取並建成 Tree，這是 Stage 2 的評分重點。
 - **用量**：basic search 每次 1 credit。一次查詢 2～4 個查詢；開自動延伸再加 2 個。免費方案每月的 credit 上限以 Tavily 官網為準，開發時一定要開快取。
@@ -500,7 +503,9 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
   - `.dockerignore` 排除 `secret.properties`、`.env`、`cache/`、`.git/` 等，金鑰只能用環境變數傳入。
   - 埠號用平台給的環境變數 `PORT`（`server.port=${PORT:8081}`）。
 - 部署平台在第 13 週選定（Render、Railway、Fly.io 擇一，先確認免費方案的限制，例如閒置休眠、記憶體大小）。
-  - 2026-12-06 查到的免費方案：Render 免費 512 MB、0.1 CPU，閒置 15 分鐘休眠、喚醒約 1 分鐘，檔案系統不保留（快取重啟後清空）；Railway 免費方案每月 1 美元額度（另有 30 天、5 美元試用）；Fly.io 新帳號多半沒有免費額度。目前先不部署，平台之後再決定。
+  - 2026-12-06 查到的免費方案：Render 免費 512 MB、0.1 CPU，閒置 15 分鐘休眠、喚醒約 1 分鐘，檔案系統不保留（快取重啟後清空）；Railway 免費方案每月 1 美元額度（另有 30 天、5 美元試用）；Fly.io 新帳號多半沒有免費額度。
+  - **2026-12-06 決定用 Render 免費方案**（Stage 6 的 PWA 需要 HTTPS 公開網址）。設定寫在根目錄的 `render.yaml`（Blueprint）：Docker、新加坡區域、部署 `main` 分支、push 後自動重新部署；`TAVILY_API_KEY` 在 Render 後台輸入，`CLIENT_IP_HEADER=X-Forwarded-For`。
+  - 閒置休眠與快取清空的影響：Demo 前 5 分鐘先開一次網址喚醒，再把要展示的查詢各跑一次放進快取。
 - **記憶體**（2026-12-06 實測，讀快取）：「行銷」+ 自動延伸（約 310 頁）、偏好搜尋、`/api/stage2` 三種請求，heap 上限 150 MB 都能跑完，整個程序最多 294 MB（上限 200 MB 時 345 MB）。Dockerfile 設定 heap 為容器記憶體的 50%（512 MB → 256 MB）、SerialGC，並限制執行緒堆疊、metaspace 與程式碼快取，512 MB 的方案夠用。
 - `TAVILY_API_KEY` 設在平台的環境變數裡。
 - 防止被濫用：每個 IP 每分鐘最多 5 次搜尋。
@@ -509,9 +514,27 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
   - 超過時回 429，`{ "error": "搜尋太頻繁：每分鐘最多 5 次，請 N 秒後再試" }`，並帶 `Retry-After` header；前端直接顯示這段訊息。
   - 次數在 `application.properties` 的 `app.rate-limit.per-minute`。部署在反向代理後面時，設定環境變數 `CLIENT_IP_HEADER=X-Forwarded-For`，改用 header 的第一個位址當用戶端 IP（用戶端可以偽造，只能擋一般濫用）。
 
+### 8.5 行動化（Stage 6）
+
+目標：學生用手機打開網址就能搜尋，也可以「加到主畫面」，之後像 App 一樣從桌面圖示開啟。用 PWA（Progressive Web App）達成，同一份程式同時支援電腦與手機，不另外開發原生 App。
+
+- **手機版介面**
+  - 首頁、`/stage1`、`/stage2` 在寬 360～414 px 的螢幕都能操作，不出現整頁橫向捲動；寬表格（關鍵字次數表）放在可以橫向捲動的容器裡。
+  - 按鈕、相關詞、展開樹的點擊範圍至少 44×44 px。
+  - 搜尋框用 `type="search"`、`enterkeyhint="search"`；輸入框字級至少 16 px（避免 iOS 自動放大）。
+  - 結果列表在手機上單欄顯示；標籤（分數、名次變化、偏好）自動換行。
+- **PWA**
+  - `manifest.webmanifest`：名稱、短名稱、圖示（192、512 px，另有 maskable）、`display: standalone`、主題色。
+  - Service worker：預先快取頁面外框（HTML、CSS、圖示），離線時顯示「需要網路才能搜尋」；**不快取 `/api/` 的回應**（搜尋結果要即時，也避免占用手機空間）。
+  - PWA 必須在 HTTPS 下才能安裝，所以要先部署（§8.4）；`localhost` 也算安全來源，可以在電腦上測試。
+- **驗收**
+  - 用 Playwright 以 iPhone SE（375×667）、Pixel 7（412×915）的尺寸截圖，檢查三個頁面沒有橫向捲動、文字沒有被截斷。
+  - 在真的手機上開部署後的網址：搜尋、點相關詞、展開樹都能操作；Android Chrome 與 iOS Safari 都能加到主畫面，從圖示開啟時沒有瀏覽器網址列。
+- **Demo**：用手機開公開網址（可以投影手機畫面），從主畫面圖示開啟並搜尋一次。
+
 ---
 
-## 9. Stage 6：與 LLM 比較
+## 9. Stage 7：與 LLM、Tavily 比較
 
 ### 9.1 Prompt 模板
 
@@ -607,7 +630,7 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 | 第 11 週 | 建樹、`rank-sites`、子連結選擇規則 | 2 |
 | 第 12 週 | TavilySearchService、查詢擴展（中英）、偏好排序、Spring Boot API | 3 |
 | 第 13 週 | 相關詞擷取與自動延伸；前端；Docker 部署 | 4、5 |
-| 第 14 週 | 調權重；收集 LLM 輸出並比較；修 bug | 6 |
+| 第 14 週 | 部署；手機版介面與 PWA；調權重；收集 LLM 輸出並比較；修 bug | 5、6、7 |
 | 第 15 週 | Demo（12 分鐘） | — |
 
 ---
@@ -620,10 +643,11 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 4. **搜尋 API 定為 Tavily**（§5.2）。Tavily 沒有相關搜尋，所以 Stage 4 改成從網頁內容擷取相關詞，並可以自動延伸搜尋一輪（§4.4）。
 5. **介面由 Swing 改為網站**（§8），以符合 Stage 5；ViewControl 和 Mediator 由 SearchController 與前端取代。
 6. **新增 Stage 1、2 的指令模式**，輸出每個關鍵字的次數與樹狀結構（§4.1、§4.2），符合老師要求的輸出格式。
-7. **新增 Stage 6 的 LLM 比較**（§9）。
+7. **新增 LLM 比較**（§9），2026-12-06 起改為 Stage 7。
 8. **子連結選擇規則**（§7.1）與 **Tavily 原始名次比較**（F3）。
 9. **年資扣分不包含「具相關經驗佳」**（§6.4）。
 10. **加入查詢相關度排序與 h1～h3 次數上限**（§6.3、§6.11）。原本的計分不看使用者輸入的詞，實習總表會排在真正相關的職缺頁前面。
+11. **Stage 6 改為行動化**（§8.5），依老師新版的 Stage 清單；LLM 比較改為 Stage 7。
 
 ## 15. 不在範圍
 
@@ -632,11 +656,13 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 - 中文、英文以外的語言，以及台灣以外的地區
 - 使用者帳號、收藏、投遞
 - 執行 JavaScript 的動態網頁讀取（讀不到時改用 Tavily 的 raw_content）
+- 原生 App（iOS、Android）：Stage 6 用 PWA 達成，不另外開發原生 App
 
 ## 16. 待決事項
 
 | # | 問題 | 決定時間 |
 | --- | --- | --- |
 | 1 | Tavily 免費額度是否夠開發與 Demo 使用 | 第 9 週 |
-| 2 | 部署平台（Dockerfile、次數限制已完成；免費方案比較見 §8.4） | 第 13 週 |
+| 2 | ~~部署平台~~：2026-12-06 決定用 Render（§8.4） | 第 13 週 |
 | 3 | `PREF_MIN_SCORE`、偏好字典、FieldDictionary 的最終內容 | 第 14 週 |
+| 4 | 老師是否接受「手機版網頁＋PWA」作為 Stage 6 的 Mobilize（或要求原生 App） | Demo 前 |
