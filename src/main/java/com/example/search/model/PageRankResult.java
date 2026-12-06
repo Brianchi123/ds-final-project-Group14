@@ -1,5 +1,8 @@
 package com.example.search.model;
 
+import com.example.search.core.ScoreConfig;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.List;
 
 /**
@@ -14,4 +17,10 @@ import java.util.List;
 public record PageRankResult(int rank, String url, String title, double score, double nodeScore,
                              double domainBonus, int expCount, boolean fetched, String error,
                              List<KeywordStat> keywords) {
+
+    /** 年資扣分總數（expCount × EXP_PENALTY），給前端顯示用，前端不必知道每句扣幾分。 */
+    @JsonProperty("expPenalty")
+    public double expPenalty() {
+        return expCount * ScoreConfig.EXP_PENALTY;
+    }
 }

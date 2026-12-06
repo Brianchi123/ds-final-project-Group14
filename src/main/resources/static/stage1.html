@@ -3,80 +3,63 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stage 1 · Page Ranking</title>
-<style>
-  :root { --fg:#1d1d1f; --muted:#6b6b70; --line:#e3e3e6; --bg:#fafafa; --accent:#2457d6; --neg:#b3261e; }
-  * { box-sizing: border-box; }
-  body { margin:0; font:15px/1.55 -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; color:var(--fg); background:var(--bg); }
-  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
-  h1 { font-size: 22px; margin: 0 0 4px; }
-  .sub { color: var(--muted); margin: 0 0 24px; }
-  button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
-  button:disabled { opacity: .5; cursor: wait; }
-  #status { margin-left: 12px; color: var(--muted); }
-  table { width: 100%; border-collapse: collapse; background: #fff; }
-  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { font-weight: 600; color: var(--muted); font-size: 13px; }
-  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-  .rank-table { margin: 20px 0 28px; }
-  .url { word-break: break-all; }
-  details { background: #fff; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; }
-  summary { padding: 10px 14px; cursor: pointer; display: flex; gap: 12px; align-items: baseline; }
-  summary .score { font-weight: 600; min-width: 52px; font-variant-numeric: tabular-nums; }
-  summary .t { flex: 1; min-width: 0; }
-  .detail { padding: 0 14px 14px; }
-  .meta { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
-  .neg { color: var(--neg); }
-  .fail { color: var(--neg); }
-</style>
+<title>Stage 1 · Page Ranking - 實習搜尋</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#2f5d50">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
 </head>
-<body>
-<main>
-  <h1>Stage 1 · Page Ranking</h1>
-  <p class="sub">讀取 <code>data/stage1_urls.txt</code> 的每個網址（只讀 root），依關鍵字次數計分並排序。</p>
-  <button id="run">執行排名</button><span id="status"></span>
-  <div id="out"></div>
+<body class="stage">
+<main class="wrap">
+  <header class="stage-head">
+    <a href="/" class="logo">實習搜尋<span class="dot">.</span></a>
+    <nav><a href="/">搜尋</a><a href="/stage1" aria-current="page">Stage 1</a><a href="/stage2">Stage 2</a></nav>
+  </header>
+  <h1 class="stage-title">Stage 1 · Page Ranking</h1>
+  <p class="stage-sub"><code>data/stage1_urls.txt</code> · 只讀 root</p>
+  <div class="run-row"><button id="run" class="btn">執行排名</button><p id="status" class="meta"></p></div>
+  <p id="busy" class="meta busy-line" hidden></p>
+  <p id="sr-status" class="sr-only" role="status"></p>
+  <ol id="out" class="sites" hidden></ol>
 </main>
+<script src="/tree.js"></script>
 <script>
-const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const f1 = n => Number(n).toFixed(1);
-
-$('#run').addEventListener('click', async () => {
+async function run(url, expected, doing, render) {
   $('#run').disabled = true;
-  $('#status').textContent = '讀取網頁中…';
+  $('#status').textContent = '';
+  const stop = busyView($('#out'), $('#busy'), expected, doing);
+  announce(doing);
   try {
-    const res = await fetch('/api/stage1');
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    render(await res.json());
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('伺服器發生錯誤（HTTP ' + res.status + '），請稍後再試');
+    const data = await res.json();
+    stop();
+    render(data);
   } catch (e) {
-    $('#status').textContent = '失敗：' + e.message;
-    return;
+    stop();
+    $('#out').hidden = true;
+    $('#status').innerHTML = `<span class="warn">${esc(e.message === 'Failed to fetch' ? '無法連線到伺服器，請檢查網路後再試一次' : e.message)}</span>`;
   } finally {
     $('#run').disabled = false;
+    announce($('#status').textContent);
   }
-});
+}
+
+$('#run').addEventListener('click', () => run('/api/stage1', 15, '讀取每個網址', render));
 
 function render(report) {
-  $('#status').textContent = `共 ${report.results.length} 個網址，耗時 ${report.elapsedMs} ms`;
-  const rows = report.results.map(r => `
-    <tr><td class="num">${r.rank}</td><td class="num">${r.fetched ? f1(r.score) : '--'}</td>
-    <td class="url">${esc(r.url)}</td></tr>`).join('');
-  const details = report.results.map(r => {
-    const kw = r.keywords.length ? `
-      <table><thead><tr><th>keyword</th><th class="num">title</th><th class="num">head</th><th class="num">body</th><th class="num">score</th></tr></thead>
-      <tbody>${r.keywords.map(k => `<tr><td>${esc(k.keyword)}</td><td class="num">${k.title}</td><td class="num">${k.head}</td>
-        <td class="num">${k.body}</td><td class="num ${k.score < 0 ? 'neg' : ''}">${f1(k.score)}</td></tr>`).join('')}</tbody></table>`
-      : '<p class="meta">沒有比對到任何關鍵字</p>';
+  $('#status').textContent = `${report.results.length} 個網址 · ${(report.elapsedMs / 1000).toFixed(1)} 秒`;
+  $('#out').innerHTML = report.results.map(r => {
     const body = r.fetched
-      ? `${kw}<p class="meta">年資要求句：${r.expCount} 句（-${f1(r.expCount * 5)}）　網域加分：+${f1(r.domainBonus)}　nodeScore：${f1(r.nodeScore)}</p>`
-      : `<p class="meta fail">讀取失敗：${esc(r.error)}</p>`;
-    return `<details><summary><span>#${r.rank}</span><span class="score">${r.fetched ? f1(r.score) : '--'}</span>
-      <span class="t">${esc(r.title || r.url)}<br><span class="meta url">${esc(r.url)}</span></span></summary>
-      <div class="detail">${body}</div></details>`;
+      ? `${kwTable(r)}<p class="kw">要求工作經驗的句子 ${r.expCount} 句（-${f1(r.expPenalty)}） · 網域 +${f1(r.domainBonus)} · 頁面 ${f1(r.nodeScore)}</p>`
+      : `<p class="kw fail">讀不到：${esc(r.error)}</p>`;
+    return `<li><details><summary><span class="num">${r.rank}</span>
+      <span class="score${r.fetched ? '' : ' fail'}">${r.fetched ? f1(r.score) : '失敗'}</span>
+      <span class="t"><span class="name">${esc(r.title || r.url)}</span><div class="url">${esc(r.url)}</div></span></summary>
+      <div class="detail">${body}</div></details></li>`;
   }).join('');
-  $('#out').innerHTML = `<table class="rank-table"><thead><tr><th class="num">Rank</th><th class="num">Score</th><th>URL</th></tr></thead>
-    <tbody>${rows}</tbody></table>${details}`;
+  $('#out').hidden = false;
 }
 </script>
 </body>

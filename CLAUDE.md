@@ -40,6 +40,7 @@ Spring Boot 3.3 + Thymeleaf，套件 `com.example.search`：
 - 子連結要自己用 Jsoup 擷取並建成 Tree，**不要**改用 Tavily 的 `/crawl`、`/map`（Stage 2 的評分重點）。
 - Tavily 的 `score` 只用來記錄原始名次，**不能**參與我們的排序。
 - 網路讀取要有 timeout，一個頁面讀取失敗不能讓整次查詢失敗（處理方式見 spec §11）。
+- **前端外觀以根目錄的 `DESIGN.md` 為準**（設計系統：顏色、字級、元件、Do's and Don'ts）。改 Thymeleaf 頁面或 `style.css` 前先讀它；重點規則：不要加不必要的次要標籤與說明文字，讓版面自己說明。
 
 ## 測試
 

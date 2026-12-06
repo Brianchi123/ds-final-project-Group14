@@ -493,8 +493,15 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 ### 8.3 前端
 
 - 結果樹用 `<details>`/`<summary>` 巢狀呈現，展開後每個節點顯示關鍵字次數表。
-- 搜尋中顯示 loading，按鈕停用。
-- 手機寬度也要能用。
+- 搜尋中顯示 loading，按鈕停用：結果區顯示骨架列與經過秒數。
+- 手機寬度也要能用（細節見 §8.5）。
+- 「顯示計分細節」開關，**預設關閉**（記在瀏覽器）：關閉時只顯示名次、標題、網址、查詢相關度、偏好標籤、摘要；打開時多出分數、Tavily 原始名次與名次變化、送出的查詢、樹狀結構與關鍵字次數表。Demo Stage 3、4 前要先打開。
+- 「自動延伸一輪」只在計分細節打開時顯示（會多扣 credit，屬於 Stage 4 的展示功能）；相關詞一直顯示。
+- 相關詞先顯示 4 個，其餘收在「更多」（後端仍回傳最多 `RELATED_MAX_TERMS` 個）。
+- 搜尋中按鈕變成「取消」（中斷請求）；上一頁、下一頁沿用存在瀏覽器歷史裡的結果，不重新搜尋；被限流（429）時依 `Retry-After` 倒數。
+- 結果卡的年資標籤：**只看根頁面**（搜尋結果那一頁）的 `expCount`，大於 0 時顯示鏽色「要求工作經驗」；等於 0 不顯示，避免讓人以為保證不要求經驗（子頁面可能是別的職缺，年資句只在計分細節的樹裡看得到）。偏好的「未標示」標籤不顯示。
+- 首頁、Stage 1、Stage 2 共用 `tree.js`（關鍵字表、樹狀結構、搜尋中畫面）。
+- 外觀規則以根目錄的 `DESIGN.md` 為準。
 
 ### 8.4 部署
 
@@ -531,6 +538,7 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
   - 用 Playwright 以 iPhone SE（375×667）、Pixel 7（412×915）的尺寸截圖，檢查三個頁面沒有橫向捲動、文字沒有被截斷。
   - 在真的手機上開部署後的網址：搜尋、點相關詞、展開樹都能操作；Android Chrome 與 iOS Safari 都能加到主畫面，從圖示開啟時沒有瀏覽器網址列。
 - **Demo**：用手機開公開網址（可以投影手機畫面），從主畫面圖示開啟並搜尋一次。
+- **實作**（2026-12-06）：`static/manifest.webmanifest`（`application/manifest+json`，由 `server.mime-mappings` 設定）、`static/icons/`（192、512、maskable 512、apple-touch-icon 180）、`static/sw.js`（快取版本 `shell-v1`；頁面先走網路、離線時回 `offline.html`；外框檔案先走網路再更新快取；`/api/` 不經過 service worker）。本機以 Chromium DevTools 檢查：安裝錯誤 0 個、service worker 接管頁面、離線時顯示離線頁。
 
 ---
 

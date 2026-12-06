@@ -38,7 +38,7 @@ public final class Stage1Printer {
                 }
             }
             out.printf("    年資要求句：%d 句（-%s）   網域加分：+%s   nodeScore：%s%n",
-                    r.expCount(), fmt(r.expCount() * com.example.search.core.ScoreConfig.EXP_PENALTY),
+                    r.expCount(), fmt(r.expPenalty()),
                     fmt(r.domainBonus()), fmt(r.nodeScore()));
             out.println();
         }

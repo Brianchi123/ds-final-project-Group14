@@ -3,102 +3,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stage 2 · Site Ranking</title>
-<style>
-  :root { --fg:#1d1d1f; --muted:#6b6b70; --line:#e3e3e6; --bg:#fafafa; --accent:#2457d6; --neg:#b3261e; }
-  * { box-sizing: border-box; }
-  body { margin:0; font:15px/1.55 -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; color:var(--fg); background:var(--bg); }
-  main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
-  h1 { font-size: 22px; margin: 0 0 4px; }
-  .sub { color: var(--muted); margin: 0 0 24px; }
-  button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
-  button:disabled { opacity: .5; cursor: wait; }
-  #status { margin-left: 12px; color: var(--muted); }
-  table { width: 100%; border-collapse: collapse; background: #fff; }
-  th, td { text-align: left; padding: 5px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { font-weight: 600; color: var(--muted); font-size: 13px; }
-  .num { text-align: right; font-variant-numeric: tabular-nums; }
-  .rank-table { margin: 20px 0 28px; }
-  .url { word-break: break-all; }
-  details.site { background: #fff; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; }
-  details.site > summary { padding: 10px 14px; cursor: pointer; display: flex; gap: 12px; align-items: baseline; }
-  .score { font-weight: 600; min-width: 56px; font-variant-numeric: tabular-nums; }
-  .t { flex: 1; min-width: 0; }
-  .tree { padding: 0 14px 12px; }
-  details.node { margin-left: 18px; border-left: 1px solid var(--line); padding-left: 10px; }
-  details.node > summary { cursor: pointer; padding: 3px 0; list-style-position: outside; }
-  .depth { display: inline-block; font-size: 12px; color: var(--muted); min-width: 28px; }
-  .kw { color: var(--muted); font-size: 13px; }
-  .meta { color: var(--muted); font-size: 13px; margin: 6px 0; }
-  .fail { color: var(--neg); }
-  .neg { color: var(--neg); }
-  .kwtable { margin: 6px 0 8px; max-width: 560px; font-size: 13px; }
-</style>
+<title>Stage 2 · Site Ranking - 實習搜尋</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#2f5d50">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
 </head>
-<body>
-<main>
-  <h1>Stage 2 · Site Ranking</h1>
-  <p class="sub">每個網址建成一棵樹（最多到 depth 2、每頁 5 個子連結），treeScore = nodeScore + 網域加分 + 0.5 × 子頁面 treeScore 的平均。讀取失敗的子頁面不算進平均。</p>
-  <button id="run">執行排名</button><span id="status"></span>
-  <div id="out"></div>
+<body class="stage">
+<main class="wrap">
+  <header class="stage-head">
+    <a href="/" class="logo">實習搜尋<span class="dot">.</span></a>
+    <nav><a href="/">搜尋</a><a href="/stage1">Stage 1</a><a href="/stage2" aria-current="page">Stage 2</a></nav>
+  </header>
+  <h1 class="stage-title">Stage 2 · Site Ranking</h1>
+  <p class="stage-sub"><code>treeScore = nodeScore + 網域加分 + 0.5 × avg(子頁面 treeScore)</code></p>
+  <div class="run-row"><button id="run" class="btn">執行排名</button><p id="status" class="meta"></p></div>
+  <p id="busy" class="meta busy-line" hidden></p>
+  <p id="sr-status" class="sr-only" role="status"></p>
+  <ol id="out" class="sites" hidden></ol>
 </main>
+<script src="/tree.js"></script>
 <script>
-const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const f1 = n => Number(n).toFixed(1);
-
-$('#run').addEventListener('click', async () => {
+async function run(url, expected, doing, render) {
   $('#run').disabled = true;
-  $('#status').textContent = '建樹中，第一次執行（沒有快取）可能要 1～2 分鐘…';
+  $('#status').textContent = '';
+  const stop = busyView($('#out'), $('#busy'), expected, doing);
+  announce(doing);
   try {
-    const res = await fetch('/api/stage2');
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    render(await res.json());
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('伺服器發生錯誤（HTTP ' + res.status + '），請稍後再試');
+    const data = await res.json();
+    stop();
+    render(data);
   } catch (e) {
-    $('#status').textContent = '失敗：' + e.message;
+    stop();
+    $('#out').hidden = true;
+    $('#status').innerHTML = `<span class="warn">${esc(e.message === 'Failed to fetch' ? '無法連線到伺服器，請檢查網路後再試一次' : e.message)}</span>`;
   } finally {
     $('#run').disabled = false;
+    announce($('#status').textContent);
   }
-});
-
-function kwSummary(n) {
-  const parts = n.keywords.map(k => k.keyword + (k.title ? ' t' + k.title : '') + (k.head ? ' h' + k.head : '') + (k.body ? ' b' + k.body : ''));
-  if (n.expCount) parts.push('年資句 ' + n.expCount);
-  return parts.join(' | ');
 }
 
-function kwTable(n) {
-  if (!n.keywords.length) return '<p class="meta">沒有比對到任何關鍵字</p>';
-  return `<table class="kwtable"><thead><tr><th>keyword</th><th class="num">title</th><th class="num">head</th><th class="num">body</th><th class="num">score</th></tr></thead><tbody>${
-    n.keywords.map(k => `<tr><td>${esc(k.keyword)}</td><td class="num">${k.title}</td><td class="num">${k.head}</td><td class="num">${k.body}</td><td class="num ${k.score < 0 ? 'neg' : ''}">${f1(k.score)}</td></tr>`).join('')
-  }</tbody></table>`;
-}
-
-function nodeHtml(n) {
-  const head = n.fetched
-    ? `nodeScore <b>${f1(n.nodeScore)}</b>${n.domainBonus ? ' (+' + f1(n.domainBonus) + ')' : ''}${n.children.length ? ' · 子樹 ' + f1(n.treeScore) : ''}`
-    : `<span class="fail">讀取失敗（${esc(n.error)}）</span>`;
-  const body = n.fetched
-    ? `<p class="meta url">${esc(n.title)}<br>${esc(n.url)}</p>${kwTable(n)}${n.expCount ? `<p class="meta">年資要求句：${n.expCount} 句</p>` : ''}`
-    : `<p class="meta url">${esc(n.url)}</p>`;
-  return `<details class="node"${n.depth === 0 ? ' open' : ''}><summary><span class="depth">d${n.depth}</span>${head}
-    ${n.depth > 0 ? `<span class="kw url"> ${esc(shortUrl(n.url))}</span>` : ''}<br><span class="kw">${esc(kwSummary(n))}</span></summary>
-    ${body}${n.children.map(nodeHtml).join('')}</details>`;
-}
-
-function shortUrl(u) {
-  try { const x = new URL(u); return x.pathname + x.search || '/'; } catch { return u; }
-}
+$('#run').addEventListener('click', () => run('/api/stage2', 90, '建樹並讀取子頁面', render));
 
 function render(r) {
-  $('#status').textContent = `共 ${r.results.length} 個網站，讀到 ${r.pagesFetched} 頁、失敗 ${r.pagesFailed} 頁，耗時 ${r.elapsedMs} ms${r.partial ? '（超過時限，部分頁面未讀取）' : ''}`;
-  const rows = r.results.map(s => `<tr><td class="num">${s.rank}</td><td class="num">${s.fetched ? f1(s.treeScore) : '--'}</td>
-    <td class="num">${s.pages}/${s.pages + s.failedPages}</td><td class="url">${esc(s.url)}</td></tr>`).join('');
-  const sites = r.results.map(s => `<details class="site"><summary><span>#${s.rank}</span><span class="score">${s.fetched ? f1(s.treeScore) : '--'}</span>
-    <span class="t">${esc(s.title || s.url)}<br><span class="meta url">${esc(s.url)}</span></span></summary>
-    <div class="tree">${nodeHtml(s.root)}</div></details>`).join('');
-  $('#out').innerHTML = `<table class="rank-table"><thead><tr><th class="num">Rank</th><th class="num">TreeScore</th><th class="num">頁數</th><th>URL</th></tr></thead>
-    <tbody>${rows}</tbody></table>${sites}`;
+  $('#status').innerHTML = `${r.results.length} 個網站 · 讀到 ${r.pagesFetched} 頁、讀不到 ${r.pagesFailed} 頁 · ${(r.elapsedMs / 1000).toFixed(1)} 秒`
+    + (r.partial ? ' · <span class="warn">超過時限，部分頁面未讀取</span>' : '');
+  $('#out').innerHTML = r.results.map(s => `<li><details><summary><span class="num">${s.rank}</span>
+    <span class="score${s.fetched ? '' : ' fail'}">${s.fetched ? f1(s.treeScore) : '失敗'}</span>
+    <span class="t"><span class="name">${esc(s.title || s.url)}</span> <span class="pages">${s.pages} / ${s.pages + s.failedPages} 頁</span><div class="url">${esc(s.url)}</div></span></summary>
+    <div class="detail tree-root">${nodeHtml(s.root)}</div></details></li>`).join('');
+  $('#out').hidden = false;
 }
 </script>
 </body>

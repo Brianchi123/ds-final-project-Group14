@@ -49,4 +49,21 @@ class SearchControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("value=\"&lt;script&gt;\"")));
     }
+
+    /** §8.5 PWA：首頁連到 manifest 並載入註冊 service worker 的 tree.js；三個檔案都要能取得。 */
+    @Test
+    void servesPwaAssets() throws Exception {
+        mvc.perform(get("/"))
+                .andExpect(content().string(containsString("rel=\"manifest\" href=\"/manifest.webmanifest\"")))
+                .andExpect(content().string(containsString("src=\"/tree.js\"")));
+        mvc.perform(get("/manifest.webmanifest"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("\"display\": \"standalone\"")));
+        mvc.perform(get("/sw.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("/api/")));
+        mvc.perform(get("/tree.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("serviceWorker.register('/sw.js')")));
+    }
 }
