@@ -12,7 +12,7 @@
 | 2 Site Ranking | `rank-sites`：每個網址展開成樹（depth 2、每頁最多 5 個子連結），post-order 計算 treeScore | 完成 |
 | 3 搜尋與排序 | 查詢擴展 → Tavily 搜尋 → 建樹 → 排序；顯示 Tavily 原始名次與名次變化；地區、期別偏好優先 | 完成 |
 | 4 相關關鍵字 | 從前 10 名網頁擷取相關詞，可點擊重搜或自動延伸一輪 | 完成 |
-| 5 上線 | REST API + 單頁前端，Docker 部署 | 待做 |
+| 5 上線 | REST API + 單頁前端，Docker 部署 | 進行中：網站、Dockerfile、每 IP 次數限制完成；部署平台未定 |
 | 6 與 LLM 比較 | 同一組查詢比較本系統、Tavily 原始排序與 ChatGPT、Gemini、DeepSeek | 待做 |
 
 首頁 `/` 就是搜尋頁；JSON API 是 `/api/search?q=行銷&region=TAIPEI&period=SUMMER`。
@@ -64,6 +64,19 @@ java -jar target/app.jar rank-sites data/stage1_urls.txt   # Stage 2：排名與
 - 讀到的 HTML 快取在 `cache/html/`（1 天），Demo 時重跑結果穩定。Stage 2 第一次（沒有快取）約 45 秒、讀約 190 頁，**Demo 前先跑一次**。
 - 同一網站同時最多 1 個連線、每秒最多 1 個請求；網站回 429 時暫停 60 秒、不重試（spec §7）。
 - 被擋（403、防爬蟲驗證頁）、軟 404、需要 JavaScript 才有內容的網址，列為「讀取失敗」並寫出原因，排在最後（spec §7.3）。讀取失敗的子頁面仍列在樹上，但不算進父節點的平均。
+
+### Stage 5（Docker）
+
+```bash
+docker build -t intern-search .
+docker run -p 8081:8081 -e TAVILY_API_KEY=tvly-xxxxxxxx intern-search   # http://localhost:8081
+```
+
+- 金鑰只用環境變數傳入；`secret.properties`、`cache/` 不會進映像檔（`.dockerignore`）。
+- 雲端平台用環境變數 `PORT` 指定埠號；部署在反向代理後面時再設 `CLIENT_IP_HEADER=X-Forwarded-For`。
+- `/api/search` 每個 IP 每分鐘最多 5 次，超過時顯示「搜尋太頻繁…」（`app.rate-limit.per-minute`）。
+- 記憶體：512 MB 的免費方案夠用（實測整個程式最多約 300～350 MB，spec §8.4）。
+- 部署平台尚未決定（spec §16）。
 
 ## 計分方式（摘要）
 

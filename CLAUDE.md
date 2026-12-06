@@ -28,6 +28,7 @@ Spring Boot 3.3 + Thymeleaf，套件 `com.example.search`：
 | `core/` | Keyword、Node、Tree、BoManager、ScoreConfig：計分與樹，是這門課的重點 |
 | `command/` | Facade（Singleton）、AbstractCommand、SearchCommand、RelatedCommand（Command Pattern） |
 | `cli/` | `rank-pages`、`rank-sites`（Stage 1、2 的輸出） |
+| `config/` | `WebConfig`、`SearchRateLimitInterceptor`、`RateLimiter`：`/api/search` 每個 IP 每分鐘最多 5 次（Stage 5） |
 
 老師的評分分成 Stage 1～6，對照表在 spec §2。每個 Stage 都要能單獨展示。
 
