@@ -49,10 +49,10 @@
         <p id="busy" class="meta busy-line" hidden></p>
         <p id="sr-status" class="sr-only" role="status"></p>
         <p id="queries" class="meta queries d-only" hidden></p>
-        <p class="legend d-only">分數＝本系統的 treeScore；Tavily #n＝Tavily 原始名次，箭頭＝本系統往前或往後調了幾名</p>
+        <p id="legend" class="legend d-only" hidden>分數＝計分 × 查詢相關度與偏好的係數（括號裡是算式）；Tavily #n＝Tavily 原始名次，箭頭＝本系統往前或往後調了幾名</p>
         <div id="related" class="related" hidden></div>
         <ol id="list" class="list" hidden></ol>
-        <div id="empty" class="empty" hidden><p></p></div>
+        <div id="empty" class="empty" hidden><p></p><p class="retry" hidden><button type="button" class="btn"></button></p></div>
     </section>
 </main>
 
@@ -77,6 +77,11 @@ details.addEventListener('change', () => {
 // 目前點選的相關詞（§4.4）：重新輸入查詢就清掉
 let related = form.dataset.related || '';
 form.q.addEventListener('input', () => { related = ''; });
+
+// 手機上搜尋後收起篩選列；有選地區或期別時保持顯示，免得忘了篩選還在
+const markPrefs = () => form.classList.toggle('prefs-set', form.region.value !== 'ANY' || form.period.value !== 'ANY');
+form.addEventListener('change', markPrefs);
+markPrefs();
 
 let controller = null;   // 進行中的搜尋；不是 null 時，按鈕是「取消」
 let countdown = null;
@@ -120,6 +125,7 @@ window.addEventListener('popstate', e => {
     form.period.value = p.get('period') || 'ANY';
     form.expand.checked = p.get('expand') === 'true';
     related = p.get('related') || '';
+    markPrefs();
     if (st && st.data) { document.body.classList.add('has-results'); document.body.classList.remove('home'); render(st.data); }
     else if (form.q.value.trim()) run(p);
     else location.reload();
@@ -136,13 +142,17 @@ function setBusy(on) {
 
 async function run(params) {
     clearInterval(countdown);
+    $('#submit').disabled = false;
     document.body.classList.add('has-results');
     document.body.classList.remove('home');
     document.title = params.get('q') + ' - 實習搜尋';
+    // 手機：收起鍵盤，篩選列也跟著收起（style.css 用 :focus-within 判斷）
+    if (matchMedia('(max-width: 560px)').matches && form.contains(document.activeElement)) document.activeElement.blur();
     const ctrl = controller = new AbortController();
     setBusy(true);
     $('#results-head').hidden = true;
     $('#queries').hidden = true;
+    $('#legend').hidden = true;
     $('#empty').hidden = true;
     $('#related').hidden = true;
     const expected = params.get('expand') ? 50 : 30;
@@ -159,8 +169,8 @@ async function run(params) {
     } catch (err) {
         stopBusy();
         if (ctrl.signal.reason === 'navigate') return;
-        if (ctrl.signal.aborted) showEmpty('已取消搜尋。');
-        else showEmpty(err.message === 'Failed to fetch' ? '無法連線到伺服器，請檢查網路後再試一次' : err.message);
+        if (ctrl.signal.aborted) showEmpty('已取消搜尋。', true, '重新搜尋');
+        else showEmpty(err.message === 'Failed to fetch' ? '無法連線到伺服器，請檢查網路後再試一次' : err.message, true, '再試一次');
     } finally {
         if (controller === ctrl) { controller = null; setBusy(false); }
     }
@@ -169,21 +179,38 @@ async function run(params) {
 // 每分鐘最多 5 次（§8.4）：倒數到可以再搜尋
 function rateLimited(seconds) {
     let left = seconds;
+    $('#submit').disabled = true;   // 倒數中按了也只會再被擋
     // 倒數只在開始與結束時通知螢幕閱讀器，中間每秒更新的數字不朗讀
-    const show = say => showEmpty(left > 0 ? `搜尋太頻繁：每分鐘最多 5 次，請 ${left} 秒後再試` : '可以再搜尋了。', say);
+    const show = say => left > 0
+        ? showEmpty(`搜尋太頻繁：每分鐘最多 5 次，請 ${left} 秒後再試`, say)
+        : showEmpty('可以再搜尋了。', say, '再試一次');
     show(true);
-    countdown = setInterval(() => { left--; show(left <= 0); if (left <= 0) clearInterval(countdown); }, 1000);
+    countdown = setInterval(() => {
+        left--;
+        show(left <= 0);
+        if (left <= 0) { clearInterval(countdown); $('#submit').disabled = false; }
+    }, 1000);
 }
 
-function showEmpty(msg, say = true) {
+// retry：按鈕文字；有值時在訊息下方放一個重跑目前網址查詢的按鈕
+function showEmpty(msg, say = true, retry = '') {
     $('#list').hidden = true;
     $('#related').hidden = true;
     $('#results-head').hidden = true;
     $('#queries').hidden = true;
+    $('#legend').hidden = true;
     $('#empty').hidden = false;
     $('#empty p').textContent = msg;
+    $('#empty .retry').hidden = !retry;
+    $('#empty .retry button').textContent = retry;
     if (say) announce(msg);
 }
+
+$('#empty .retry button').addEventListener('click', () => {
+    if (controller) return;
+    const p = new URLSearchParams(location.search);
+    if (p.get('q')) run(p);
+});
 
 function render(data) {
     const m = data.meta;
@@ -200,6 +227,7 @@ function render(data) {
         + (m.expandQueries.length ? `；延伸：${m.expandQueries.join('、')}` : '')
         + ` · 讀到 ${m.pagesFetched} 頁`;
     $('#queries').hidden = false;
+    $('#legend').hidden = false;
     renderRelated(data.relatedTerms);
     $('#list').innerHTML = data.results.map(item).join('');
     $('#list').hidden = false;
@@ -245,8 +273,11 @@ function prettyUrl(u) {
 function item(r) {
     const root = r.root;
     const u = prettyUrl(r.url);
-    // 查詢相關度：標題含＝綠，內文提到＝一般，未提到＝灰（不是錯誤，只是排在後面）
-    const relevance = ['quiet', 'neutral', 'ok'][r.queryLevel];
+    // 查詢相關度：點進去就有相關實習＝綠，子頁才有＝一般，只是提到或沒提到＝灰；網頁讀不到時最多一般
+    const relevance = r.queryLevel === 3 && !r.unverified ? 'ok' : r.queryLevel >= 2 ? 'neutral' : 'quiet';
+    // 排序分數＝treeScore × 係數（spec §6.10）；係數不是 1 時附上算式
+    const factor = Math.abs(r.rankFactor - 1) > 1e-9
+        ? `<span class="calc">（${f1(r.treeScore)} × ${+r.rankFactor.toFixed(2)}）</span>` : '';
     // 年資：只看搜尋結果那一頁本身（子頁面可能是別的職缺）；沒抓到不顯示，避免讓人以為保證不要求經驗
     const exp = root.expCount ? '<span class="chip bad">要求工作經驗</span>' : '';
     return `<li class="item">
@@ -255,7 +286,7 @@ function item(r) {
             <a class="title" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>
             <div class="url">${esc(u.host)}<span class="path">${esc(u.path)}</span></div>
             <div class="chips">
-                <span class="chip score d-only">${f1(r.treeScore)} 分</span>
+                <span class="chip score d-only">${f1(r.rankScore)} 分${factor}</span>
                 ${move(r)}
                 ${exp}
                 <span class="chip ${relevance}">${esc(r.queryTag)}</span>

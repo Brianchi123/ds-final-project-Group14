@@ -215,8 +215,35 @@ public final class ScoreConfig {
             "company's", "companies", "people", "student", "students", "program", "programs");
 
     // ---- §6.8 偏好比對 ----
-    /** treeScore 低於這個值的樹，不會因為符合偏好而往前排（prefLevel 最多 0）。 */
+    /** treeScore 低於這個值的樹，不會因為符合偏好而往前排（prefLevel 最多 0、偏好係數最多 1）。 */
     public static final double PREF_MIN_SCORE = 10;
+
+    // ---- §6.10 排序分數 = treeScore × 查詢相關度係數 × 偏好係數 ----
+    /**
+     * 查詢相關度係數，index 是 queryLevel（§6.11）：0 = 沒提到、1 = 提到但沒和實習詞同一行、
+     * 2 = 只有第一層子頁有職缺行、3 = 點進去的頁面就有職缺行。
+     */
+    private static final double[] QUERY_FACTOR = {0.1, 0.3, 0.6, 1.0};
+
+    /** root 讀不到、改用 Tavily 標題與摘要判斷時再乘這個係數：內容沒辦法驗證（§6.11）。 */
+    public static final double UNVERIFIED_FACTOR = 0.6;
+
+    /** §6.11 職缺行的實習詞：和查詢詞出現在同一行時，算是一筆相關的實習。英文用字邊界，所以 intern、internship 都要列。 */
+    public static final List<String> POSTING_WORDS = List.of("實習", "intern", "interns", "internship", "internships");
+
+    /**
+     * 職缺行最多幾個字（NFKC 後的字元數）。職缺標題通常很短（「電商與數位行銷實習生」），
+     * 心得文的句子很長（「拿到第一份 PM intern offer 之前…」），超過的行不算職缺行（§6.11）。
+     */
+    public static final int POSTING_LINE_MAX_CHARS = 40;
+
+    public static double queryFactor(int queryLevel) {
+        return QUERY_FACTOR[Math.max(0, Math.min(queryLevel, QUERY_FACTOR.length - 1))];
+    }
+
+    /** 偏好係數：每個維度（地區、期別）各自相乘；未標示或選「不限」是 ×1（§6.8）。 */
+    public static final double PREF_MATCH_FACTOR = 1.2;
+    public static final double PREF_CONFLICT_FACTOR = 0.6;
 
     /**
      * 地區字典：地區名稱 → 同義詞（字面比對，不分大小寫；英文用字邊界）。比對時所有地區的同義詞一起長詞優先，

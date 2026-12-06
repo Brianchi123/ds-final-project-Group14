@@ -248,8 +248,9 @@ public class SearchCommand extends AbstractCommand {
         String host = UrlNormalizer.host(root.getUrl());
         String domain = host.startsWith("www.") ? host.substring(4) : host;
         String lang = LanguageDetector.pageLang(root.getTitle() + "\n" + root.getBodyText() + "\n" + r.content());
-        return new TreeResult(rank, root.getUrl(), title, domain, lang, t.getScore(), r.tavilyRank(),
-                t.getQueryLevel(), relevance.tag(t.getQueryLevel()), t.getPrefLevel(), pref.tags(), s.round(),
+        return new TreeResult(rank, root.getUrl(), title, domain, lang, t.getScore(),
+                t.getRankScore(), t.getRankFactor(), r.tavilyRank(),
+                t.getQueryLevel(), relevance.tag(t.getQueryLevel(), t.isUnverified()), t.isUnverified(), t.getPrefLevel(), pref.tags(), s.round(),
                 s.roundTerm(), r.content(), ok, failed, ResultMapper.node(root));
     }
 }

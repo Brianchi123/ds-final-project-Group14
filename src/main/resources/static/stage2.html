@@ -53,7 +53,7 @@ function render(r) {
     + (r.partial ? ' · <span class="warn">超過時限，部分頁面未讀取</span>' : '');
   $('#out').innerHTML = r.results.map(s => `<li><details><summary><span class="num">${s.rank}</span>
     <span class="score${s.fetched ? '' : ' fail'}">${s.fetched ? f1(s.treeScore) : '失敗'}</span>
-    <span class="t"><span class="name">${esc(s.title || s.url)}</span> <span class="pages">${s.pages} / ${s.pages + s.failedPages} 頁</span><div class="url">${esc(s.url)}</div></span></summary>
+    <span class="t"><span class="name">${esc(s.title || decodeUrl(s.url))}</span> <span class="pages">${s.pages} / ${s.pages + s.failedPages} 頁</span><div class="url">${esc(decodeUrl(s.url))}</div></span></summary>
     <div class="detail tree-root">${nodeHtml(s.root)}</div></details></li>`).join('');
   $('#out').hidden = false;
 }

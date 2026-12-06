@@ -1,6 +1,7 @@
 package com.example.search.service;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -47,7 +48,24 @@ public final class FieldDictionary {
         EN_TO_ZH.put("swe", "軟體工程");
     }
 
+    /**
+     * §6.11 判斷查詢相關度用的比對詞，取代上面的單一翻譯（不影響送給 Tavily 的查詢）。
+     * 2026-12-06 用 10 組測試查詢發現：
+     * 「行政」的 administration 會比對到 Tourism Administration 等機關名稱；
+     * 「PM」只有 pm，比對不到 Product Management Intern；「資料分析」比對不到「數據分析實習生」。
+     */
+    private static final Map<String, List<String>> RELEVANCE_TERMS = Map.of(
+            "行政", List.of("administrative", "admin"),
+            "pm", List.of("產品經理", "專案管理", "product management", "product manager",
+                    "project management", "project manager"),
+            "資料分析", List.of("數據分析", "data analysis", "data analytics", "data analyst"));
+
     private FieldDictionary() {
+    }
+
+    /** 查詢相關度的比對詞（不含輸入本身）；沒有特別列出時是 empty，改用 toEnglish／toChinese 的翻譯。 */
+    public static Optional<List<String>> relevanceTerms(String query) {
+        return Optional.ofNullable(RELEVANCE_TERMS.get(query.strip().toLowerCase(Locale.ROOT)));
     }
 
     /** 中文輸入 → 英文；查不到時是 empty。 */

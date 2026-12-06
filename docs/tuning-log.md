@@ -36,3 +36,107 @@
 - 求職平台的職缺列表頁（LinkedIn、1111、Cake）現在排很前面；它們是「行銷實習職缺」沒錯，但不是單一職缺頁。Stage 6 評估 P@5 時再看要不要處理。
 
 - 相關詞雜訊（2026-12-06，impeccable 評分時發現）：「行銷」＋台北＋暑期的相關詞出現「也可」、「人的」、「需求」，Render 上則有 university、building、facebook。要補 `RELATED_ZH_STOPWORDS`／`RELATED_EN_STOPWORDS`，或檢查 n-gram 是否切到半個詞；調權重時一起處理。前端目前先只顯示前 4 個。
+
+## 2026-12-06：10 組測試查詢的基準 P@5，評估 UNVERIFIED_FACTOR、QUERY_FACTOR
+
+**方法**：10 組查詢＋3 組偏好（行銷＋台北＋暑期、Python＋台北、設計＋暑期），共 304 筆結果。用離線程式直接呼叫 `SearchCommand`：Tavily 關閉、只讀 `cache/tavily`（34 個檔案，跑之前和之後都是 34，沒有送出新的查詢），HTML 只讀 `cache/html`（沒有快取的頁面就當作讀不到）。係數不影響 treeScore，所以改係數時用同一份 treeScore 重新排序，結果和重跑完全相同。
+
+**判斷「適合」**：點進去的頁面（root；讀不到時看 Tavily 內容）有沒有列出和查詢相符、學生可以申請的實習。心得、面試經驗、課程頁、討論串、系所首頁都算不適合。1111 搜尋頁一律算不適合（使用者實測：「行銷學生實習」點進去看到的是行政助理）。已經過期的實習公告（例如 2024、2025 年的台灣設計研究院暑期實習）暫時算適合。
+
+**基準前 5 名**（rankScore 排序；U＝root 讀不到，依 Tavily 內容）：
+
+| 查詢 | 前 5 名（Tavily 原始名次） |
+| --- | --- |
+| 行銷／marketing | careeros 總表(11)、LinkedIn Summer Marketing Intern(13)、go.104 internship(2)、gift.org.tw(12)、政大職涯平台(9) |
+| Python | 臺大引水人 Inference Technologies(5)、臺大引水人 John Ju(10)、小雞上工 QA(Python)實習生(4)、政大資科系公告(16)、yes123 星展 Tech Internship(22) |
+| 設計 | 大港青年 平面設計實習生(19)、TDRI 2026 暑期實習(10)、中科大室設系實習資訊(1)、Yourator YOTTA 設計實習生(9)、朝陽 特力暑期實習(8) |
+| 財務 | go.104 intern(11)、ACCA Internship(6)、iAgora Finance(9)、文化財金系企業實習資訊(10)、臺大院訊 台積電實習經驗談(8) |
+| 資料分析 | 中山 凱基數據分析實習生(2)、Yourator 昕力資料分析實習生(7)、實踐 麗嬰房數據分析實習生(1)、中山 DuPont 資料分析實習生 U(4)、臺大資料科學實習資訊(22) |
+| PM | 1111 職點 PM Intern 面試經驗(8)、Reddit U(10)、Threads internx PM 篇 U(13)、Medium 實習心得 U(7)、Medium 實習心得 U(19) |
+| 行政 | careeros 總表(8)、香港 Indeed 行政助理實習文章(20)、talentex.tw(27)、ECCT 實習文章(21)、臺大 檔案管理局實習(24) |
+| 新媒體 | 銘傳新媒體系實習徵才(7)、華視新媒體部實習職務(1)、世新 SuperMedia 實習生(4)、Yourator Tenten 新媒體營運實習生(8)、政大 城邦暑期實習(15) |
+| software engineering | LinkedIn 實習工程師(5)、Skyline Google SWE 實習(18)、dev.to Google 面試準備(13)、LinkedIn Summer Internship U(22)、清大轉發 Google 實習(23) |
+| 行銷＋台北＋暑期 | 銘傳廣告系實習(3)、careeros(15)、LinkedIn(12)、gift.org.tw(17)、政大職涯平台(6)：5 筆都是 prefLevel +2 |
+| Python＋台北 | Inference(6)、John Ju(13)、小雞上工 QA(5)、小雞上工 軟體測試(23)、政大資科系(21)：5 筆都是 prefLevel +1 |
+| 設計＋暑期 | 北科互動系 TDRI 2025(18)、大港青年(23)、TDRI 2026(8)、海大 TDRI 2024(11)、長庚 TDRI 2026(14)：5 筆都是 prefLevel +1 |
+
+**P@5（本系統／Tavily 原始排序）**：
+
+| 查詢 | 本系統 | Tavily |
+| --- | --- | --- |
+| 行銷 | 5 | 2 |
+| Python | 5 | 3 |
+| 設計 | 5 | 5 |
+| 財務 | 3 | 2 |
+| 資料分析 | 5 | 5 |
+| PM | 1 | 1 |
+| 行政 | 1 | 3 |
+| 新媒體 | 5 | 3 |
+| software engineering | 4 | 2 |
+| marketing | 5 | 2 |
+| 行銷＋台北＋暑期 | 5 | 3 |
+| Python＋台北 | 5 | 3 |
+| 設計＋暑期 | 5 | 5 |
+
+- 10 組中 8 組 P@5 ≥ 3（PM、行政沒有達到）；9 組不低於 Tavily（行政低於 Tavily）。§10.2 的「至少 7 組不低於 Tavily」有達到。
+- 3 組偏好查詢的前 5 名都標示符合偏好。
+
+**UNVERIFIED_FACTOR 掃描**（0.3、0.4、0.5、0.6、0.7、0.8、1.0）：13 組的 P@5 全部不變。
+
+- 原因：root 讀不到時只有 Tavily 摘要可以計分，沒有子頁面、內容短，treeScore 本來就低。queryLevel 3 的 123 筆讀不到的結果，treeScore 中位數 26（四分位 21～32）；讀得到的 73 筆中位數 89（49～139）。就算係數是 1，也很少擠進前 5 名。
+- 只有前 5 名名單有變：設計（≥0.8 時 JL DESIGN 的 FB 暑期實習貼文取代特力暑期實習，兩筆都是適合的實習）、software engineering（≥0.8 時 LinkedIn Google SWE 職缺取代清大轉發，兩筆都適合）、資料分析（1.0 時 Cake 搜尋頁取代臺大資料科學實習資訊）。
+- 第 6～10 名的影響：調高時，1111 搜尋頁、Reddit、Medium 心得會排到讀得到的 queryLevel 1 頁面前面（例：Python 在 1.0 時，1111 排在 foundit 的 SWE 實習前面）；調低到 0.3 時，FB 社團裡真的職缺（財務的 Pinkoi Finance Intern）會排到財金系首頁後面。兩個方向各有好壞。
+
+**QUERY_FACTOR 掃描**（一次改一個值）：queryLevel 1 改 0.2 或 0.4、queryLevel 2 改 0.5、queryLevel 0 改 0.05，P@5 全部不變。queryLevel 2 改 0.8 時財務從 3 變 4（大港青年實習站擠掉台積電實習經驗談），但 304 筆中只有這 1 筆是 queryLevel 2，而且使用者最重視「點進去就看得到」，不值得為 1 筆調整。
+
+- 參數：無（`UNVERIFIED_FACTOR` 0.6、`QUERY_FACTOR` {0.1, 0.3, 0.6, 1.0}、`PREF_MATCH_FACTOR` 1.2、`PREF_CONFLICT_FACTOR` 0.6 都維持不變）
+- 原因：上面的掃描範圍內，P@5 都沒有改善
+- 結果：10 組中 0 組變好、0 組變差
+- 決定：保留目前的數值
+
+## 2026-12-06：干擾詞權重 −2 → −4（試驗）
+
+- 參數：`ScoreConfig.KEYWORDS` 干擾詞組（心得、課程、補習、教學、懶人包、review、course、tutorial、bootcamp）的權重：−2 → −4
+- 原因：前 5 名中還有心得、面試經驗文章（PM 第 1 名 1111 職點面試經驗、財務第 5 名台積電實習經驗談、software engineering 第 3 名 dev.to 面試準備、行政第 2 名香港 Indeed 文章）。
+- 結果：10 組中 0 組變好、0 組變差（13 組的 P@5 都一樣）。上面這 4 篇文章都沒有離開前 5 名：它們的標題、h1～h3 寫的是「經驗分享」「經驗談」「面試準備」，不在干擾詞表裡。反而是系所頁面被扣分，因為導覽列有「課程」「教學」：師大設計系「產業實習」26.9 → −0.1（第 8 → 25 名）、世新新聞系「媒體實習」43.8 → 9.2（第 10 → 17 名）、長庚「實習公告」（設計＋暑期）第 5 → 8 名。只有 1111opt「實習回憶」（第 8 → 23 名）是降對了。
+- 決定：還原
+
+## 2026-12-06：CHILD_DECAY 0.5 → 0.4／0.3／0.2／0.1（試驗）
+
+- 參數：`ScoreConfig.CHILD_DECAY`：0.5 → 0.4、0.3、0.2、0.1（子頁面仍取平均）
+- 原因：使用者希望點進去的那一頁（root）對排序影響更大；「行銷」前 5 名的子頁貢獻佔 treeScore 的 3%～40%。
+- 方法：同一支離線程式與標註，每個值重新編譯、重跑 13 組（treeScore 會變，所以不是只重排）。`cache/tavily` 前後都是 34 個檔案。
+- 結果：13 組的 P@5 在 5 個值下全部相同（行銷 5、Python 5、設計 5、財務 3、資料分析 5、PM 1、行政 1、新媒體 5、SE 4、marketing 5、三組偏好都是 5）。10 組中 0 組變好、0 組變差。
+  - 前 5 名只有名次互換，沒有進榜或出榜：設計（≤0.4 時 TDRI 和大港青年互換第 1、2 名）、Python（≤0.2 時小雞上工 QA 實習生升到第 1 名）、行銷＋台北＋暑期（≤0.2 時 careeros 和銘傳廣告系互換第 1、2 名）、設計＋暑期、software engineering（0.1 時 LinkedIn Summer Internship 升到第 3 名、dev.to 降到第 4 名）。
+  - 第 6～10 名：資料分析在 ≤0.4 時，Apple Finance Data Analyst Intern（適合）取代清華職涯發展組（queryLevel 0）進到第 10 名；新媒體在 ≤0.2 時 Cake 媒體實習搜尋頁取代世新新聞系媒體實習；財務在 ≤0.2 時成大會計系和大港青年互換第 6、7 名。沒有明顯變好或變差。
+  - 影響小的原因：排序主要由 queryLevel 係數（root 有沒有職缺行）和 root 本身的 nodeScore 決定，子頁平均乘上 0.5 之後，很少大到可以改變前 5 名的順序。「點進去那一頁最重要」已經由 queryLevel 3 的 ×1 和 2 的 ×0.6 反映。
+- 決定：保留 0.5（數據沒有顯示哪個值比較好；改成 0.3 也不會變差，若要依原則改，需同時更新 spec §6.7 與 `TreeScoreTest` 的 proposal 範例 A=36、B=16、C=8）
+
+## 2026-12-06：職缺行限 40 字、修正相關度比對詞（公式修改，使用者決定）
+
+- 修改（spec §6.11）：
+  - `ScoreConfig.POSTING_LINE_MAX_CHARS` = 40：超過 40 字的行不算職缺行；Tavily 摘要沒有分行，不套用。
+  - `FieldDictionary.relevanceTerms`：行政 → administrative、admin（取代 administration）；PM 加產品經理、專案管理、product/project management/manager；資料分析加數據分析、data analysis/analytics/analyst。只影響相關度判斷，送給 Tavily 的查詢不變（快取仍可用）。
+- 原因：ranking-tuner 的公式修改建議 1～4（心得文的長句被算成職缺行；administration 比對到機關名稱；PM、數據分析的同義詞不足）。
+- 驗證：同一支離線程式只讀快取（`cache/tavily` 前後都是 34 個檔），13 組重跑。第一版連 Tavily 摘要也套用 40 字限制，PM 從 1 降到 0（Threads 上真的招募貼文被排出前 5 名），改成只限制讀得到的網頁後：
+
+| 查詢 | Tavily | 修改前 | 修改後 |
+| --- | --- | --- | --- |
+| 行銷 | 2 | 5 | 5 |
+| Python | 3 | 5 | 5 |
+| 設計 | 5 | 5 | 5 |
+| 財務 | 2 | 3 | 4 |
+| 資料分析 | 5 | 5 | 5 |
+| PM | 1 | 1 | 2 |
+| 行政 | 3 | 1 | 2 |
+| 新媒體 | 3 | 5 | 5 |
+| software engineering | 2 | 4 | 4 |
+| marketing | 2 | 5 | 5 |
+| 行銷＋台北＋暑期 | 3 | 5 | 5 |
+| Python＋台北 | 3 | 5 | 5 |
+| 設計＋暑期 | 5 | 5 | 5 |
+
+- 新標註：TVBS Data Intern、政大「人工智慧與大數據分析實習生」、中研院統計所 2025 Internship、成大會計系「徵才實習」列表 = 適合；中山醫「【111年實習】行政院環境保護署」= 不適合（「行政」是比對到「行政院」）。
+- 結果：3 組變好、0 組變差。10 組中 9 組 P@5 ≥ 3 的目標仍未達成的是 PM、行政；行政仍低於 Tavily。
+- 還沒解決：心得文的標題很短（「[PM intern]我的跨領域實習」「PM Intern 面試經驗分享」），仍會被標題算成職缺行；「行政院」「行政管理」等詞會被當成「行政」；重複公告與過期公告。
+- 決定：保留。

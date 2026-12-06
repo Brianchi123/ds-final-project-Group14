@@ -19,8 +19,10 @@ import java.util.Set;
  * <ul>
  *   <li>比對範圍：root 的 title、h1～h3、內文，加上 Tavily 摘要；root 比對不到時，再看 depth 1 的子頁面。</li>
  *   <li>每個維度得到 MATCH（比對到選的值）、CONFLICT（沒比對到選的值，但比對到別的值）、UNKNOWN（都沒有，或選「不限」）。</li>
- *   <li>prefLevel = #MATCH − #CONFLICT；treeScore 低於 {@link ScoreConfig#PREF_MIN_SCORE} 時最多 0，
- *       分數太低的頁面不會因為剛好寫了「台北」就往前排（§6.9）。</li>
+ *   <li>偏好係數：每個維度 MATCH ×{@link ScoreConfig#PREF_MATCH_FACTOR}、CONFLICT ×{@link ScoreConfig#PREF_CONFLICT_FACTOR}、
+ *       UNKNOWN ×1，兩個維度相乘，用在排序分數（§6.10）。</li>
+ *   <li>prefLevel = #MATCH − #CONFLICT，只用來顯示。treeScore 低於 {@link ScoreConfig#PREF_MIN_SCORE} 時
+ *       prefLevel 最多 0、係數最多 1，分數太低的頁面不會因為剛好寫了「台北」就往前排（§6.9）。</li>
  * </ul>
  * 只影響排序，不會刪除結果。要在 treeScore 算完之後呼叫。
  */
@@ -31,21 +33,22 @@ public class PreferenceMatcher {
     /**
      * @param tags 偏好標籤：「台北 ✓」「地區不符」「期別未標示」；選「不限」的維度沒有標籤
      */
-    public record Result(int prefLevel, State region, State period, List<String> tags) {
+    public record Result(int prefLevel, double factor, State region, State period, List<String> tags) {
     }
 
     private static final DictionaryMatcher REGIONS = new DictionaryMatcher(ScoreConfig.REGION_SYNONYMS, false);
     private static final DictionaryMatcher PERIODS = new DictionaryMatcher(ScoreConfig.PERIOD_SYNONYMS, true);
 
-    /** 比對並把 prefLevel 寫進 tree。 */
+    /** 比對並把 prefLevel 與偏好係數寫進 tree。 */
     public Result apply(Tree tree, String tavilySnippet, UserPreference pref) {
         Result r = match(tree, tavilySnippet, pref);
         tree.setPrefLevel(r.prefLevel());
+        tree.setPrefFactor(r.factor());
         return r;
     }
 
     public Result match(Tree tree, String tavilySnippet, UserPreference pref) {
-        if (pref == null || !pref.isSet()) return new Result(0, State.UNKNOWN, State.UNKNOWN, List.of());
+        if (pref == null || !pref.isSet()) return new Result(0, 1.0, State.UNKNOWN, State.UNKNOWN, List.of());
 
         String rootText = TextNormalizer.normalize(text(tree.getRoot()) + "\n" + (tavilySnippet == null ? "" : tavilySnippet));
         StringBuilder children = new StringBuilder();
@@ -60,12 +63,24 @@ public class PreferenceMatcher {
                 : state(PERIODS, rootText, childText, pref.period().label());
 
         int level = count(region, period, State.MATCH) - count(region, period, State.CONFLICT);
-        if (tree.getScore() < ScoreConfig.PREF_MIN_SCORE) level = Math.min(level, 0);
+        double factor = factor(region) * factor(period);
+        if (tree.getScore() < ScoreConfig.PREF_MIN_SCORE) {
+            level = Math.min(level, 0);
+            factor = Math.min(factor, 1.0);
+        }
 
         List<String> tags = new ArrayList<>();
         if (pref.region() != Region.ANY) tags.add(tag(region, pref.region().label(), "地區"));
         if (pref.period() != Period.ANY) tags.add(tag(period, pref.period().label(), "期別"));
-        return new Result(level, region, period, tags);
+        return new Result(level, factor, region, period, tags);
+    }
+
+    private static double factor(State s) {
+        return switch (s) {
+            case MATCH -> ScoreConfig.PREF_MATCH_FACTOR;
+            case CONFLICT -> ScoreConfig.PREF_CONFLICT_FACTOR;
+            case UNKNOWN -> 1.0;
+        };
     }
 
     /** root 裡有比對到這個維度的任何值就用 root 的結果；完全沒有時才看 depth 1 子頁面。 */

@@ -2,30 +2,46 @@ package com.example.search.service;
 
 import com.example.search.core.DictionaryMatcher;
 import com.example.search.core.LanguageDetector;
+import com.example.search.core.ScoreConfig;
 import com.example.search.core.Node;
 import com.example.search.core.TextNormalizer;
 import com.example.search.core.Tree;
 
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
- * §6.11 查詢相關度：使用者輸入的詞出現在哪裡。
+ * §6.11 查詢相關度：點進去的頁面上，有沒有「和查詢有關的實習」。
  * <ul>
  *   <li>查詢詞 = 輸入本身，加上 FieldDictionary 的翻譯（「行銷」→ 行銷、marketing）。</li>
- *   <li>2：出現在 root 的標題或 h1～h3（root 改用 Tavily 內容時，標題是 Tavily 的 title）。</li>
- *   <li>1：只出現在 root 內文、Tavily 摘要，或 depth 1 子頁面。</li>
+ *   <li>職缺行：同一行同時有查詢詞和實習詞（{@link ScoreConfig#POSTING_WORDS}），
+ *       例如「電商與數位行銷實習生」「Marketing Intern」。行 = 標題依「|」「 - 」切開的每一段、每個 h1～h3、內文的每一行。
+ *       「企業實習 | 逢甲大學-行銷學系」切開後，「行銷」只在網站名稱那一段，不算。</li>
+ *   <li>3：root（使用者點進去看到的頁面）有職缺行。</li>
+ *   <li>2：只有 depth 1 子頁面有職缺行（要再點一次）。</li>
+ *   <li>1：有提到查詢詞，但沒有和實習詞在同一行（root、子頁、Tavily 摘要）。</li>
  *   <li>0：都沒有。</li>
  * </ul>
+ * root 讀不到、改用 Tavily 內容計分時，同樣規則套在 Tavily 的標題與摘要上，但內容沒辦法驗證，
+ * 排序時再乘 {@link ScoreConfig#UNVERIFIED_FACTOR}（見 {@link Tree#getRankFactor()}）。
  * 比對規則同關鍵字（NFKC、不分大小寫、英文字邊界）。
  */
 public class QueryRelevance {
 
-    public static final int IN_TITLE = 2;
-    public static final int IN_BODY = 1;
+    public static final int ROOT_POSTING = 3;
+    public static final int CHILD_POSTING = 2;
+    public static final int MENTION = 1;
     public static final int ABSENT = 0;
+
+    /** 標題的分隔符號：「頁面名稱 | 網站名稱」「頁面名稱 - 網站名稱」。 */
+    private static final Pattern TITLE_SEPARATOR = Pattern.compile("\\s[|｜\\-–—]\\s|[|｜]");
+    private static final DictionaryMatcher POSTING =
+            new DictionaryMatcher(Map.of("intern", ScoreConfig.POSTING_WORDS), false);
 
     private final DictionaryMatcher matcher;
     private final String display;
@@ -36,11 +52,19 @@ public class QueryRelevance {
         this.display = query.strip();
     }
 
-    /** 輸入本身 + 字典翻譯。 */
+    /**
+     * 輸入本身 + 字典翻譯；{@link FieldDictionary#relevanceTerms} 有列的領域改用那份比對詞
+     * （例如「行政」不用 administration，避免比對到機關名稱）。
+     */
     public static Set<String> terms(String query) {
         String q = query.strip();
         Set<String> terms = new LinkedHashSet<>();
         terms.add(q);
+        Optional<List<String>> override = FieldDictionary.relevanceTerms(q);
+        if (override.isPresent()) {
+            terms.addAll(override.get());
+            return terms;
+        }
         (LanguageDetector.containsHan(q) ? FieldDictionary.toEnglish(q) : FieldDictionary.toChinese(q))
                 .ifPresent(terms::add);
         return terms;
@@ -55,26 +79,50 @@ public class QueryRelevance {
 
     public int level(Tree tree, String tavilySnippet) {
         Node root = tree.getRoot();
-        if (hit(root.getTitle() + "\n" + root.getHeadText())) return IN_TITLE;
-        StringBuilder rest = new StringBuilder(root.getBodyText()).append('\n')
+        if (hasPostingLine(root)) return ROOT_POSTING;
+        boolean child = false;
+        StringBuilder all = new StringBuilder(text(root)).append('\n')
                 .append(tavilySnippet == null ? "" : tavilySnippet);
         for (Node c : root.getChildren()) {
-            if (c.isFetched()) rest.append('\n').append(c.getTitle()).append('\n').append(c.getHeadText())
-                    .append('\n').append(c.getBodyText());
+            if (!c.isFetched()) continue;
+            if (hasPostingLine(c)) child = true;
+            all.append('\n').append(text(c));
         }
-        return hit(rest.toString()) ? IN_BODY : ABSENT;
+        if (child) return CHILD_POSTING;
+        return hit(matcher, all.toString()) ? MENTION : ABSENT;
     }
 
-    /** 結果上的標籤。 */
-    public String tag(int level) {
-        return switch (level) {
-            case IN_TITLE -> "標題含「" + display + "」";
-            case IN_BODY -> "內文提到「" + display + "」";
+    /** 有沒有一行同時出現查詢詞和實習詞。 */
+    boolean hasPostingLine(Node n) {
+        List<String> lines = new ArrayList<>(List.of(TITLE_SEPARATOR.split(n.getTitle())));
+        lines.addAll(List.of(n.getHeadText().split("\n")));
+        lines.addAll(List.of(n.getBodyText().split("\n")));
+        // Tavily 摘要沒有分行（整段是一行），長度限制只套用在真的讀到的網頁
+        boolean limit = n.getFallback() == null;
+        for (String line : lines) {
+            String t = TextNormalizer.normalize(line).strip();
+            if (limit && t.codePointCount(0, t.length()) > ScoreConfig.POSTING_LINE_MAX_CHARS) continue;
+            if (!matcher.find(t).isEmpty() && !POSTING.find(t).isEmpty()) return true;
+        }
+        return false;
+    }
+
+    private static String text(Node n) {
+        return n.getTitle() + "\n" + n.getHeadText() + "\n" + n.getBodyText();
+    }
+
+    /** 結果上的標籤；root 讀不到時註明是依搜尋摘要判斷。 */
+    public String tag(int level, boolean unverified) {
+        String t = switch (level) {
+            case ROOT_POSTING -> "有「" + display + "」實習";
+            case CHILD_POSTING -> "子頁有「" + display + "」實習";
+            case MENTION -> "提到「" + display + "」";
             default -> "未提到「" + display + "」";
         };
+        return unverified ? t + "（網頁讀不到，依搜尋摘要）" : t;
     }
 
-    private boolean hit(String text) {
-        return !matcher.find(TextNormalizer.normalize(text)).isEmpty();
+    private static boolean hit(DictionaryMatcher m, String text) {
+        return !m.find(TextNormalizer.normalize(text)).isEmpty();
     }
 }

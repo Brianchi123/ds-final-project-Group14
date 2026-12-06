@@ -1,5 +1,6 @@
 package com.example.search.command;
 
+import com.example.search.core.ScoreConfig;
 import com.example.search.model.Period;
 import com.example.search.model.Region;
 import com.example.search.model.SearchRequest;
@@ -100,20 +101,24 @@ class SearchCommandTest {
     }
 
     @Test
-    void queryInTitleBeatsHighScoringListingPage() {
+    void queryRelevanceIsAFactorOnTreeScore() {
         TavilySearchService tavily = mock(TavilySearchService.class);
         when(tavily.search(anyString())).thenReturn(List.of(
                 r("https://careers.listing.com/intern", "", "", ""),
                 r("https://www.cake.me/jobs/marketing-intern", "", "", "")));
         FakeHandler h = new FakeHandler()
                 .page("https://careers.listing.com/intern", "2027 暑期實習 實習生 internship 總表",
-                        "不限科系 實習津貼 工作內容 應徵方式 行銷、財務、工程")
+                        "不限科系 實習津貼 工作內容 應徵方式</p><p>職缺類別：行銷、財務、工程")
                 .page("https://www.cake.me/jobs/marketing-intern", "行銷實習生", "工作內容");
         List<TreeResult> rs = new SearchCommand(tavily, h, 10_000).execute(SearchRequest.of("行銷")).results();
-        assertEquals("https://www.cake.me/jobs/marketing-intern", rs.get(0).url());
-        assertEquals(2, rs.get(0).queryLevel());
-        assertEquals(1, rs.get(1).queryLevel());
-        assertTrue(rs.get(1).treeScore() > rs.get(0).treeScore());
+        TreeResult listing = rs.stream().filter(x -> x.url().contains("listing")).findFirst().orElseThrow();
+        TreeResult cake = rs.stream().filter(x -> x.url().contains("cake")).findFirst().orElseThrow();
+        assertEquals(1, listing.queryLevel());   // 「行銷、財務、工程」：有提到，但不和實習詞同一行
+        assertEquals(3, cake.queryLevel());      // 標題「行銷實習生」
+        // 排序分數 = treeScore × 係數；兩筆依排序分數一起排（§6.10）
+        assertEquals(listing.treeScore() * ScoreConfig.queryFactor(1), listing.rankScore(), 1e-9);
+        assertEquals(cake.treeScore(), cake.rankScore(), 1e-9);
+        assertTrue(rs.get(0).rankScore() >= rs.get(1).rankScore());
     }
 
     @Test
@@ -144,7 +149,7 @@ class SearchCommandTest {
         SearchResponse res = new SearchCommand(tavily, new FakeHandler(), 10_000).execute(SearchRequest.of("行銷"));
         assertEquals(1, res.results().size());
         assertEquals(List.of("行銷 實習生 招募", "marketing internship Taiwan"), res.meta().failedQueries());
-        assertEquals("未提到「行銷」", res.results().get(0).queryTag());
+        assertEquals("未提到「行銷」（網頁讀不到，依搜尋摘要）", res.results().get(0).queryTag());
     }
 
     @Test
@@ -221,7 +226,7 @@ class SearchCommandTest {
         SearchRequest req = new SearchRequest("行銷", null, false, "社群經營");
         SearchResponse res = new RelatedCommand(tavily, threeMarketingSites(), 10_000).execute(req);
         assertEquals(List.of("行銷 社群經營 實習", "行銷 社群經營 實習生 招募"), res.meta().queries());
-        assertEquals("標題含「行銷」", res.results().get(0).queryTag());
+        assertEquals("有「行銷」實習", res.results().get(0).queryTag());
         assertFalse(res.relatedTerms().contains("社群經營"));   // 已經點選的詞不再列出
 
         SearchCommand cmd = new RelatedCommand(tavily, threeMarketingSites(), 10_000);

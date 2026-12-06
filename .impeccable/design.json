@@ -65,6 +65,10 @@
       "rule-line": {
         "role": "neutral",
         "displayName": "Rule Line 格線"
+      },
+      "field-line": {
+        "role": "neutral",
+        "displayName": "Field Line 欄框"
       }
     },
     "typographyMeta": {
