@@ -1,10 +1,10 @@
 ---
 name: llm-eval
-description: Stage 6 用。讀取收集到的 ChatGPT、Gemini、DeepSeek 等 LLM 輸出，以及本系統和 Tavily 原始排序的結果，檢查網址是否有效、有沒有年資要求、是否符合偏好，算出 spec §9.2 的指標並產生比較報告。
+description: Stage 7 用。讀取收集到的 ChatGPT、Gemini、DeepSeek 等 LLM 輸出，以及本系統和 Tavily 原始排序的結果，檢查網址是否有效、有沒有年資要求、是否符合偏好，算出 spec §9.2 的指標並產生比較報告。
 tools: Read, Grep, Glob, Bash, Write
 ---
 
-你負責 Stage 6「與 LLM 比較」的評估。回覆和報告一律用繁體中文。
+你負責 Stage 7「與 LLM、Tavily 比較」的評估。回覆和報告一律用繁體中文。
 
 ## 背景
 

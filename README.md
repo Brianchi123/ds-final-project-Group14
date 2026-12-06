@@ -4,7 +4,7 @@
 
 完整規格見 [`docs/spec.md`](docs/spec.md)。
 
-## 進度（對照老師的 Stage 1～6）
+## 進度（對照老師的 Stage 1～6，另加 Stage 7）
 
 | Stage | 內容 | 狀態 |
 | --- | --- | --- |
@@ -12,8 +12,9 @@
 | 2 Site Ranking | `rank-sites`：每個網址展開成樹（depth 2、每頁最多 5 個子連結），post-order 計算 treeScore | 完成 |
 | 3 搜尋與排序 | 查詢擴展 → Tavily 搜尋 → 建樹 → 排序；顯示 Tavily 原始名次與名次變化；地區、期別偏好優先 | 完成 |
 | 4 相關關鍵字 | 從前 10 名網頁擷取相關詞，可點擊重搜或自動延伸一輪 | 完成 |
-| 5 上線 | REST API + 單頁前端，Docker 部署 | 進行中：網站、Dockerfile、每 IP 次數限制完成；部署平台未定 |
-| 6 與 LLM 比較 | 同一組查詢比較本系統、Tavily 原始排序與 ChatGPT、Gemini、DeepSeek | 待做 |
+| 5 上線 | REST API + 單頁前端，Docker 部署 | 進行中：網站、Dockerfile、每 IP 次數限制完成；部署到 Render（`render.yaml`） |
+| 6 行動化 | 手機版介面＋PWA（加到主畫面，像 App 一樣開啟） | 待做 |
+| 7 與 LLM、Tavily 比較（延伸） | 同一組查詢比較本系統、Tavily 原始排序與 ChatGPT、Gemini、DeepSeek | 待做 |
 
 首頁 `/` 就是搜尋頁；JSON API 是 `/api/search?q=行銷&region=TAIPEI&period=SUMMER`。
 Stage 4：結果上方的相關詞按鈕會以「行銷 + 相關詞」重新搜尋（`&related=品牌`）；勾選「自動延伸一輪」（`&expand=true`）會取前 2 個相關詞各多搜尋一次，多用 2 個 credit、多約 20 秒。
@@ -76,7 +77,8 @@ docker run -p 8081:8081 -e TAVILY_API_KEY=tvly-xxxxxxxx intern-search   # http:/
 - 雲端平台用環境變數 `PORT` 指定埠號；部署在反向代理後面時再設 `CLIENT_IP_HEADER=X-Forwarded-For`。
 - `/api/search` 每個 IP 每分鐘最多 5 次，超過時顯示「搜尋太頻繁…」（`app.rate-limit.per-minute`）。
 - 記憶體：512 MB 的免費方案夠用（實測整個程式最多約 300～350 MB，spec §8.4）。
-- 部署平台尚未決定（spec §16）。
+- 部署到 Render 免費方案，設定在 `render.yaml`：Render 後台選 New → Blueprint、連結這個 repo，輸入 `TAVILY_API_KEY`。之後 push 到 `main` 會自動重新部署。
+- 免費方案閒置 15 分鐘會休眠（喚醒約 1 分鐘），重啟後快取清空；Demo 前先開一次網址，再把要展示的查詢跑一次。
 
 ## 計分方式（摘要）
 

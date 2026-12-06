@@ -1,0 +1,19 @@
+# Render Blueprint（spec §8.4）：在 Render 後台選 New → Blueprint、連結這個 repo，就會依這個檔案建立服務。
+# 金鑰不寫在這裡：TAVILY_API_KEY 設為 sync: false，建立時 Render 會要求在後台輸入。
+services:
+  - type: web
+    name: intern-search
+    runtime: docker
+    plan: free
+    # 離台灣最近的區域
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: TAVILY_API_KEY
+        sync: false
+      # Render 的負載平衡器在前面，連線來源位址都是它；改用 header 取得用戶端 IP，次數限制才會按每個使用者計算
+      - key: CLIENT_IP_HEADER
+        value: X-Forwarded-For
