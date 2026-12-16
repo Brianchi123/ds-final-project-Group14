@@ -37,6 +37,17 @@ class SearchControllerTest {
     }
 
     @Test
+    void regionSelectIsGroupedByArea() throws Exception {
+        mvc.perform(get("/").param("q", "行銷").param("region", "CENTRAL"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("<optgroup label=\"中部\">")))
+                .andExpect(content().string(containsString("value=\"CENTRAL\" selected")))
+                .andExpect(content().string(containsString(">整個中部<")))
+                .andExpect(content().string(containsString(">彰化<")))
+                .andExpect(content().string(containsString(">遠端<")));
+    }
+
+    @Test
     void invalidPreferenceFallsBackToAny() throws Exception {
         mvc.perform(get("/").param("q", "行銷").param("region", "火星"))
                 .andExpect(status().isOk())

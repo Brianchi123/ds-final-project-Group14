@@ -257,7 +257,35 @@ public final class ScoreConfig {
             "台中", List.of("台中", "臺中", "台中市", "臺中市", "Taichung"),
             "台南", List.of("台南", "臺南", "台南市", "臺南市", "南科", "Tainan"),
             "高雄", List.of("高雄", "高雄市", "Kaohsiung"),
+            "基隆", List.of("基隆", "基隆市", "Keelung"),
+            "宜蘭", List.of("宜蘭", "宜蘭縣", "羅東", "Yilan"),
+            "苗栗", List.of("苗栗", "苗栗縣", "竹南", "頭份", "Miaoli"),
+            "彰化", List.of("彰化", "彰化縣", "員林", "Changhua"),
+            "南投", List.of("南投", "南投縣", "埔里", "Nantou"),
+            "雲林", List.of("雲林", "雲林縣", "斗六", "Yunlin"),
+            "嘉義", List.of("嘉義", "嘉義市", "嘉義縣", "Chiayi"),
+            "屏東", List.of("屏東", "屏東縣", "Pingtung"),
+            "花蓮", List.of("花蓮", "花蓮縣", "Hualien"),
+            "台東", List.of("台東", "臺東", "台東縣", "臺東縣", "Taitung"),
+            "澎湖", List.of("澎湖", "澎湖縣", "馬公", "Penghu"),
+            "金門", List.of("金門", "金門縣", "Kinmen"),
+            "連江", List.of("連江", "連江縣", "馬祖", "南竿", "北竿", "Matsu"),
             "遠端", List.of("遠端", "遠距", "居家辦公", "remote", "WFH", "work from home"));
+
+    /**
+     * 區域 → 縣市（依國發會的北、中、南、東部分區；澎湖、金門、連江另列離島）。鍵是 Region 的 label。
+     * 選整個區域時，區域內任何縣市都算符合；選單一縣市時，同區域的其他縣市算「鄰近」（不加分也不扣分，§6.8）。
+     */
+    public static final java.util.Map<String, List<String>> REGION_GROUPS = orderedMap(
+            "北部", List.of("基隆", "台北", "新北", "桃園", "新竹", "宜蘭"),
+            "中部", List.of("苗栗", "台中", "彰化", "南投", "雲林"),
+            "南部", List.of("嘉義", "台南", "高雄", "屏東"),
+            "東部", List.of("花蓮", "台東"),
+            "離島", List.of("澎湖", "金門", "連江"));
+
+    /** 選整個區域時，地區查詢（Q4，§5.1）用的主要城市：職缺頁很少寫「中部」，用城市名比較找得到。 */
+    public static final java.util.Map<String, String> REGION_QUERY_CITY = orderedMap(
+            "北部", "台北", "中部", "台中", "南部", "高雄", "東部", "花蓮", "離島", "澎湖");
 
     /** 期別字典：期別名稱 → 同義詞（regex，套用在正規化後的文字上；英文用字邊界）。 */
     public static final java.util.Map<String, List<String>> PERIOD_SYNONYMS = orderedMap(

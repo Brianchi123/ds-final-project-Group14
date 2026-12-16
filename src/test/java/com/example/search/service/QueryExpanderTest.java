@@ -51,6 +51,12 @@ class QueryExpanderTest {
     }
 
     @Test
+    void wholeRegionUsesItsMainCityInQ4() {
+        assertEquals("行銷 實習 台中", expand("行銷", Region.CENTRAL, Period.ANY).get(3));
+        assertEquals("行銷 暑期實習 高雄", expand("行銷", Region.SOUTH, Period.SUMMER).get(3));
+    }
+
+    @Test
     void relatedTermIsAppendedToTheQuery() {
         SearchRequest req = new SearchRequest("行銷", new UserPreference(Region.TAIPEI, Period.ANY), false, "社群經營");
         assertEquals(List.of("行銷 社群經營 實習", "行銷 社群經營 實習生 招募", "行銷 社群經營 實習 台北"),

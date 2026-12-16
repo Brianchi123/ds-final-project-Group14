@@ -28,8 +28,13 @@
         </div>
         <div class="prefs">
             <select name="region" aria-label="實習地區">
-                <option th:each="r : ${regions}" th:value="${r.name()}" th:selected="${r.name() == region}"
-                        th:text="${r.name() == 'ANY'} ? '不限地區' : ${r.label()}">不限地區</option>
+                <option value="ANY" th:selected="${region == 'ANY'}">不限地區</option>
+                <optgroup th:each="g : ${regionGroups}" th:label="${g.label()}">
+                    <option th:value="${g.name()}" th:selected="${g.name() == region}" th:text="${g.optionText()}">整個北部</option>
+                    <option th:each="c : ${g.members()}" th:value="${c.name()}" th:selected="${c.name() == region}"
+                            th:text="${c.label()}">台北</option>
+                </optgroup>
+                <option value="REMOTE" th:selected="${region == 'REMOTE'}">遠端</option>
             </select>
             <select name="period" aria-label="實習期別">
                 <option th:each="p : ${periods}" th:value="${p.name()}" th:selected="${p.name() == period}"
@@ -258,10 +263,11 @@ function move(r) {
     return `<span class="chip move d-only" title="${title}">Tavily #${r.tavilyRank} ${delta}</span>`;
 }
 
-// 偏好標籤：後端回傳「台北 ✓」、「地區不符」、「期別未標示」。未標示不顯示（沒有標籤本身就表示沒寫）
+// 偏好標籤：後端回傳「台北 ✓」、「鄰近：新北」、「地區不符」、「期別未標示」。未標示不顯示（沒有標籤本身就表示沒寫）
 function tag(t) {
     if (t.endsWith('✓')) return `<span class="chip ok">${ICON.check}${esc(t.slice(0, -1).trim())}</span>`;
     if (t.endsWith('不符')) return `<span class="chip bad">${esc(t)}</span>`;
+    if (t.startsWith('鄰近')) return `<span class="chip neutral">${esc(t)}</span>`;   // 選台北、頁面寫新北：同區域，不加分也不扣分
     return '';
 }
 
