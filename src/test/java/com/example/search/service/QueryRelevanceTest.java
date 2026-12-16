@@ -5,6 +5,7 @@ import com.example.search.core.ScoreConfig;
 import com.example.search.core.Tree;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -111,5 +112,66 @@ class QueryRelevanceTest {
         assertEquals("提到「行銷」", q.tag(1, false));
         assertEquals("未提到「行銷」", q.tag(0, false));
         assertEquals("有「行銷」實習（網頁讀不到，依搜尋摘要）", q.tag(3, true));
+    }
+
+    @Test
+    void essayTitleIsCappedAtMention() {
+        // 2026-12-17 快取資料：PM 前幾名是面試分享、Reddit 的標題
+        QueryRelevance q = new QueryRelevance("PM");
+        Tree essay = tree("PM Intern 面試經驗分享：我的 6 個 Takeaway｜面試經驗分享 - 1111職點", "", "");
+        assertEquals(1, q.apply(essay, ""));
+        assertTrue(essay.isEssay());
+        assertEquals(1, q.level(tree("給 PM 實習生的建議 : r/ProductManagement", "", ""), ""));
+        assertEquals("提到「PM」（心得文）", q.tag(1, true, false));
+        assertEquals("提到「PM」（心得文；網頁讀不到，依搜尋摘要）", q.tag(1, true, true));
+
+        // 本來就只是提到或沒提到的心得文，不加註
+        Tree mention = tree("我的實習心得", "", "PM 工作很忙");
+        assertEquals(1, q.apply(mention, ""));
+        assertFalse(mention.isEssay());
+    }
+
+    @Test
+    void recruitWordsMeanItIsNotAnEssay() {
+        assertTrue(QueryRelevance.isEssay("可以點搵行政助理實習？工作做咩？ | Indeed.com 香港"));
+        assertFalse(QueryRelevance.isEssay("數據分析實習生招募：揭開畢業生流向的神秘面紗！你準備好了嗎？"));
+        assertFalse(QueryRelevance.isEssay("行銷實習生（歡迎無經驗）"));
+        assertFalse(QueryRelevance.isEssay("SurveyCake Product Management Intern 產品管理實習生招募中！"));
+        assertEquals(3, new QueryRelevance("資料分析").level(
+                tree("數據分析實習生招募：你準備好了嗎？", "", ""), ""));
+    }
+
+    @Test
+    void excludedTermsDoNotCountAsTheQuery() {
+        // 「行政院」不是行政工作：長詞優先比對掉
+        QueryRelevance q = new QueryRelevance("行政");
+        assertEquals(0, q.level(tree("【111年實習】行政院環境保護署", "", ""), ""));
+        assertEquals(3, q.level(tree("行政院實習公告", "", "行政助理實習生"), ""));
+        assertEquals(1, q.level(tree("實習公告", "", "行政院、行政助理"), ""));
+    }
+
+    @Test
+    void multiWordQueryNeedsEveryWord() {
+        QueryRelevance q = new QueryRelevance("nvidia 行銷");
+        assertEquals(List.of("nvidia", "行銷"), QueryRelevance.words("nvidia  行銷"));
+        assertEquals(3, q.level(tree("資策會誠徵社群行銷助理實習生(NVIDIA專案)", "", ""), ""));
+        assertEquals(3, q.level(tree("NVIDIA 實習", "", "行銷實習生"), ""));     // 兩個詞各有職缺行
+        assertEquals(1, q.level(tree("NVIDIA 2026 學生實習", "", "行銷部門"), ""));  // 行銷只有提到
+        assertEquals(0, q.level(tree("行銷實習生", "", ""), ""));                    // 沒有 nvidia
+        assertEquals("有「nvidia 行銷」實習", q.tag(3, false));
+        // 字典裡的領域整串比對，不切開
+        assertEquals(List.of("software engineering"), QueryRelevance.words("software engineering"));
+    }
+
+    @Test
+    void companyNamesMatchBothLanguages() {
+        assertEquals(Set.of("輝達", "nvidia"), QueryRelevance.terms("輝達"));
+        assertEquals(Set.of("NVIDIA", "輝達"), QueryRelevance.terms("NVIDIA"));
+        assertEquals(3, new QueryRelevance("輝達").level(tree("NVIDIA Taiwan 2026 Student Internship", "", ""), ""));
+        assertEquals(Set.of("台積電", "tsmc", "軟體工程", "software engineering", "software engineer", "軟體開發",
+                "software development"), QueryRelevance.terms("台積電 軟體工程"));
+        // 職缺寫 Software Engineer，不是 software engineering
+        assertEquals(3, new QueryRelevance("台積電 軟體工程").level(
+                tree("TSMC IT Internship", "", "Software Engineer Intern"), ""));
     }
 }

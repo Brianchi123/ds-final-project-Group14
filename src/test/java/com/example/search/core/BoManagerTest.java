@@ -102,4 +102,20 @@ class BoManagerTest {
         bo.add(inTitle);
         assertEquals(List.of("https://a.com", "https://b.com"), urls(bo.rank()));
     }
+
+    @Test
+    void expiredAnnouncementIsMultipliedByExpiredFactor() {
+        Tree fresh = tree("https://tdri.org.tw/2026", 5, 0);
+        Tree old = tree("https://ntut.edu.tw/2025", 6, 0);
+        fresh.setQueryLevel(3);
+        old.setQueryLevel(3);
+        old.setExpiredYear(2025);
+        assertEquals(ScoreConfig.EXPIRED_FACTOR, old.getRankFactor(), 1e-9);
+        assertEquals(old.getScore() * ScoreConfig.EXPIRED_FACTOR, old.getRankScore(), 1e-9);
+        BoManager bo = new BoManager();
+        bo.add(old);
+        bo.add(fresh);
+        assertTrue(old.getScore() > fresh.getScore());
+        assertEquals(List.of("https://tdri.org.tw/2026", "https://ntut.edu.tw/2025"), urls(bo.rank()));
+    }
 }

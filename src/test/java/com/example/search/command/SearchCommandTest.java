@@ -17,6 +17,9 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 
@@ -231,5 +234,29 @@ class SearchCommandTest {
 
         SearchCommand cmd = new RelatedCommand(tavily, threeMarketingSites(), 10_000);
         assertThrows(IllegalArgumentException.class, () -> cmd.execute(SearchRequest.of("行銷")));
+    }
+
+    @Test
+    void repostsAreFoldedAndOldAnnouncementsMarked() {
+        TavilySearchService tavily = mock(TavilySearchService.class);
+        when(tavily.search(anyString())).thenReturn(List.of(
+                r("https://www.nycu.edu.tw/news/1", "", "", ""),
+                r("https://osa.nycu.edu.tw/news/1", "", "", ""),
+                r("https://old.edu.tw/2025", "", "", "")));
+        String body = "輝達 NVIDIA 台灣學生實習開放申請，歡迎電機、資工相關科系同學投遞，行銷實習生";
+        FakeHandler h = new FakeHandler()
+                .page("https://www.nycu.edu.tw/news/1", "NVIDIA 2027 行銷實習生招募 | 陽明交大", body)
+                .page("https://osa.nycu.edu.tw/news/1", "NVIDIA 2027 行銷實習生招募 | 學務處", body)
+                .page("https://old.edu.tw/2025", "2025 年暑期行銷實習生", "行銷實習生");
+        Clock dec2026 = Clock.fixed(Instant.parse("2026-12-17T00:00:00Z"), ZoneOffset.UTC);
+        List<TreeResult> rs = new SearchCommand(tavily, h, 10_000, dec2026).execute(SearchRequest.of("行銷")).results();
+        assertEquals(2, rs.size());
+        TreeResult kept = rs.stream().filter(x -> x.url().contains("nycu")).findFirst().orElseThrow();
+        assertEquals(1, kept.reposts().size());
+        assertEquals(0, kept.expiredYear());
+        TreeResult old = rs.stream().filter(x -> x.url().contains("old")).findFirst().orElseThrow();
+        assertEquals(2025, old.expiredYear());
+        assertEquals(old.treeScore() * ScoreConfig.EXPIRED_FACTOR, old.rankScore(), 1e-9);
+        assertEquals(List.of(1, 2), rs.stream().map(TreeResult::rank).toList());   // 合併後重新編號
     }
 }

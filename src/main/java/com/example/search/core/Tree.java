@@ -19,9 +19,13 @@ public class Tree {
     private final Set<String> visited = new HashSet<>();
     /** §6.8 偏好符合程度（Stage 3 起使用；Stage 2 一律 0）。 */
     private int prefLevel;
-    /** §6.11 查詢相關度：2 = 查詢詞在 root 的標題或 h1～h3，1 = 只在內文或子頁，0 = 沒有；
+    /** §6.11 查詢相關度：3 = root 有職缺行，2 = 只有子頁有，1 = 只有提到，0 = 沒有；
      *  {@link #NO_QUERY} 表示沒有查詢（Stage 1、2），係數是 1。 */
     private int queryLevel = NO_QUERY;
+    /** §6.11 root 是心得文，queryLevel 因此降到 1。 */
+    private boolean essay;
+    /** §6.12 標題年份早於今年時是那個年份（可能已過期）；0 表示沒有。 */
+    private int expiredYear;
     /** §6.8 偏好係數（Stage 1、2 與沒選偏好時是 1）。 */
     private double prefFactor = 1.0;
 
@@ -74,15 +78,24 @@ public class Tree {
     public void setPrefLevel(int prefLevel) { this.prefLevel = prefLevel; }
     public int getQueryLevel() { return queryLevel; }
     public void setQueryLevel(int queryLevel) { this.queryLevel = queryLevel; }
+    public boolean isEssay() { return essay; }
+    public void setEssay(boolean essay) { this.essay = essay; }
+    public int getExpiredYear() { return expiredYear; }
+    public void setExpiredYear(int expiredYear) { this.expiredYear = expiredYear; }
     public double getPrefFactor() { return prefFactor; }
     public void setPrefFactor(double prefFactor) { this.prefFactor = prefFactor; }
 
-    /** 查詢相關度係數 × 偏好係數；root 讀不到（用 Tavily 內容）時再乘 {@link ScoreConfig#UNVERIFIED_FACTOR}。 */
+    /**
+     * 查詢相關度係數 × 偏好係數；root 讀不到（用 Tavily 內容）時再乘 {@link ScoreConfig#UNVERIFIED_FACTOR}，
+     * 可能已過期時再乘 {@link ScoreConfig#EXPIRED_FACTOR}。
+     */
     public double getRankFactor() {
-        if (queryLevel == NO_QUERY) return prefFactor;
+        double f = prefFactor;
+        if (expiredYear > 0) f *= ScoreConfig.EXPIRED_FACTOR;
+        if (queryLevel == NO_QUERY) return f;
         double q = ScoreConfig.queryFactor(queryLevel);
         if (isUnverified()) q *= ScoreConfig.UNVERIFIED_FACTOR;
-        return q * prefFactor;
+        return q * f;
     }
 
     /** root 的內容來自 Tavily（網頁讀不到），查詢相關度沒辦法用真的網頁驗證。 */

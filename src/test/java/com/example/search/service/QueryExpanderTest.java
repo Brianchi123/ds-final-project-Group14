@@ -7,6 +7,7 @@ import com.example.search.model.UserPreference;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -66,5 +67,25 @@ class QueryExpanderTest {
     @Test
     void dictionaryHasAboutFortyFields() {
         assertTrue(FieldDictionary.size() >= 40);
+    }
+
+    @Test
+    void companyNamesAreTranslated() {
+        // 英文公司名也用中文查 Q1、Q2：台灣的實習公告多半寫「輝達」或「NVIDIA」加中文
+        assertEquals(List.of("輝達 實習", "輝達 實習生 招募", "NVIDIA internship Taiwan"),
+                expander.expand("NVIDIA", UserPreference.NONE));
+        assertEquals(List.of("輝達 實習", "輝達 實習生 招募", "nvidia internship Taiwan"),
+                expander.expand("輝達", UserPreference.NONE));
+    }
+
+    @Test
+    void multiWordInputIsTranslatedWordByWord() {
+        assertEquals(Optional.of("nvidia marketing"), FieldDictionary.toEnglish("nvidia 行銷"));
+        assertEquals(Optional.of("tsmc software engineering"), FieldDictionary.toEnglish("台積電 軟體工程"));
+        assertEquals(Optional.empty(), FieldDictionary.toEnglish("行銷 社群經營"));      // 有中文詞查不到
+        assertEquals(Optional.of("google 行銷"), FieldDictionary.toChinese("google marketing"));
+        assertEquals(Optional.empty(), FieldDictionary.toChinese("deep learning"));     // 一個都翻不到
+        assertEquals(List.of("nvidia 行銷 實習", "nvidia 行銷 實習生 招募", "nvidia marketing internship Taiwan"),
+                expander.expand("nvidia 行銷", UserPreference.NONE));
     }
 }

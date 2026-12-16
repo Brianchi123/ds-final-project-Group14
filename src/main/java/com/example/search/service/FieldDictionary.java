@@ -1,5 +1,8 @@
 package com.example.search.service;
 
+import com.example.search.core.LanguageDetector;
+
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -7,9 +10,9 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * §5.1 常見領域的中英對照（約 40 組），用來產生另一種語言的查詢。
+ * §5.1 常見領域與公司名稱的中英對照，用來產生另一種語言的查詢。
  * 程式語言、工具類（Python、Excel…）中文頁面也直接寫英文，所以中文那一側也是英文。
- * 最終內容在第 14 週用測試查詢確認（spec §16）。
+ * 多個詞的輸入（「nvidia 行銷」）整串查不到時，逐詞翻譯。
  */
 public final class FieldDictionary {
 
@@ -36,6 +39,12 @@ public final class FieldDictionary {
                 // 中文頁面也寫英文的技能
                 {"Python", "python"}, {"Java", "java"}, {"SQL", "sql"}, {"Excel", "excel"}, {"PM", "pm"},
                 {"UI/UX", "ui/ux"},
+                // 公司名稱（使用者會輸入「輝達」或「NVIDIA」，兩種都要能比對）
+                {"輝達", "nvidia"}, {"台積電", "tsmc"}, {"聯發科", "mediatek"}, {"鴻海", "foxconn"},
+                {"華碩", "asus"}, {"宏碁", "acer"}, {"廣達", "quanta"}, {"仁寶", "compal"}, {"緯創", "wistron"},
+                {"和碩", "pegatron"}, {"聯電", "umc"}, {"日月光", "ase"}, {"美光", "micron"}, {"英特爾", "intel"},
+                {"高通", "qualcomm"}, {"微軟", "microsoft"}, {"台達電", "delta electronics"},
+                {"中華電信", "chunghwa telecom"}, {"趨勢科技", "trend micro"}, {"蝦皮", "shopee"},
         };
         for (String[] p : pairs) {
             ZH_TO_EN.put(p[0], p[1]);
@@ -46,6 +55,8 @@ public final class FieldDictionary {
         EN_TO_ZH.put("ux", "使用者體驗");
         EN_TO_ZH.put("hr", "人資");
         EN_TO_ZH.put("swe", "軟體工程");
+        ZH_TO_EN.put("台積", "tsmc");
+        ZH_TO_EN.put("臺積電", "tsmc");
     }
 
     /**
@@ -53,14 +64,30 @@ public final class FieldDictionary {
      * 2026-12-06 用 10 組測試查詢發現：
      * 「行政」的 administration 會比對到 Tourism Administration 等機關名稱；
      * 「PM」只有 pm，比對不到 Product Management Intern；「資料分析」比對不到「數據分析實習生」。
+     * 2026-12-17：「軟體工程」比對不到 Software Engineer Intern。
      */
     private static final Map<String, List<String>> RELEVANCE_TERMS = Map.of(
             "行政", List.of("administrative", "admin"),
             "pm", List.of("產品經理", "專案管理", "product management", "product manager",
                     "project management", "project manager"),
-            "資料分析", List.of("數據分析", "data analysis", "data analytics", "data analyst"));
+            "資料分析", List.of("數據分析", "data analysis", "data analytics", "data analyst"),
+            // 2026-12-17「台積電 軟體工程」：職缺寫 Software Engineer，比對不到 software engineering
+            "軟體工程", List.of("software engineering", "software engineer", "軟體開發", "software development"),
+            "software engineering", List.of("軟體工程", "software engineer", "軟體開發", "software development"));
+
+    /**
+     * §6.11 排除詞：包含查詢詞、但意思不同的長詞，長詞優先比對掉後不算查詢詞。
+     * 2026-12-17 快取資料：「行政」第 6 名是「【111年實習】行政院環境保護署」，標題的職缺行來自機關名稱。
+     */
+    private static final Map<String, List<String>> EXCLUDED_TERMS = Map.of(
+            "行政", List.of("行政院", "行政區", "行政法人"));
 
     private FieldDictionary() {
+    }
+
+    /** 查詢詞的排除詞；沒有時是空清單。 */
+    public static List<String> excludedTerms(String word) {
+        return EXCLUDED_TERMS.getOrDefault(word.strip().toLowerCase(Locale.ROOT), List.of());
     }
 
     /** 查詢相關度的比對詞（不含輸入本身）；沒有特別列出時是 empty，改用 toEnglish／toChinese 的翻譯。 */
@@ -68,14 +95,55 @@ public final class FieldDictionary {
         return Optional.ofNullable(RELEVANCE_TERMS.get(query.strip().toLowerCase(Locale.ROOT)));
     }
 
-    /** 中文輸入 → 英文；查不到時是 empty。 */
+    /**
+     * 中文輸入 → 英文；查不到時是 empty。整串查不到時逐詞翻譯：
+     * 中文的詞都要查得到，英文的詞照原樣（「nvidia 行銷」→ nvidia marketing）。
+     */
     public static Optional<String> toEnglish(String zh) {
+        Optional<String> whole = lookupEnglish(zh);
+        if (whole.isPresent()) return whole;
+        List<String> out = new ArrayList<>();
+        for (String w : words(zh)) {
+            if (!LanguageDetector.containsHan(w)) {
+                out.add(w);
+                continue;
+            }
+            Optional<String> t = lookupEnglish(w);
+            if (t.isEmpty()) return Optional.empty();
+            out.add(t.get());
+        }
+        return out.size() > 1 ? Optional.of(String.join(" ", out)) : Optional.empty();
+    }
+
+    /**
+     * 英文輸入（不分大小寫）→ 中文；查不到時是 empty。整串查不到時逐詞翻譯，查不到的詞照原樣，
+     * 但至少要翻到一個（「nvidia marketing」→ 輝達 行銷、「google marketing」→ google 行銷）。
+     */
+    public static Optional<String> toChinese(String en) {
+        Optional<String> whole = lookupChinese(en);
+        if (whole.isPresent()) return whole;
+        List<String> out = new ArrayList<>();
+        boolean any = false;
+        for (String w : words(en)) {
+            Optional<String> t = lookupChinese(w);
+            any |= t.isPresent();
+            out.add(t.orElse(w));
+        }
+        return any && out.size() > 1 ? Optional.of(String.join(" ", out)) : Optional.empty();
+    }
+
+    /** 整串查字典（中文 → 英文），不逐詞翻譯。 */
+    public static Optional<String> lookupEnglish(String zh) {
         return Optional.ofNullable(ZH_TO_EN.get(zh.strip()));
     }
 
-    /** 英文輸入（不分大小寫）→ 中文；查不到時是 empty。 */
-    public static Optional<String> toChinese(String en) {
+    /** 整串查字典（英文 → 中文，不分大小寫），不逐詞翻譯。 */
+    public static Optional<String> lookupChinese(String en) {
         return Optional.ofNullable(EN_TO_ZH.get(en.strip().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ")));
+    }
+
+    private static String[] words(String q) {
+        return q.strip().split("\\s+");
     }
 
     public static int size() {
