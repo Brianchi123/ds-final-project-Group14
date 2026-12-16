@@ -22,8 +22,8 @@ public class Tree {
     /** §6.11 查詢相關度：3 = root 有職缺行，2 = 只有子頁有，1 = 只有提到，0 = 沒有；
      *  {@link #NO_QUERY} 表示沒有查詢（Stage 1、2），係數是 1。 */
     private int queryLevel = NO_QUERY;
-    /** §6.11 root 是心得文，queryLevel 因此降到 1。 */
-    private boolean essay;
+    /** §6.11 queryLevel 因為 root 是心得文或相似工作推薦頁而降到 1 時，註明原因；沒有降級時是 null。 */
+    private String capNote;
     /** §6.12 標題年份早於今年時是那個年份（可能已過期）；0 表示沒有。 */
     private int expiredYear;
     /** §6.8 偏好係數（Stage 1、2 與沒選偏好時是 1）。 */
@@ -78,8 +78,8 @@ public class Tree {
     public void setPrefLevel(int prefLevel) { this.prefLevel = prefLevel; }
     public int getQueryLevel() { return queryLevel; }
     public void setQueryLevel(int queryLevel) { this.queryLevel = queryLevel; }
-    public boolean isEssay() { return essay; }
-    public void setEssay(boolean essay) { this.essay = essay; }
+    public String getCapNote() { return capNote; }
+    public void setCapNote(String capNote) { this.capNote = capNote; }
     public int getExpiredYear() { return expiredYear; }
     public void setExpiredYear(int expiredYear) { this.expiredYear = expiredYear; }
     public double getPrefFactor() { return prefFactor; }

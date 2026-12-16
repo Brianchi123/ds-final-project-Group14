@@ -37,6 +37,7 @@ import java.util.regex.Pattern;
  *   <li>多個詞的輸入（「nvidia 行銷」）：整串不是字典裡的領域時，依空白切成幾個詞，每個詞各自算等級，取最低的。</li>
  *   <li>排除詞（{@link FieldDictionary#excludedTerms}）：「行政院」「行政區」長詞優先比對掉，不算「行政」。</li>
  *   <li>心得文：root 標題有 {@link ScoreConfig#ESSAY_WORDS}、沒有 {@link ScoreConfig#RECRUIT_WORDS}，最高只算 1。</li>
+ *   <li>相似工作推薦頁：root 標題有 {@link ScoreConfig#SIMILAR_JOBS_WORDS}（104「與「X」相似的工作」），最高只算 1。</li>
  * </ul>
  */
 public class QueryRelevance {
@@ -54,6 +55,10 @@ public class QueryRelevance {
             new DictionaryMatcher(Map.of("essay", ScoreConfig.ESSAY_WORDS), false);
     private static final DictionaryMatcher RECRUIT =
             new DictionaryMatcher(Map.of("recruit", ScoreConfig.RECRUIT_WORDS), false);
+    private static final DictionaryMatcher SIMILAR =
+            new DictionaryMatcher(Map.of("similar", ScoreConfig.SIMILAR_JOBS_WORDS), false);
+    static final String ESSAY_NOTE = "心得文";
+    static final String SIMILAR_NOTE = "相似工作推薦";
     /** 比對結果裡代表查詢詞的名稱；排除詞用 {@link #EXCLUDED}，比對到也不算。 */
     private static final String QUERY = "q";
     private static final String EXCLUDED = "x";
@@ -112,19 +117,26 @@ public class QueryRelevance {
         return terms;
     }
 
-    /** 計算並寫進 tree（等級，以及是不是因為心得文被降級）。 */
+    /** 計算並寫進 tree（等級，以及降級的原因）。 */
     public int apply(Tree tree, String tavilySnippet) {
         int raw = rawLevel(tree, tavilySnippet);
-        boolean essay = raw > MENTION && isEssay(tree.getRoot().getTitle());
-        int level = essay ? MENTION : raw;
+        String note = raw > MENTION ? capNote(tree.getRoot().getTitle()) : null;
+        int level = note != null ? MENTION : raw;
         tree.setQueryLevel(level);
-        tree.setEssay(essay);
+        tree.setCapNote(note);
         return level;
     }
 
     public int level(Tree tree, String tavilySnippet) {
         int raw = rawLevel(tree, tavilySnippet);
-        return raw > MENTION && isEssay(tree.getRoot().getTitle()) ? MENTION : raw;
+        return raw > MENTION && capNote(tree.getRoot().getTitle()) != null ? MENTION : raw;
+    }
+
+    /** 標題是心得文或相似工作推薦頁時回傳原因，否則 null。 */
+    static String capNote(String title) {
+        if (isEssay(title)) return ESSAY_NOTE;
+        if (!SIMILAR.find(TextNormalizer.normalize(title == null ? "" : title)).isEmpty()) return SIMILAR_NOTE;
+        return null;
     }
 
     /** 每個詞各自的等級取最低：「nvidia 行銷」要 nvidia 和行銷都對得上。 */
@@ -183,11 +195,11 @@ public class QueryRelevance {
 
     /** 結果上的標籤；root 讀不到時註明是依搜尋摘要判斷。 */
     public String tag(int level, boolean unverified) {
-        return tag(level, false, unverified);
+        return tag(level, null, unverified);
     }
 
-    /** 同上；心得文被降級時註明。 */
-    public String tag(int level, boolean essay, boolean unverified) {
+    /** 同上；因為心得文、相似工作推薦頁被降級時註明（capNote）。 */
+    public String tag(int level, String capNote, boolean unverified) {
         String t = switch (level) {
             case ROOT_POSTING -> "有「" + display + "」實習";
             case CHILD_POSTING -> "子頁有「" + display + "」實習";
@@ -195,7 +207,7 @@ public class QueryRelevance {
             default -> "未提到「" + display + "」";
         };
         List<String> notes = new ArrayList<>();
-        if (essay) notes.add("心得文");
+        if (capNote != null) notes.add(capNote);
         if (unverified) notes.add("網頁讀不到，依搜尋摘要");
         return notes.isEmpty() ? t : t + "（" + String.join("；", notes) + "）";
     }

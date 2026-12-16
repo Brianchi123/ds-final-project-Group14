@@ -222,8 +222,10 @@ public final class ScoreConfig {
     /**
      * 查詢相關度係數，index 是 queryLevel（§6.11）：0 = 沒提到、1 = 提到但沒和實習詞同一行、
      * 2 = 只有第一層子頁有職缺行、3 = 點進去的頁面就有職缺行。
+     * 1 由 0.3 改為 0.15（2026-12-17）：CareerOS、LinkedIn 這類總表 treeScore 有 230～330，只提到查詢詞時乘 0.3
+     * 仍排第 1（行政、聯發科）；0.15 時都不再是第 1，空出的名次由有職缺行的頁面遞補。
      */
-    private static final double[] QUERY_FACTOR = {0.1, 0.3, 0.6, 1.0};
+    private static final double[] QUERY_FACTOR = {0.1, 0.15, 0.6, 1.0};
 
     /** root 讀不到、改用 Tavily 標題與摘要判斷時再乘這個係數：內容沒辦法驗證（§6.11）。 */
     public static final double UNVERIFIED_FACTOR = 0.6;
@@ -250,6 +252,13 @@ public final class ScoreConfig {
     /** 標題有這些詞就不算心得文：真的職缺標題也可能有問號或「經驗」（「數據分析實習生招募…你準備好了嗎？」「歡迎無經驗」）。 */
     public static final List<String> RECRUIT_WORDS = List.of(
             "招募", "徵才", "徵選", "開放", "職缺", "無經驗", "不需經驗", "免經驗", "hiring");
+
+    /**
+     * §6.11 相似工作推薦頁：root 標題有這些詞時，查詢相關度最高只算「提到」。
+     * 104「與「【商務PM】實習生」相似的工作」：標題裡的職缺只是比對基準，頁面列的是別的職缺（資安、AIoT），
+     * 而且讀不到、清單每天變（2026-12-17 快取有 5 筆，全部被標題或摘要判成有職缺行）。
+     */
+    public static final List<String> SIMILAR_JOBS_WORDS = List.of("相似的工作", "相似工作", "相似職缺", "similar jobs");
 
     /**
      * §6.12 標題裡最大的年份早於今年，可能是過期公告，排序分數再乘這個係數。

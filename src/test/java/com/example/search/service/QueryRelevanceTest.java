@@ -120,15 +120,15 @@ class QueryRelevanceTest {
         QueryRelevance q = new QueryRelevance("PM");
         Tree essay = tree("PM Intern 面試經驗分享：我的 6 個 Takeaway｜面試經驗分享 - 1111職點", "", "");
         assertEquals(1, q.apply(essay, ""));
-        assertTrue(essay.isEssay());
+        assertEquals("心得文", essay.getCapNote());
         assertEquals(1, q.level(tree("給 PM 實習生的建議 : r/ProductManagement", "", ""), ""));
-        assertEquals("提到「PM」（心得文）", q.tag(1, true, false));
-        assertEquals("提到「PM」（心得文；網頁讀不到，依搜尋摘要）", q.tag(1, true, true));
+        assertEquals("提到「PM」（心得文）", q.tag(1, "心得文", false));
+        assertEquals("提到「PM」（心得文；網頁讀不到，依搜尋摘要）", q.tag(1, "心得文", true));
 
         // 本來就只是提到或沒提到的心得文，不加註
         Tree mention = tree("我的實習心得", "", "PM 工作很忙");
         assertEquals(1, q.apply(mention, ""));
-        assertFalse(mention.isEssay());
+        assertNull(mention.getCapNote());
     }
 
     @Test
@@ -173,5 +173,18 @@ class QueryRelevanceTest {
         // 職缺寫 Software Engineer，不是 software engineering
         assertEquals(3, new QueryRelevance("台積電 軟體工程").level(
                 tree("TSMC IT Internship", "", "Software Engineer Intern"), ""));
+    }
+
+    @Test
+    void similarJobsPageIsCappedAtMention() {
+        // 104：標題裡的職缺只是比對基準，頁面列的是別的職缺
+        QueryRelevance q = new QueryRelevance("PM");
+        Tree similar = new Tree("https://www.104.com.tw/job/similar/93fwv");
+        similar.getRoot().setFallbackContent("與「【商務PM】實習生」相似的工作",
+                "與數據雲科技股份有限公司「【商務PM】實習生」相似的工作。資安實習生【東元電機】", "HTTP 403", "Tavily content");
+        assertEquals(1, q.apply(similar, ""));
+        assertEquals("相似工作推薦", similar.getCapNote());
+        assertEquals("提到「PM」（相似工作推薦；網頁讀不到，依搜尋摘要）", q.tag(1, similar.getCapNote(), true));
+        assertEquals(3, q.level(tree("【商務PM】實習生", "", ""), ""));
     }
 }

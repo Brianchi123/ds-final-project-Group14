@@ -266,7 +266,7 @@ public class SearchCommand extends AbstractCommand {
         String lang = LanguageDetector.pageLang(root.getTitle() + "\n" + root.getBodyText() + "\n" + r.content());
         return new TreeResult(rank, root.getUrl(), title, domain, lang, t.getScore(),
                 t.getRankScore(), t.getRankFactor(), r.tavilyRank(),
-                t.getQueryLevel(), relevance.tag(t.getQueryLevel(), t.isEssay(), t.isUnverified()), t.isUnverified(),
+                t.getQueryLevel(), relevance.tag(t.getQueryLevel(), t.getCapNote(), t.isUnverified()), t.isUnverified(),
                 t.getExpiredYear(), reposts, t.getPrefLevel(), pref.tags(), s.round(),
                 s.roundTerm(), r.content(), ok, failed, ResultMapper.node(root));
     }
