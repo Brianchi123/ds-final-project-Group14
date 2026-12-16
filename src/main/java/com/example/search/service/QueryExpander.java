@@ -56,7 +56,7 @@ public class QueryExpander {
             List<String> parts = new ArrayList<>();
             parts.add(zh != null ? zh : q);
             parts.add(periodWord(pref.period()));
-            if (pref.region() != Region.ANY) parts.add(pref.region().label());
+            if (pref.region() != Region.ANY) parts.add(pref.region().queryTerm());
             queries.add(String.join(" ", parts));
         }
         return List.copyOf(queries);

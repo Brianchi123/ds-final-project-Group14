@@ -36,11 +36,47 @@ class PreferenceMatcherTest {
 
     @Test
     void newTaipeiIsNotTaipei() {
-        assertEquals(State.CONFLICT, region("工作地點：新北市板橋區"));
-        assertEquals(State.CONFLICT, region("Location: New Taipei City"));
+        // 長詞優先：新北市不會被當成台北；新北和台北同在北部，所以是鄰近，不是符合
+        assertEquals(State.NEARBY, region("工作地點：新北市板橋區"));
+        assertEquals(State.NEARBY, region("Location: New Taipei City"));
         assertEquals(State.MATCH, region("Location: Taipei"));
         assertEquals(State.MATCH, region("工作地點：臺北市內湖區"));
         assertEquals(State.UNKNOWN, region("工作地點請洽人資"));
+    }
+
+    @Test
+    void nearbyCityIsNeutral() {
+        PreferenceMatcher.Result r = matcher.match(tree("工作地點：新北市板橋區"), "", pref(Region.TAIPEI, Period.ANY));
+        assertEquals(State.NEARBY, r.region());
+        assertEquals(1.0, r.factor(), 1e-9);
+        assertEquals(0, r.prefLevel());
+        assertEquals(List.of("鄰近：新北"), r.tags());
+        // 不同區域才是衝突
+        PreferenceMatcher.Result far = matcher.match(tree("工作地點：高雄市"), "", pref(Region.TAIPEI, Period.ANY));
+        assertEquals(State.CONFLICT, far.region());
+        assertEquals(List.of("地區不符"), far.tags());
+    }
+
+    @Test
+    void wholeRegionMatchesAnyCityInIt() {
+        PreferenceMatcher.Result r = matcher.match(tree("工作地點：彰化縣員林市"), "", pref(Region.CENTRAL, Period.ANY));
+        assertEquals(State.MATCH, r.region());
+        assertEquals(List.of("彰化 ✓"), r.tags());   // 標籤寫比對到的縣市
+        assertEquals(State.CONFLICT, matcher.match(tree("工作地點：台北市"), "", pref(Region.CENTRAL, Period.ANY)).region());
+        assertEquals(State.MATCH, matcher.match(tree("地點：金門縣"), "", pref(Region.ISLANDS, Period.ANY)).region());
+    }
+
+    @Test
+    void newCitiesAreRecognised() {
+        assertEquals(State.MATCH, matcher.match(tree("地點：花蓮"), "", pref(Region.HUALIEN, Period.ANY)).region());
+        assertEquals(State.MATCH, matcher.match(tree("Location: Chiayi"), "", pref(Region.CHIAYI, Period.ANY)).region());
+        // 竹南在苗栗（中部），不是新竹（北部）
+        assertEquals(State.CONFLICT, matcher.match(tree("地點：竹南"), "", pref(Region.HSINCHU, Period.ANY)).region());
+    }
+
+    @Test
+    void remoteHasNoNeighbours() {
+        assertEquals(State.CONFLICT, matcher.match(tree("地點：台北"), "", pref(Region.REMOTE, Period.ANY)).region());
     }
 
     @Test

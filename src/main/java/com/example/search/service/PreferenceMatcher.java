@@ -28,7 +28,8 @@ import java.util.Set;
  */
 public class PreferenceMatcher {
 
-    public enum State { MATCH, CONFLICT, UNKNOWN }
+    /** NEARBY：選單一縣市，頁面只寫同區域的其他縣市（例：選台北、頁面寫新北），不加分也不扣分。 */
+    public enum State { MATCH, CONFLICT, UNKNOWN, NEARBY }
 
     /**
      * @param tags 偏好標籤：「台北 ✓」「地區不符」「期別未標示」；選「不限」的維度沒有標籤
@@ -57,8 +58,9 @@ public class PreferenceMatcher {
         }
         String childText = TextNormalizer.normalize(children.toString());
 
-        State region = pref.region() == Region.ANY ? State.UNKNOWN
-                : state(REGIONS, rootText, childText, pref.region().label());
+        RegionHit regionHit = pref.region() == Region.ANY ? new RegionHit(State.UNKNOWN, null)
+                : regionState(rootText, childText, pref.region());
+        State region = regionHit.state();
         State period = pref.period() == Period.ANY ? State.UNKNOWN
                 : state(PERIODS, rootText, childText, pref.period().label());
 
@@ -70,7 +72,7 @@ public class PreferenceMatcher {
         }
 
         List<String> tags = new ArrayList<>();
-        if (pref.region() != Region.ANY) tags.add(tag(region, pref.region().label(), "地區"));
+        if (pref.region() != Region.ANY) tags.add(regionTag(regionHit));
         if (pref.period() != Period.ANY) tags.add(tag(period, pref.period().label(), "期別"));
         return new Result(level, factor, region, period, tags);
     }
@@ -79,7 +81,48 @@ public class PreferenceMatcher {
         return switch (s) {
             case MATCH -> ScoreConfig.PREF_MATCH_FACTOR;
             case CONFLICT -> ScoreConfig.PREF_CONFLICT_FACTOR;
-            case UNKNOWN -> 1.0;
+            case UNKNOWN, NEARBY -> 1.0;
+        };
+    }
+
+    /** @param city 符合時是比對到的縣市，鄰近時是同區域的縣市，其他情況是 null */
+    private record RegionHit(State state, String city) {
+    }
+
+    /**
+     * 地區：選區域時，區域內任何縣市都算 MATCH；選縣市時，只寫同區域其他縣市是 NEARBY；
+     * 只寫範圍外的地方是 CONFLICT。root 有比對到任何地區就用 root，沒有才看 depth 1 子頁面。
+     */
+    private static RegionHit regionState(String rootText, String childText, Region chosen) {
+        Set<String> found = new LinkedHashSet<>(REGIONS.find(rootText));
+        if (found.isEmpty()) found.addAll(REGIONS.find(childText));
+        if (found.isEmpty()) return new RegionHit(State.UNKNOWN, null);
+        Set<String> targets = chosen.isGroup() ? labels(chosen.members()) : Set.of(chosen.label());
+        for (String f : found) {
+            if (targets.contains(f)) return new RegionHit(State.MATCH, f);
+        }
+        Region group = chosen.group();
+        if (group != null) {
+            Set<String> near = labels(group.members());
+            for (String f : found) {
+                if (near.contains(f)) return new RegionHit(State.NEARBY, f);
+            }
+        }
+        return new RegionHit(State.CONFLICT, null);
+    }
+
+    private static Set<String> labels(List<Region> regions) {
+        Set<String> s = new LinkedHashSet<>();
+        for (Region r : regions) s.add(r.label());
+        return s;
+    }
+
+    private static String regionTag(RegionHit h) {
+        return switch (h.state()) {
+            case MATCH -> h.city() + " ✓";
+            case NEARBY -> "鄰近：" + h.city();
+            case CONFLICT -> "地區不符";
+            case UNKNOWN -> "地區未標示";
         };
     }
 
@@ -95,7 +138,7 @@ public class PreferenceMatcher {
         return switch (s) {
             case MATCH -> label + " ✓";
             case CONFLICT -> dimension + "不符";
-            case UNKNOWN -> dimension + "未標示";
+            case UNKNOWN, NEARBY -> dimension + "未標示";
         };
     }
 

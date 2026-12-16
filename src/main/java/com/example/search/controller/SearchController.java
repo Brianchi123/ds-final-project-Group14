@@ -28,7 +28,7 @@ public class SearchController {
         model.addAttribute("expand", expand);
         model.addAttribute("region", parseOrAny(() -> Region.fromParam(region), Region.ANY).name());
         model.addAttribute("period", parseOrAny(() -> Period.fromParam(period), Period.ANY).name());
-        model.addAttribute("regions", List.of(Region.values()));
+        model.addAttribute("regionGroups", Region.groups());
         model.addAttribute("periods", List.of(Period.values()));
         return "index";
     }

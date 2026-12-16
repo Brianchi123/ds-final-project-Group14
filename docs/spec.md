@@ -125,12 +125,13 @@ Rank  Score  URL
 
 | 欄位 | 選項 | 預設 |
 | --- | --- | --- |
-| 實習地區 | 不限、台北、新北、桃園、新竹、台中、台南、高雄、遠端 | 不限 |
+| 實習地區 | 不限；區域（整個北部、中部、南部、東部、離島）或單一縣市（20 個，見 §6.8）；遠端 | 不限 |
 | 實習期別 | 不限、暑期、學期 | 不限 |
 
 - 偏好條件只影響排序，不會把結果刪掉：不符合的結果照樣顯示，只是排在後面。很多頁面沒寫地區或期別，直接刪掉會漏掉好的結果。
 - 有設定偏好時，查詢擴展會多送一個查詢（§5.1 的 Q4）。
-- 每筆結果顯示偏好標籤：`台北 ✓`、`暑期 ✓`、`地區不符`、`期別未標示`。
+- 每筆結果顯示偏好標籤：`台北 ✓`、`鄰近：新北`、`暑期 ✓`、`地區不符`、`期別未標示`（前端不顯示「未標示」）。
+- 地區選單是一個下拉選單，依區域分組（`<optgroup>`），每組第一個選項是「整個北部」這類區域，下面是各縣市；不做到「區」（內湖區等），因為區名在不同縣市重複（中正區、東區、信義區），頁面也不一定會寫。
 - treeScore 低於 `PREF_MIN_SCORE`（預設 10）的結果，不會因為符合偏好而往前排。
 
 ### 4.4 Stage 4：相關關鍵字與反覆搜尋
@@ -189,6 +190,7 @@ Rank  Score  URL
 - 只設定地區時 Q4 用「實習」，例如 `行銷 實習 台北`。
 - 程式語言、工具類（Python、Excel、SQL…）中文頁面也直接寫英文，所以字典裡中文那一側也是英文，查詢會是 `Python 實習`。
 - 期別選「學期」時，Q4 用「學期實習」；地區選「遠端」時，Q4 用「遠端」。
+- 地區選整個區域時，Q4 用該區域的主要城市（`ScoreConfig.REGION_QUERY_CITY`：北部→台北、中部→台中、南部→高雄、東部→花蓮、離島→澎湖），例如 `行銷 實習 台中`；職缺頁很少寫「中部」，用城市名比較找得到。比對時整個區域的縣市都算符合。
 
 ### 5.2 Tavily Search API（TavilySearchService）
 
@@ -326,18 +328,18 @@ public double calculateTreeScore() {
 
 **比對範圍**：root 的 title、h1～h3、內文，加上 Tavily 摘要；root 裡比對不到時，再看 depth 1 的子頁面。
 
-**地區字典**（`ScoreConfig.REGION_SYNONYMS`，同樣長詞優先）：
+**地區字典**（`ScoreConfig.REGION_SYNONYMS`，同樣長詞優先；`ScoreConfig.REGION_GROUPS` 是區域與縣市的對應，依國發會的北、中、南、東部分區，澎湖、金門、連江另列離島）：
 
-| 地區 | 同義詞（節錄） |
+| 區域 | 縣市：同義詞（節錄） |
 | --- | --- |
-| 台北 | 台北、臺北、台北市、臺北市、Taipei、內湖、南港、信義區 |
-| 新北 | 新北、新北市、New Taipei、板橋、新店、三重、中和、林口 |
-| 桃園 | 桃園、中壢、青埔、Taoyuan |
-| 新竹 | 新竹、竹北、竹科、Hsinchu |
-| 台中 | 台中、臺中、Taichung |
-| 台南 | 台南、臺南、南科、Tainan |
-| 高雄 | 高雄、Kaohsiung |
-| 遠端 | 遠端、遠距、居家辦公、remote、WFH、work from home |
+| 北部 | 基隆：基隆、Keelung；台北：台北、臺北、Taipei、內湖、南港、信義區；新北：新北、New Taipei、板橋、新店、三重、中和、林口；桃園：桃園、中壢、青埔、Taoyuan；新竹（市＋縣）：新竹、竹北、竹科、Hsinchu；宜蘭：宜蘭、羅東、Yilan |
+| 中部 | 苗栗：苗栗、竹南、頭份、Miaoli；台中：台中、臺中、Taichung；彰化：彰化、員林、Changhua；南投：南投、埔里、Nantou；雲林：雲林、斗六、Yunlin |
+| 南部 | 嘉義（市＋縣）：嘉義、Chiayi；台南：台南、臺南、南科、Tainan；高雄：高雄、Kaohsiung；屏東：屏東、Pingtung |
+| 東部 | 花蓮：花蓮、Hualien；台東：台東、臺東、Taitung |
+| 離島 | 澎湖：澎湖、馬公、Penghu；金門：金門、Kinmen；連江：連江、馬祖、南竿、北竿、Matsu |
+| （不分區） | 遠端：遠端、遠距、居家辦公、remote、WFH、work from home |
+
+2026-12-17 由 7 個城市擴充成 20 個縣市與 5 個區域：快取的 2,214 個網頁中，原本沒有的 13 個縣市每個都有 54～113 頁提到（嘉義 113、彰化 106、基隆 101、花蓮 100……）。
 
 注意：「新北市」裡面有「北市」，"New Taipei" 裡面有 "Taipei"，所以一定要讓長詞先比對。
 
@@ -352,14 +354,15 @@ public double calculateTreeScore() {
 
 | 狀態 | 條件 |
 | --- | --- |
-| MATCH | 比對到使用者選的值 |
-| CONFLICT | 沒比對到使用者選的值，但比對到別的值（例：選台北，頁面只寫高雄） |
+| MATCH | 比對到使用者選的值；選整個區域時，比對到區域內任何縣市都算（標籤寫比對到的縣市，例如選中部、頁面寫彰化 →「彰化 ✓」） |
+| NEARBY（只有地區） | 選單一縣市，頁面只寫同區域的其他縣市（例：選台北，頁面只寫新北）；標籤「鄰近：新北」，係數 ×1：台北、新北通勤很常見，當成衝突太嚴 |
+| CONFLICT | 沒比對到使用者選的值，也不是鄰近，但比對到別的值（例：選台北，頁面只寫高雄） |
 | UNKNOWN | 都沒比對到，或使用者選了「不限」 |
 
 ```
 偏好係數 = f(地區) × f(期別)      f(MATCH) = PREF_MATCH_FACTOR（1.2）
                                   f(CONFLICT) = PREF_CONFLICT_FACTOR（0.6）
-                                  f(UNKNOWN) = 1
+                                  f(UNKNOWN) = f(NEARBY) = 1
 prefLevel = (#MATCH) − (#CONFLICT)            範圍 −2～2，只用來顯示
 如果 treeScore < PREF_MIN_SCORE（10），偏好係數 = min(係數, 1)、prefLevel = min(prefLevel, 0)
 ```
@@ -519,7 +522,7 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 `/api/search` 另外接受 `related`（點選的相關詞，最多 30 字）。
 
 - 錯誤回應：`{ "error": "訊息" }`；輸入不合法（空白、超過 30 字、不支援的地區或期別）回 400，Tavily 無法使用而且沒有快取回 503。
-- `region`、`period` 接受 enum 名稱（`TAIPEI`、`SUMMER`，不分大小寫）或中文（`台北`、`暑期`），空白是「不限」。
+- `region`、`period` 接受 enum 名稱（`TAIPEI`、`CENTRAL`、`SUMMER`，不分大小寫）或中文（`台北`、`中部`、`暑期`），空白是「不限」。
 - 首頁 `/?q=…&region=…&period=…` 只帶入表單的值，結果由前端呼叫 `/api/search` 取得（才能顯示 loading、停用按鈕），網址可以直接分享。
 
 ### 8.3 前端
@@ -621,7 +624,8 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 | countKeywords | 長詞優先（「暑期實習」、"summer internship"）；內文上限 10 次；`intern` 不會比對到 `internal` |
 | 年資 regex | `exp-samples.tsv` 的 195 句全部判斷正確（`ExperiencePatternTest`）。重點案例：「需 2 年以上相關工作經驗」、「兩年以上行銷經驗」、「相關經驗 1 年」、"3+ years of experience"、"at least 2 years" 會命中；「經驗不拘」、「具相關經驗佳」、「具 1 年以上相關經驗者佳」、「公司成立 10 年以上」、"experience is a plus"、"up to 1 year of experience" 不會命中 |
 | calculateTreeScore | proposal 範例 A=36、B=16、C=8；1 個 12 分子頁面和 5 個 12 分子頁面的貢獻相同，都是 6 |
-| PreferenceMatcher | 選台北時，「新北市板橋」和 "New Taipei" 判為 CONFLICT；"Taipei" 判為 MATCH |
+| PreferenceMatcher | 選台北時，「新北市板橋」和 "New Taipei" 不會被當成台北，判為 NEARBY（同在北部）；「高雄」判為 CONFLICT；"Taipei" 判為 MATCH；選中部時「彰化」判為 MATCH；竹南（苗栗）不是新竹 |
+| Region | 20 個縣市各屬於一個區域、都有同義詞；區域的 Q4 用主要城市 |
 | BoManager.rank | 依 rankScore（treeScore × 查詢相關度係數 × 偏好係數）排序；負分用除的；沒有查詢時係數是 1；低於門檻的樹偏好係數最多 1 |
 | QueryRelevance | root 有職缺行（查詢詞＋實習詞同一行）是 3、只有子頁有是 2、只是提到是 1、沒有是 0；標題依「 | 」切段，網站名稱裡的查詢詞不算；字典翻譯也算；英文用字邊界（`PM` 不會比對到 `3pm`、`intern` 不會比對到 `internal`）；讀不到的 root 再乘 UNVERIFIED_FACTOR；超過 40 字的行不算（Tavily 摘要除外）；行政、PM、資料分析使用 relevanceTerms |
 | KeywordCount | h1～h3 每個關鍵字最多算 5 次、內文最多 10 次 |
