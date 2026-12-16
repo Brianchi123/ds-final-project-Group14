@@ -54,7 +54,7 @@
         <p id="busy" class="meta busy-line" hidden></p>
         <p id="sr-status" class="sr-only" role="status"></p>
         <p id="queries" class="meta queries d-only" hidden></p>
-        <p id="legend" class="legend d-only" hidden>分數＝計分 × 查詢相關度與偏好的係數（括號裡是算式）；Tavily #n＝Tavily 原始名次，箭頭＝本系統往前或往後調了幾名</p>
+        <p id="legend" class="legend d-only" hidden>分數＝計分 × 查詢相關度、偏好與過期的係數（括號裡是算式）；Tavily #n＝Tavily 原始名次，箭頭＝本系統往前或往後調了幾名</p>
         <div id="related" class="related" hidden></div>
         <ol id="list" class="list" hidden></ol>
         <div id="empty" class="empty" hidden><p></p><p class="retry" hidden><button type="button" class="btn"></button></p></div>
@@ -286,6 +286,12 @@ function item(r) {
         ? `<span class="calc">（${f1(r.treeScore)} × ${+r.rankFactor.toFixed(2)}）</span>` : '';
     // 年資：只看搜尋結果那一頁本身（子頁面可能是別的職缺）；沒抓到不顯示，避免讓人以為保證不要求經驗
     const exp = root.expCount ? '<span class="chip bad">要求工作經驗</span>' : '';
+    // 標題年份早於今年（spec §6.12）
+    const old = r.expiredYear ? `<span class="chip bad">可能已過期（${r.expiredYear}）</span>` : '';
+    // 同一則公告的其他網站（spec §6.12），只列網域
+    const reposts = r.reposts.length
+        ? `<p class="reposts">另有 ${r.reposts.length} 個網頁刊登：${r.reposts.map(x =>
+            `<a href="${esc(x)}" target="_blank" rel="noopener">${esc(prettyUrl(x).host)}</a>`).join('、')}</p>` : '';
     return `<li class="item">
         <span class="num">${r.rank}</span>
         <div class="body">
@@ -295,11 +301,13 @@ function item(r) {
                 <span class="chip score d-only">${f1(r.rankScore)} 分${factor}</span>
                 ${move(r)}
                 ${exp}
+                ${old}
                 <span class="chip ${relevance}">${esc(r.queryTag)}</span>
                 ${r.prefTags.map(tag).join('')}
                 ${r.round ? `<span class="chip round">延伸「${esc(r.roundTerm)}」</span>` : ''}
             </div>
             ${r.snippet ? `<p class="snippet">${esc(r.snippet)}</p>` : ''}
+            ${reposts}
             <details class="tree d-only"><summary>樹狀結構 · 讀到 ${r.pages} / ${r.pages + r.failedPages} 頁</summary>
                 ${nodeHtml(root)}</details>
         </div>

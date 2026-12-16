@@ -237,6 +237,33 @@ public final class ScoreConfig {
      */
     public static final int POSTING_LINE_MAX_CHARS = 40;
 
+    /**
+     * §6.11 心得文：root 標題有這些詞、又沒有 {@link #RECRUIT_WORDS}，查詢相關度最高只算「提到」。
+     * 2026-12-17 快取資料：「PM」前 10 名有 9 筆是面試分享、Medium、Reddit 的標題，例如
+     * 「PM Intern 面試經驗分享」「[PM intern]我的跨領域實習」「給 PM 實習生的建議 : r/ProductManagement」。
+     * 「?」是 NFKC 後的全形問號：問答文（「可以點搵行政助理實習？」）。
+     */
+    public static final List<String> ESSAY_WORDS = List.of(
+            "心得", "經驗", "分享", "面試", "日常", "心路", "我的", "建議", "值得", "壓力", "攻略", "?",
+            "interview", "experience", "tips", "advice", "r/");
+
+    /** 標題有這些詞就不算心得文：真的職缺標題也可能有問號或「經驗」（「數據分析實習生招募…你準備好了嗎？」「歡迎無經驗」）。 */
+    public static final List<String> RECRUIT_WORDS = List.of(
+            "招募", "徵才", "徵選", "開放", "職缺", "無經驗", "不需經驗", "免經驗", "hiring");
+
+    /**
+     * §6.12 標題裡最大的年份早於今年，可能是過期公告，排序分數再乘這個係數。
+     * 2026-12-17 快取資料：「設計＋暑期」第 1 名是 2025 年、第 4 名是 2024 年的台灣設計研究院公告，
+     * 同一計畫的 2026 年公告排第 3。
+     */
+    public static final double EXPIRED_FACTOR = 0.5;
+
+    /** §6.12 重複轉貼：去掉網站名稱後的標題至少幾個字才比較（「Instagram」「實習資訊」這種短標題，不同網頁也會一樣）。 */
+    public static final int DUPLICATE_MIN_TITLE_CHARS = 10;
+
+    /** §6.12 標題相同、而且 root 內文的字元 bigram Jaccard 相似度至少這麼多，才算同一則公告。 */
+    public static final double DUPLICATE_BODY_SIMILARITY = 0.5;
+
     public static double queryFactor(int queryLevel) {
         return QUERY_FACTOR[Math.max(0, Math.min(queryLevel, QUERY_FACTOR.length - 1))];
     }

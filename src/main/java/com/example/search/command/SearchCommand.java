@@ -11,6 +11,8 @@ import com.example.search.model.SearchRequest;
 import com.example.search.model.SearchResponse;
 import com.example.search.model.SearchResult;
 import com.example.search.model.TreeResult;
+import com.example.search.service.DuplicateFolder;
+import com.example.search.service.ExpiryDetector;
 import com.example.search.service.HTMLHandler;
 import com.example.search.service.PreferenceMatcher;
 import com.example.search.service.QueryExpander;
@@ -21,6 +23,9 @@ import com.example.search.service.TavilySearchService;
 import com.example.search.service.TavilyUnavailableException;
 import com.example.search.service.TreeBuilder;
 
+import java.time.Clock;
+import java.time.Year;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -38,8 +43,8 @@ import java.util.Set;
  *   <li>TavilySearchService 每個查詢取 10 筆（有快取）</li>
  *   <li>依正規化網址去重，最多 {@link ScoreConfig#MAX_CANDIDATES} 筆，記下 Tavily 原始名次</li>
  *   <li>TreeBuilder 每筆結果建一棵樹（root 讀不到時改用 raw_content、content）</li>
- *   <li>QueryRelevance 計算 queryLevel（§6.11）、PreferenceMatcher 計算 prefLevel</li>
- *   <li>BoManager.rank() 排序</li>
+ *   <li>QueryRelevance 計算 queryLevel（§6.11）、PreferenceMatcher 計算 prefLevel、ExpiryDetector 標出可能已過期的公告（§6.12）</li>
+ *   <li>BoManager.rank() 排序；DuplicateFolder 把重複轉貼收到排名最前面的那筆底下（§6.12）</li>
  *   <li>RelatedTermExtractor 從前 10 名擷取相關詞；勾選自動延伸時，取前 2 個相關詞各送一個查詢（round 1），
  *       新結果去重、建樹、計分後和 round 0 合併重新排序</li>
  * </ol>
@@ -50,6 +55,7 @@ public class SearchCommand extends AbstractCommand {
     private final TavilySearchService tavily;
     private final HTMLHandler handler;
     private final long deadlineMs;
+    private final Clock clock;
     private final QueryExpander expander = new QueryExpander();
     private final PreferenceMatcher matcher = new PreferenceMatcher();
     private final RelatedTermExtractor extractor = new RelatedTermExtractor();
@@ -69,9 +75,15 @@ public class SearchCommand extends AbstractCommand {
 
     /** deadlineMs：round 0 的時限（測試用，正式使用 {@link ScoreConfig#QUERY_DEADLINE_MS}）。 */
     public SearchCommand(TavilySearchService tavily, HTMLHandler handler, long deadlineMs) {
+        this(tavily, handler, deadlineMs, Clock.system(ZoneId.of("Asia/Taipei")));
+    }
+
+    /** clock：判斷「今年」用（§6.12；測試固定日期）。 */
+    public SearchCommand(TavilySearchService tavily, HTMLHandler handler, long deadlineMs, Clock clock) {
         this.tavily = tavily;
         this.handler = handler;
         this.deadlineMs = deadlineMs;
+        this.clock = clock;
     }
 
     /**
@@ -135,10 +147,12 @@ public class SearchCommand extends AbstractCommand {
         }
         List<TreeResult> results = new ArrayList<>();
         int rank = 1;
-        for (Tree t : ranked) {
+        for (DuplicateFolder.Group g : DuplicateFolder.fold(ranked)) {
+            Tree t = g.kept();
             Source s = sources.get(t);
             PreferenceMatcher.Result pref = matcher.match(t, s.result().content(), request.preference());
-            results.add(toResult(rank++, t, s, pref, relevance));
+            List<String> reposts = g.reposts().stream().map(r -> r.getRoot().getUrl()).toList();
+            results.add(toResult(rank++, t, s, pref, relevance, reposts));
         }
         return new SearchResponse(results, related, new SearchResponse.Meta(queries, expandQueries, failed,
                 System.currentTimeMillis() - start, round0.partial() || round1.partial(),
@@ -150,11 +164,13 @@ public class SearchCommand extends AbstractCommand {
     private Round buildRound(List<Source> sources, long deadline, SearchRequest request, QueryRelevance relevance) {
         List<TreeBuilder.Seed> seeds = sources.stream().map(s -> seed(s.result())).toList();
         TreeBuilder.Result built = new TreeBuilder(handler).buildSeeds(seeds, deadline);
+        int year = Year.now(clock).getValue();
         for (int i = 0; i < built.trees().size(); i++) {
             Tree t = built.trees().get(i);
             String snippet = sources.get(i).result().content();
             relevance.apply(t, snippet);
             matcher.apply(t, snippet, request.preference());
+            t.setExpiredYear(ExpiryDetector.expiredYear(t.getRoot().getTitle(), year));
         }
         return new Round(built.trees(), sources, built.partial(), built.pagesFetched(), built.pagesFailed());
     }
@@ -235,7 +251,7 @@ public class SearchCommand extends AbstractCommand {
     }
 
     private static TreeResult toResult(int rank, Tree t, Source s, PreferenceMatcher.Result pref,
-                                       QueryRelevance relevance) {
+                                       QueryRelevance relevance, List<String> reposts) {
         SearchResult r = s.result();
         Node root = t.getRoot();
         int ok = 0;
@@ -250,7 +266,8 @@ public class SearchCommand extends AbstractCommand {
         String lang = LanguageDetector.pageLang(root.getTitle() + "\n" + root.getBodyText() + "\n" + r.content());
         return new TreeResult(rank, root.getUrl(), title, domain, lang, t.getScore(),
                 t.getRankScore(), t.getRankFactor(), r.tavilyRank(),
-                t.getQueryLevel(), relevance.tag(t.getQueryLevel(), t.isUnverified()), t.isUnverified(), t.getPrefLevel(), pref.tags(), s.round(),
+                t.getQueryLevel(), relevance.tag(t.getQueryLevel(), t.isEssay(), t.isUnverified()), t.isUnverified(),
+                t.getExpiredYear(), reposts, t.getPrefLevel(), pref.tags(), s.round(),
                 s.roundTerm(), r.content(), ok, failed, ResultMapper.node(root));
     }
 }
