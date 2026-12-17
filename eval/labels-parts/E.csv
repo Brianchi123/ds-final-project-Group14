@@ -1,0 +1,37 @@
+query,url,suitable,expired,reason,labeler
+pm,https://www.1111.com.tw/search/job?page=2&ks=%E5%AD%B8%E7%94%9FIT%E5%AF%A6%E7%BF%92,0,0,無法開啟（1111 搜尋頁卡在安全驗證，讀不到職缺）,claude-blind
+pm,https://www.yourator.co/companies/STO/jobs/47444,0,1,Yourator 司圖科技產品&專案經理實習，頁面標示停止招募,claude-blind
+pm,https://job-boards.greenhouse.io/tomofunfurbo/jobs/7788343003,0,0,Tomofun 產品行銷實習（Product Marketing），屬行銷而非產品經理／專案經理,claude-blind
+pm,https://job-boards.greenhouse.io/aift/jobs/5034883004,1,0,Greenhouse AIFT Web3 產品管理實習，台北、無年資要求，仍可應徵,claude-blind
+pm,https://www.google.com/about/careers/applications/students/,0,0,Google 學生職涯入口頁，未列出任何台灣 PM 實習職缺,claude-blind
+pm,https://iipp.stpi.niar.org.tw,0,0,國科會 IIPP 僅限海外大學國際學生、研究機構實習，非 PM 實習,claude-blind
+pm,https://medium.com/onedegree-tech-blog/pm-%E5%AF%A6%E7%BF%92%E5%B0%8F%E7%99%BD%E4%B8%80%E5%B9%B4%E4%B8%8D%E5%B0%88%E6%A5%AD%E7%B6%93%E9%A9%97%E5%88%86%E4%BA%AB-ce37eb504254,0,0,無法開啟（Medium 被 Cloudflare 擋；標題為 PM 實習經驗分享心得文）,claude-blind
+pm,https://www.104.com.tw/jobs/search/?keyword=PM實習,0,0,無法開啟（104 搜尋頁 403、快取為自動化阻擋頁）,claude-blind
+pm,"https://imd.ntub.edu.tw/p/406-1043-115195,r717.php?Lang=zh-tw",1,0,北商資管系轉貼三竹資訊產品規劃部實習（協助 PM），無年資要求，未標截止,claude-blind
+pm,https://www.linkedin.com/jobs/,0,0,LinkedIn 求職首頁，未列出具體職缺,claude-blind
+pm,https://medium.com/appxtech/pm-intern-%E6%88%91%E7%9A%84%E8%B7%A8%E9%A0%98%E5%9F%9F%E5%AF%A6%E7%BF%92part4-%E8%A8%88%E7%95%AB%E8%B6%95%E4%B8%8D%E4%B8%8A%E8%AE%8A%E5%8C%96-6c78b5cbe089,0,0,無法開啟（Medium 被 Cloudflare 擋；標題為 PM 實習心得系列文）,claude-blind
+pm,https://www.yourator.co/companies/PERFECTcorp/jobs/48753,0,1,Yourator 玩美移動產品管理實習，頁面標示停止招募,claude-blind
+pm,https://www.cake.me/jobs,0,0,Cake 熱門職缺列表頁，未見 PM 實習職缺,claude-blind
+pm,https://college.104.com.tw/blog/story/m-journey-zero-to-one,0,0,無法開啟（104 Campus 部落格頁只讀到網站標題空殼）,claude-blind
+pm,https://www.yourator.co/jobs,0,0,Yourator 職缺列表空殼頁，未列出具體職缺,claude-blind
+pm,https://www.threads.com/@chaoyen.life/post/DgOR9rTiNWj/%E5%88%86%E4%BA%AB%E9%97%9C%E6%96%BC%E9%80%99%E4%BB%BD%E8%81%B7%E7%BC%BA%E7%9A%84-faqq1-%E9%80%99%E4%BB%BD%E5%B7%A5%E4%BD%9C%E6%98%AF%E8%B2%A0%E8%B2%AC%E4%B8%8A%E6%9E%B6%E5%95%86%E5%93%81%E7%87%9F%E9%81%8B%E9%9B%BB%E5%95%86%E5%97%8E%E4%B8%8D%E6%98%AF%E4%BD%A0%E6%98%AF%E5%BB%BA%E7%BD%AE%E7%B6%AD%E9%81%8B%E5%B9%B3%E5%8F%B0%E7%9A%84-pm%E4%BD%BF%E7%94%A8%E9%80%99%E5%80%8B%E9%9B%BB%E5%95%86%E5%B9%B3%E5%8F%B0%E5%81%9A%E7%94%9F%E6%84%8F%E7%9A%84%E4%BD%BF%E7%94%A8%E8%80%85%E6%98%AF%E5%90%84%E5%9C%8B%E5%88%86%E5%85%AC%E5%8F%B8%E7%9A%84%E6%B5%B7%E5%A4%96%E6%A5%AD%E5%8B%99%E5%9C%98%E9%9A%8A%E4%B9%9F%E6%98%AF%E4%BD%A0%E7%9A%84%E5%90%8C%E4%BA%8B,0,0,Threads 貼文談正職 PM 職缺 FAQ，非實習職缺且需相關經驗,claude-blind
+pm,https://job-boards.greenhouse.io/tomofunfurbo/jobs/8035306003,1,0,Greenhouse Tomofun 專案企劃實習生（PM Intern），台北、無年資要求，仍可應徵,claude-blind
+行政,https://www.oia.ncu.edu.tw/en/international-students/degree-students/scholarships.html?view=category&id=25,0,0,無法開啟（憑證錯誤且無本地內文；網址為獎學金頁）,claude-blind
+行政,https://www.linkedin.com/jobs/,0,0,LinkedIn 求職首頁，未列出具體職缺,claude-blind
+行政,https://www.cake.me/jobs,0,0,Cake 熱門職缺列表頁，未見行政實習職缺,claude-blind
+行政,https://www.bizlinktech.com/de/open-positions/hr-and-administrative-intern,1,0,BizLink 人資與行政實習生，台南、無年資要求，2026-04 刊登仍有 Apply Now,claude-blind
+行政,https://job-boards.greenhouse.io/appier/jobs/6612688,0,0,Appier 業務助理實習，以銷售支援為主，非行政職,claude-blind
+行政,"https://eng.ntut.edu.tw/p/406-1091-156032,r2180.php?Lang=zh-tw",1,0,北科轉貼 Vuori Taiwan 行政實習生，台北、在學生即可，未標截止,claude-blind
+行政,https://rtv.ntua.edu.tw/manager_admin/new_file_download.php?Pact=FileDownLoad&Pval=357956,0,1,TaiwanPlus 2023 暑期實習說明 PDF，梯次已過且非行政職,claude-blind
+行政,https://www.104.com.tw/jobs/search/?keyword=行政實習,0,0,無法開啟（104 搜尋頁 403、快取為自動化阻擋頁）,claude-blind
+行政,https://www.yourator.co/jobs,0,0,Yourator 職缺列表空殼頁，未列出具體職缺,claude-blind
+行政,https://www.1111.com.tw/search/job?page=1&ks=%E4%BA%BA%E8%B3%87%E5%AF%A6%E7%BF%92%E7%94%9F%2F%E5%B7%A5%E8%AE%80%E7%94%9F,0,0,無法開啟（1111 搜尋頁卡在安全驗證，讀不到職缺）,claude-blind
+行政,https://cd.nccu.edu.tw/news/view/1598,0,1,政大轉貼北市青年局國際實習生計畫，申請期限 4/7 已過,claude-blind
+行政,https://www.csie.ncku.edu.tw/media/post/files/%E8%A1%8C%E6%94%BF%E9%99%A2%E8%BE%B2%E6%A5%AD%E5%A7%94%E5%93%A1%E6%9C%83%E6%9E%97%E5%8B%99%E5%B1%80110%E5%B9%B4%E5%BA%A6%E6%9A%91%E6%9C%9F%E5%AF%A6%E7%BF%92%E5%AD%B8%E7%94%9F%E6%8B%9B%E5%8B%9F%E4%BD%9C%E6%A5%AD%E8%A6%81%E9%BB%9E.pdf,0,1,林務局 110 年度暑期實習招募要點，年度已過,claude-blind
+行政,https://careers.apac.deloitte.com/Taiwan/job/Intern%EF%BC%8DBusiness-Process-Solutions%EF%BC%8DTax%EF%BC%8DT&L/650-en_US,1,0,Deloitte 台北稅務 BPS 實習，文件整理與行政工作為主、無年資要求，仍可應徵,claude-blind
+行政,https://careers.apac.deloitte.com/Taiwan/job/Intern%EF%BC%8DInvestment-and-Work-Permit-Affairs%EF%BC%8DTax%EF%BC%8DT&L/829-en_US,1,0,Deloitte 台北投資與工作許可實習，以行政作業為主、無年資要求，仍可應徵,claude-blind
+行政,http://pmp.thu.edu.tw/web/news/list.php?cid=9,0,0,東海行政系實習公告列表，各機構實習細節在附件，看不出有行政類職缺,claude-blind
+行政,https://rich.yda.gov.tw/,0,0,RICH 職場體驗網首頁，未直接列出具體職缺,claude-blind
+行政,https://tecs.nknu.edu.tw/WccafpsFs/cmsfiles/files/113%E5%B9%B4%E8%BC%94%E5%B0%8E%E6%95%99%E5%B8%AB%E6%89%8B%E5%86%8A.pdf,0,0,高師大教育實習輔導教師手冊，非實習職缺,claude-blind
+行政,https://careers.apac.deloitte.com/Taiwan/job/Intern%EF%BC%8DInvestment-&-Registration%EF%BC%8DTax%EF%BC%8DT&L/798-en_US,1,0,Deloitte 台北投資與登記實習，申請文件準備等行政工作、無年資要求，仍可應徵,claude-blind
+行政,https://course.thu.edu.tw/view/107/2/2104,0,0,東海行政實習（二）課程介紹頁，非職缺,claude-blind

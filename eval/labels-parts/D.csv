@@ -1,0 +1,39 @@
+query,url,suitable,expired,reason,labeler
+財務,https://tshr.taishinholdings.com.tw/Intern,1,0,新光金 2027 Early Win 職場體驗計畫招募中，含銀行／證券職務，無年資要求,claude-blind
+財務,https://www.104.com.tw/jobs/search/?keyword=財務實習,0,0,無法開啟（104 搜尋頁，WebFetch 403、本地內文為自動化阻擋頁）,claude-blind
+財務,https://www.yourator.co/jobs,0,0,Yourator 職缺總覽頁，只有導覽列，沒有列出任何職缺,claude-blind
+財務,"https://tc100.chihlee.edu.tw/p/406-1010-131833,r19.php",0,1,凱基銀行 2027 實習含財務分析實習生，但校內收件截止 2026/10/28 已過,claude-blind
+財務,https://www.yourator.co/companies/hourloop/jobs/42163,1,0,Yourator 職缺，Hour Loop 台北財務分析助理實習，時薪 200、無年資要求，仍可應徵,claude-blind
+財務,"https://www.cm.nsysu.edu.tw/p/406-1024-386157,r159.php?Lang=zh-tw",0,1,美好證券助理財務顧問實習生，履歷收件至 2026/12/16 已截止,claude-blind
+財務,https://fin.nfu.edu.tw/zh_tw/intern/%5B%E8%87%BA%E7%81%A3%E4%BC%81%E9%8A%80%5D115%E5%AD%B8%E5%B9%B4%E5%BA%A6%E4%B8%8B%E5%AD%B8%E6%9C%9F%E5%AF%A6%E7%BF%92%E6%8B%9B%E5%8B%9F%EF%BC%8D%E6%9C%AC%E7%B3%BB3%E5%90%8D-%E5%A0%B1%E5%90%8D%E5%89%8D%E8%AB%8B%E7%A2%BA%E8%AA%8D%E9%8C%84%E5%8F%96%E5%BE%8C%E5%8F%AF%E7%A2%BA%E5%AF%A6%E5%A0%B1%E5%88%B0-28183708,0,1,臺灣企銀實習，限虎尾科大財金系，報名截止 2026/10/23 已過,claude-blind
+財務,https://www.canarywharfian.co.uk/jobs/nomura/2027-investment-banking-summer-internship-program-taiwan/300403e7-5b66-49c5-9992-9d07111e0c85,0,0,無法開啟（404，本地內文也是 Page Not Found）,claude-blind
+財務,https://www.1111.com.tw/search/job?ks=財務實習,0,0,無法開啟（1111 搜尋頁只顯示安全驗證，讀不到職缺）,claude-blind
+財務,https://www.yourator.co/companies/OakMega/jobs/47475,0,1,Yourator OakMega 財會實習，頁面標示停止招募,claude-blind
+財務,https://www.linkedin.com/jobs/view/4365471003,0,0,無法開啟（LinkedIn 404，本地內文為找不到頁面）,claude-blind
+財務,https://www.instagram.com/p/Dd07zjbCA--,0,1,聯合國大學財務中心遠端實習，非台灣單位，截止 2026/10/4 已過,claude-blind
+財務,"https://www.cm.nsysu.edu.tw/p/406-1024-364433,r161.php?Lang=zh-tw",0,1,中鋼財務／會計實習，申請截止 2025/11/16 已過,claude-blind
+財務,https://www.linkedin.com/jobs/search/?keywords=Finance%20Intern&location=Taiwan,0,0,無法開啟（LinkedIn 429，本地內文為空）,claude-blind
+財務,https://www.greenvines.com.tw/pages/internship-winter,0,1,綠藤 2027 寒假實習含財會實習生，但收件截止 11/2 已過,claude-blind
+財務,https://www.wondercv.com/xiaozhao/southern-finance-group-accounting-intern-guangzhou-13492-08c11e,0,1,廣州財務實習，非台灣，頁面標示已過期,claude-blind
+財務,https://www.dbs.com/newsroom/20260311_TW_DBS_HR_summer_internship,0,1,星展台灣 2026 暑期實習新聞稿，報名至 2026/4/6 已截止,claude-blind
+財務,https://www.iagora.com/work/en/internships/taiwan,1,0,iAgora 台灣實習列表，直接列出台北 Finance Intern（2027/1 起），未見年資要求,claude-blind
+財務,https://www.cake.me/jobs,0,0,Cake 職缺總覽頁，列出的職缺沒有財務實習,claude-blind
+資料分析,https://www.instagram.com/p/C76lv-zSAZh,0,1,臺大職涯中心數據分析實習生，2024/6/23 截止已過,claude-blind
+資料分析,https://www.cake.me/companies/upyoung/jobs/strategic-investment-and-industry-analysis-specialist-fa5,0,0,Cake 上洋策略投資與產業分析實習，屬投資研究，非資料分析職務,claude-blind
+資料分析,https://www.1111.com.tw/,0,0,1111 首頁，沒有列出職缺,claude-blind
+資料分析,https://www.cake.me/companies/ASML-Taiwan/jobs/j00349763-internship-cs-hmi-npi-data-analyst-intern-hsinchu-f5667968c3149db1244b1485ec7095,1,0,Cake ASML 新竹 Data Analyst Intern，不限年資，仍可快速應徵,claude-blind
+資料分析,https://vicedu.com/vic_class1-%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90%E5%AE%9E%E4%B9%A0,0,0,加拿大補習班數據分析實習課程廣告,claude-blind
+資料分析,https://www.karkidi.com/job-details/77387-data-analyst-intern-job,0,0,轉貼 Appier Data Analyst Intern，刊登於 2024/4/25，非目前職缺,claude-blind
+資料分析,https://www.highmarkcareer.cn/qzjl/14852.html,0,0,中國求職服務網站的留學生數據分析實習準備文章,claude-blind
+資料分析,https://www.yourator.co/jobs,0,0,Yourator 職缺總覽頁，只有導覽列，沒有列出任何職缺,claude-blind
+資料分析,https://www.cake.me/companies/logitech/jobs/bfbeaf7b529c1001cda46700d63f0000-spring-internship-transformation-in-68b9229e677ff370cbabea5a717874,1,0,Cake Logitech 新竹春季實習，工作含營運數據分析與儀表板，不限年資,claude-blind
+資料分析,https://www.linkedin.com/jobs/,0,0,LinkedIn 職缺首頁，沒有列出職缺,claude-blind
+資料分析,https://www.cake.me/jobs,0,0,Cake 職缺總覽頁，列出的職缺沒有資料分析實習,claude-blind
+資料分析,"https://ocean.nsysu.edu.tw/p/406-1271-384105,r3558.php?Lang=zh-tw",1,0,中山海科系轉知凱基金控 2027 數據分析實習生（2027/1–6 月），附 104 原始職缺，未列年資要求,claude-blind
+資料分析,https://www.104.com.tw/jobs/search/?keyword=資料分析實習,0,0,無法開啟（104 搜尋頁，WebFetch 403、本地內文為自動化阻擋頁）,claude-blind
+資料分析,https://tw.linkedin.com/jobs/view/data-analyst-intern-at-appier-4465032223,0,0,無法開啟（LinkedIn 404，本地內文為找不到頁面）,claude-blind
+資料分析,https://www.cake.me/companies/micron-technology/jobs/6113227b-3d29-4601-873e-080ecb35920d-2027-springsemester-intern-c-5d76ffc5288be2cf67a48f3a61962a,0,0,Cake 美光企業發展實習，屬投資併購分析，非資料分析職務,claude-blind
+資料分析,https://www.tvbs.com.tw/careers/hiring.html?tab=2,1,0,TVBS 校園徵才頁列出資料分析工程師實習生，科系不拘、無年資要求,claude-blind
+資料分析,https://www.linkedin.com/jobs/view/4346260492,0,0,無法開啟（LinkedIn 404，本地內文為找不到頁面）,claude-blind
+資料分析,https://www.instagram.com/carplus_career,0,0,格上租車 IG 招募帳號首頁，沒有列出資料分析實習,claude-blind
+資料分析,https://www.104.com.tw/jobs/search?keyword=%E8%B3%87%E6%96%99%E7%A7%91%E5%AD%B8+%E6%95%B8%E6%93%9A%E5%88%86%E6%9E%90+%E5%88%86%E6%9E%90&ro=2,0,0,無法開啟（104 搜尋頁，WebFetch 403、本地內文為自動化阻擋頁）,claude-blind

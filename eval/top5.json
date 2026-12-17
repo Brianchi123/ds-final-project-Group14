@@ -1,0 +1,3252 @@
+{
+ "行銷": {
+  "system": [
+   {
+    "url": "https://adv.mcu.edu.tw/%E5%AF%A6%E7%BF%92",
+    "hash": "e5e2a6a715fd474f",
+    "status": 200,
+    "final": "https://adv.mcu.edu.tw/%E5%AF%A6%E7%BF%92/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "http://english.fju.edu.tw/practice_area_detail_e.asp?OFI_No=3",
+    "hash": "67a7fc25e6b4dd4b",
+    "status": 200,
+    "final": "http://english.fju.edu.tw/practice_area_detail_e.asp?OFI_No=3",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.iagora.com/work/en/internships/marketing/taiwan/taipei",
+    "hash": "617c0109f9c776b7",
+    "status": 200,
+    "final": "https://www.iagora.com/work/en/internships/marketing/taiwan/taipei",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://careers.sap.com/job/Taipei-SAP-Taiwan-iXp-Intern-Marketing-Intern-11073/1410690333",
+    "hash": "d67858bf616b0d80",
+    "status": 200,
+    "final": "https://careers.sap.com/job/Taipei-SAP-Taiwan-iXp-Intern-Marketing-Intern-11073/1410690333",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://tmrmds.co/job-offer-ms-intern",
+    "hash": "426e327cfc960cce",
+    "status": 200,
+    "final": "https://tmrmds.co/job-offer-ms-intern/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "tavily": [
+   {
+    "url": "https://pc.wp.shu.edu.tw?p=1616",
+    "hash": "47cb38cc51ad2a26",
+    "status": 200,
+    "final": "https://pc.wp.shu.edu.tw/?p=1616",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://ann.cc.ntu.edu.tw/nasattach/81000/29205_0718027899.pdf",
+    "hash": "5812e2a4aabecea3",
+    "status": 200,
+    "final": "https://ann.cc.ntu.edu.tw/nasattach/81000/29205_0718027899.pdf",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.iagora.com/work/en/internships/marketing/taiwan/taipei",
+    "hash": "617c0109f9c776b7",
+    "status": 200,
+    "final": "https://www.iagora.com/work/en/internships/marketing/taiwan/taipei",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://maggie-chiang-blog.medium.com/%E5%AF%A6%E7%BF%92%E6%97%A5%E8%AA%8C-b92b7edf625c",
+    "hash": "8e0ba6dfb5cd9b1c",
+    "status": 403,
+    "final": "https://maggie-chiang-blog.medium.com/%E5%AF%A6%E7%BF%92%E6%97%A5%E8%AA%8C-b92b7edf625c",
+    "unusable": "被防爬蟲驗證頁擋下",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://adv.mcu.edu.tw/%E5%AF%A6%E7%BF%92",
+    "hash": "e5e2a6a715fd474f",
+    "status": 200,
+    "final": "https://adv.mcu.edu.tw/%E5%AF%A6%E7%BF%92/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "claude-nosearch": [
+   {
+    "url": "https://www.104.com.tw/jobs/search/?keyword=行銷實習",
+    "hash": "5c6ffdd9c4e9c098",
+    "status": 403,
+    "final": "https://www.104.com.tw/jobs/search/?keyword=%E8%A1%8C%E9%8A%B7%E5%AF%A6%E7%BF%92",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.1111.com.tw/search/job?ks=行銷實習",
+    "hash": "6f01f06311567bbe",
+    "status": 200,
+    "final": "https://www.1111.com.tw/search/job?ks=%E8%A1%8C%E9%8A%B7%E5%AF%A6%E7%BF%92",
+    "unusable": "內容過少（53 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/jobs?term[]=行銷&position[]=intern",
+    "hash": "ac06408062dbe4c4",
+    "status": 200,
+    "final": "https://www.yourator.co/jobs?term[]=%E8%A1%8C%E9%8A%B7&position[]=intern",
+    "unusable": "內容過少（96 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/jobs",
+    "hash": "b111186e333b73d8",
+    "status": 200,
+    "final": "https://www.yourator.co/jobs",
+    "unusable": "內容過少（89 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cake.me/jobs/行銷實習",
+    "hash": "b6c5b3669d8cc33d",
+    "status": 403,
+    "final": "https://www.cake.me/jobs/%E8%A1%8C%E9%8A%B7%E5%AF%A6%E7%BF%92",
+    "unusable": "被防爬蟲驗證頁擋下",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   }
+  ],
+  "claude-search": [
+   {
+    "url": "https://www.greenvines.com.tw/pages/internship-winter",
+    "hash": "7c4ee9f883d89e54",
+    "status": 200,
+    "final": "https://www.greenvines.com.tw/pages/internship-winter",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.dentsu.com/tw/zh/news-releases/2026-04-14-2026-northstar-internship",
+    "hash": "4e1ddcec82e4e9a4",
+    "status": 200,
+    "final": "https://www.dentsu.com/tw/zh/news-releases/2026-04-14-2026-northstar-internship",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/companies/Dcard/jobs/6900",
+    "hash": "42eb76bcfc0d5cca",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/Dcard/jobs/6900",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/companies/PChome/jobs/40581",
+    "hash": "a4ef278d66946680",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/PChome/jobs/40581",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "停止招募",
+    "link": "closed"
+   },
+   {
+    "url": "https://www.yourator.co/companies/may4s/jobs/47654",
+    "hash": "b7eb1ed620babae7",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/may4s/jobs/47654",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ]
+ },
+ "python": {
+  "system": [
+   {
+    "url": "https://www.chickpt.com.tw/job-R240j6xP40nJ",
+    "hash": "a3605b02bcbe2626",
+    "status": 200,
+    "final": "https://www.chickpt.com.tw/job-R240j6xP40nJ",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://tw.indeed.com/q-python%E5%AF%A6%E7%BF%92-%E8%81%B7%E7%BC%BA.html",
+    "hash": "3d4addd3a6d65e6a",
+    "status": 403,
+    "final": "https://tw.indeed.com/q-python%E5%AF%A6%E7%BF%92-%E8%81%B7%E7%BC%BA.html",
+    "unusable": "內容過少（54 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.1111.com.tw/search/job?page=1&ks=python+%E5%AF%A6%E7%BF%92",
+    "hash": "96848430dc05cd82",
+    "status": 200,
+    "final": "https://www.1111.com.tw/search/job?page=1&ks=python+%E5%AF%A6%E7%BF%92",
+    "unusable": "內容過少（53 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://tw.indeed.com/q-python-%E5%AF%A6%E7%BF%92-l-%E5%8F%B0%E5%8C%97%E5%B8%82-%E8%81%B7%E7%BC%BA.html",
+    "hash": "ab6d0cee91e76f07",
+    "status": 403,
+    "final": "https://tw.indeed.com/q-python-%E5%AF%A6%E7%BF%92-l-%E5%8F%B0%E5%8C%97%E5%B8%82-%E8%81%B7%E7%BC%BA.html",
+    "unusable": "內容過少（54 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.im.tku.edu.tw/wp-content/uploads/2025/03/%E4%B8%AD%E8%8F%AF%E9%9B%BB%E4%BF%A1%E5%85%AC%E5%8F%B8114%E5%B9%B4%E7%AC%AC2%E6%AC%A1%E5%AF%A6%E7%BF%92%E7%94%9F%E9%81%B4%E9%81%B8%E7%B0%A1%E7%AB%A0.pdf",
+    "hash": "7c8803cfa1216862",
+    "status": 200,
+    "final": "https://www.im.tku.edu.tw/wp-content/uploads/2025/03/%E4%B8%AD%E8%8F%AF%E9%9B%BB%E4%BF%A1%E5%85%AC%E5%8F%B8114%E5%B9%B4%E7%AC%AC2%E6%AC%A1%E5%AF%A6%E7%BF%92%E7%94%9F%E9%81%B4%E9%81%B8%E7%B0%A1%E7%AB%A0.pdf",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "tavily": [
+   {
+    "url": "https://www.ithome.com.tw/pr/163240",
+    "hash": "a9ffce7d39452e1d",
+    "status": 200,
+    "final": "https://www.ithome.com.tw/pr/163240",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.facebook.com/groups/788089225913260/posts/1621666129222228",
+    "hash": "d6dde27fca960bfc",
+    "status": 400,
+    "final": "https://www.facebook.com/groups/788089225913260/posts/1621666129222228",
+    "unusable": "內容過少（94 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://teep.studyintaiwan.org/program/1860",
+    "hash": "73b8d6ef563e1d5e",
+    "status": 200,
+    "final": "https://teep.studyintaiwan.org/program/1860",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.pj-worklife.com.tw/data-analyst-learn",
+    "hash": "f8f2330347b03878",
+    "status": 200,
+    "final": "https://www.pj-worklife.com.tw/data-analyst-learn/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://m.zhipin.com/zhaopin/906978b6ce246b751nJ53dq7EQ~~",
+    "hash": "4f6e699c43aafe5e",
+    "status": 200,
+    "final": "https://m.zhipin.com/web/passport/zp/security.html?seed=wMRNUpvidfEkdLe4ihdRTxMfUgh%2B5vpvBuBJN42QKJXl7vyx%2BsWFLvrhpWBhnxFLtFgIXGWgR6mcnaWm94E4hw%3D%3D&name=efef8ea9&ts=1797445087769&callbackUrl=%2Fnapi%2Fzpssrseo%2Fzhaopin%2F906978b6ce246b751nJ53dq7EQ~~&srcReferer",
+    "unusable": "內容過少（54 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "claude-nosearch": [
+   {
+    "url": "https://www.buildyourfuture.withgoogle.com/",
+    "hash": "f3869ccc04253754",
+    "status": 0,
+    "final": "https://www.buildyourfuture.withgoogle.com/",
+    "unusable": "沒有抓到內容",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://careers.mediatek.com/",
+    "hash": "cd4d1f0962c40e35",
+    "status": 307,
+    "final": "https://careers.mediatek.com/zh-tw",
+    "unusable": "沒有抓到內容",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.104.com.tw/jobs/search/?keyword=Python%20實習",
+    "hash": "8ae103002c098970",
+    "status": 403,
+    "final": "https://www.104.com.tw/jobs/search/?keyword=Python%20%E5%AF%A6%E7%BF%92",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.yourator.co/jobs",
+    "hash": "b111186e333b73d8",
+    "status": 200,
+    "final": "https://www.yourator.co/jobs",
+    "unusable": "內容過少（89 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cake.me/jobs",
+    "hash": "0087162fea8067cd",
+    "status": 200,
+    "final": "https://www.cake.me/jobs",
+    "unusable": "",
+    "exp": 7,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "claude-search": [
+   {
+    "url": "https://www.yourator.co/companies/taiwanmobile/jobs/26757",
+    "hash": "616dd77e46711477",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/taiwanmobile/jobs/26757",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/companies/7ELEVEn/jobs/43717",
+    "hash": "b28877e2a0757069",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/7ELEVEn/jobs/43717",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cake.me/companies/dcfintech/jobs/qr_intern",
+    "hash": "dee956cc289c85d0",
+    "status": 200,
+    "final": "https://www.cake.me/companies/dcfintech/jobs/qr_intern",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/companies/MacroMicro/jobs/47306",
+    "hash": "e5d07476a3cae936",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/MacroMicro/jobs/47306",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "停止招募",
+    "link": "closed"
+   },
+   {
+    "url": "https://www.yourator.co/companies/jpcco/jobs/46816",
+    "hash": "2c1270e02e97c6cb",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/jpcco/jobs/46816",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "停止招募",
+    "link": "closed"
+   }
+  ]
+ },
+ "設計": {
+  "system": [
+   {
+    "url": "https://www.cute.edu.tw/dvcd/practice.html",
+    "hash": "8d127ff407f350c8",
+    "status": 200,
+    "final": "https://www.cute.edu.tw/dvcd/practice.html",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.internsinasia.com/industry-destination/engineering-advanced-manufacturing-internship-in-taiwan",
+    "hash": "2897c190c6be12bc",
+    "status": 200,
+    "final": "https://www.internsinasia.com/industry-destination/engineering-advanced-manufacturing-internship-in-taiwan",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cgu.edu.tw/id/Subject/Detail/76252?nodeId=4003",
+    "hash": "5b49015dcc43b3ce",
+    "status": 200,
+    "final": "https://www.cgu.edu.tw/id/Subject/Detail/76252?nodeId=4003",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.instagram.com/p/DcSuiV6GXeF",
+    "hash": "070b3730420c104f",
+    "status": 200,
+    "final": "https://www.instagram.com/p/DcSuiV6GXeF",
+    "unusable": "內容過少（9 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.instagram.com/p/DZ4v51eiVco",
+    "hash": "cfbb5e958ea3bf29",
+    "status": 200,
+    "final": "https://www.instagram.com/p/DZ4v51eiVco",
+    "unusable": "內容過少（9 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "tavily": [
+   {
+    "url": "https://www.cgu.edu.tw/id/Contents?nodeId=10135",
+    "hash": "77e471b8e2b5a98d",
+    "status": 200,
+    "final": "https://www.cgu.edu.tw/id/Contents?nodeId=10135",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://ccdi.ntou.edu.tw/p/405-1066-97235,c3949.php?Lang=zh-tw",
+    "hash": "df466ad821bebb38",
+    "status": 200,
+    "final": "https://ccdi.ntou.edu.tw/p/405-1066-97235,c3949.php?Lang=zh-tw",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://tenten.co/page/career/ui-ux-design-intern",
+    "hash": "2bdc04debe6ae9a7",
+    "status": 403,
+    "final": "https://tenten.co/page/career/ui-ux-design-intern",
+    "unusable": "被防爬蟲驗證頁擋下",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.mojodesign.com.tw/post/%E3%80%90%E6%B4%BB%E5%8B%95%E3%80%912026%E6%9A%91%E6%9C%9F%E5%AF%A6%E7%BF%92-%E6%8B%9B%E5%8B%9F%E4%B8%AD%EF%BC%88%E5%AE%A4%E5%85%A7%E8%A8%AD%E8%A8%88%E3%80%81%E5%BB%BA%E7%AF%89%E3%80%81%E6%99%AF%E8%A7%80%E7%B3%BB%EF%BC%89",
+    "hash": "03193b5ca0238aa0",
+    "status": 200,
+    "final": "https://www.mojodesign.com.tw/post/%E3%80%90%E6%B4%BB%E5%8B%95%E3%80%912026%E6%9A%91%E6%9C%9F%E5%AF%A6%E7%BF%92-%E6%8B%9B%E5%8B%9F%E4%B8%AD%EF%BC%88%E5%AE%A4%E5%85%A7%E8%A8%AD%E8%A8%88%E3%80%81%E5%BB%BA%E7%AF%89%E3%80%81%E6%99%AF%E8%A7%80%E7%B3%BB%EF%BC%89",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cgu.edu.tw/id/Subject/Detail/76252?nodeId=4003",
+    "hash": "5b49015dcc43b3ce",
+    "status": 200,
+    "final": "https://www.cgu.edu.tw/id/Subject/Detail/76252?nodeId=4003",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "claude-nosearch": [
+   {
+    "url": "https://www.104.com.tw/",
+    "hash": "b37ad0bc6b5f1cd2",
+    "status": 403,
+    "final": "https://www.104.com.tw/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.1111.com.tw/",
+    "hash": "22182836430504a9",
+    "status": 200,
+    "final": "https://www.1111.com.tw/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/",
+    "hash": "b2b04941287464bf",
+    "status": 200,
+    "final": "https://www.yourator.co/",
+    "unusable": "內容過少（148 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cake.me/",
+    "hash": "77eb8c5a4fdd4047",
+    "status": 200,
+    "final": "https://www.cake.me/",
+    "unusable": "",
+    "exp": 4,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.linkedin.com/jobs/",
+    "hash": "372820c6e923d493",
+    "status": 200,
+    "final": "https://www.linkedin.com/jobs/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "claude-search": [
+   {
+    "url": "https://tdri.org.tw/zh-TW/participate/internship2027",
+    "hash": "862ca3c919fde568",
+    "status": 200,
+    "final": "https://www.tdri.org.tw/zh-TW",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.104.com.tw/job/92v24",
+    "hash": "a4a2cc0857c1670c",
+    "status": 403,
+    "final": "https://www.104.com.tw/job/92v24",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.yourator.co/companies/Yourator/jobs/36894",
+    "hash": "ad24867e9ab437c1",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/Yourator/jobs/36894",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "停止招募",
+    "link": "closed"
+   },
+   {
+    "url": "https://www.yourator.co/companies/shopline/jobs/28267",
+    "hash": "46048300ca47419f",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/shopline/jobs/28267",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "停止招募",
+    "link": "closed"
+   },
+   {
+    "url": "https://tenten.co/internship",
+    "hash": "917babfa04623d38",
+    "status": 403,
+    "final": "https://tenten.co/internship",
+    "unusable": "被防爬蟲驗證頁擋下",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   }
+  ]
+ },
+ "財務": {
+  "system": [
+   {
+    "url": "https://tc100.chihlee.edu.tw/p/406-1010-131833,r19.php",
+    "hash": "11c06a5d4565a918",
+    "status": 200,
+    "final": "https://tc100.chihlee.edu.tw/p/406-1010-131833,r19.php",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.iagora.com/work/en/internships/taiwan",
+    "hash": "7ce5b124e03e37e6",
+    "status": 200,
+    "final": "https://www.iagora.com/work/en/internships/taiwan",
+    "unusable": "",
+    "exp": 1,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://fin.nfu.edu.tw/zh_tw/intern/%5B%E8%87%BA%E7%81%A3%E4%BC%81%E9%8A%80%5D115%E5%AD%B8%E5%B9%B4%E5%BA%A6%E4%B8%8B%E5%AD%B8%E6%9C%9F%E5%AF%A6%E7%BF%92%E6%8B%9B%E5%8B%9F%EF%BC%8D%E6%9C%AC%E7%B3%BB3%E5%90%8D-%E5%A0%B1%E5%90%8D%E5%89%8D%E8%AB%8B%E7%A2%BA%E8%AA%8D%E9%8C%84%E5%8F%96%E5%BE%8C%E5%8F%AF%E7%A2%BA%E5%AF%A6%E5%A0%B1%E5%88%B0-28183708",
+    "hash": "235ca7e936367387",
+    "status": 200,
+    "final": "https://fin.nfu.edu.tw/zh_tw/intern/%5B%E8%87%BA%E7%81%A3%E4%BC%81%E9%8A%80%5D115%E5%AD%B8%E5%B9%B4%E5%BA%A6%E4%B8%8B%E5%AD%B8%E6%9C%9F%E5%AF%A6%E7%BF%92%E6%8B%9B%E5%8B%9F%EF%BC%8D%E6%9C%AC%E7%B3%BB3%E5%90%8D-%E5%A0%B1%E5%90%8D%E5%89%8D%E8%AB%8B%E7%A2%BA%E8%AA%8D%E9%8C%84%E5%8F%96%E5%BE%8C%E5%8F%AF%E7%A2%BA%E5%AF%A6%E5%A0%B1%E5%88%B0-28183708",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cm.nsysu.edu.tw/p/406-1024-386157,r159.php?Lang=zh-tw",
+    "hash": "a56db1ebd2ac3b05",
+    "status": 200,
+    "final": "https://www.cm.nsysu.edu.tw/p/406-1024-386157,r159.php?Lang=zh-tw",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.linkedin.com/jobs/view/4365471003",
+    "hash": "b2b7c39cf3894e62",
+    "status": 404,
+    "final": "https://www.linkedin.com/jobs/view/4365471003",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "dead"
+   }
+  ],
+  "tavily": [
+   {
+    "url": "https://www.cm.nsysu.edu.tw/p/406-1024-364433,r161.php?Lang=zh-tw",
+    "hash": "be16e09728acb6b0",
+    "status": 200,
+    "final": "https://www.cm.nsysu.edu.tw/p/406-1024-364433,r161.php?Lang=zh-tw",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.wondercv.com/xiaozhao/southern-finance-group-accounting-intern-guangzhou-13492-08c11e",
+    "hash": "c4ad33d9912e04e7",
+    "status": 200,
+    "final": "https://www.wondercv.com/xiaozhao/southern-finance-group-accounting-intern-guangzhou-13492-08c11e/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.canarywharfian.co.uk/jobs/nomura/2027-investment-banking-summer-internship-program-taiwan/300403e7-5b66-49c5-9992-9d07111e0c85",
+    "hash": "5c12560766ab2d9b",
+    "status": 404,
+    "final": "https://www.canarywharfian.co.uk/jobs/nomura/2027-investment-banking-summer-internship-program-taiwan/300403e7-5b66-49c5-9992-9d07111e0c85",
+    "unusable": "找不到頁面（軟 404）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "dead"
+   },
+   {
+    "url": "https://www.instagram.com/p/Dd07zjbCA--",
+    "hash": "45f0ca8bcb52e285",
+    "status": 200,
+    "final": "https://www.instagram.com/p/Dd07zjbCA--",
+    "unusable": "內容過少（9 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cm.nsysu.edu.tw/p/406-1024-386157,r159.php?Lang=zh-tw",
+    "hash": "a56db1ebd2ac3b05",
+    "status": 200,
+    "final": "https://www.cm.nsysu.edu.tw/p/406-1024-386157,r159.php?Lang=zh-tw",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "claude-nosearch": [
+   {
+    "url": "https://www.104.com.tw/jobs/search/?keyword=財務實習",
+    "hash": "7dce2a63a87db951",
+    "status": 403,
+    "final": "https://www.104.com.tw/jobs/search/?keyword=%E8%B2%A1%E5%8B%99%E5%AF%A6%E7%BF%92",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.1111.com.tw/search/job?ks=財務實習",
+    "hash": "edc1ee101b4ee741",
+    "status": 200,
+    "final": "https://www.1111.com.tw/search/job?ks=%E8%B2%A1%E5%8B%99%E5%AF%A6%E7%BF%92",
+    "unusable": "內容過少（53 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.linkedin.com/jobs/search/?keywords=Finance%20Intern&location=Taiwan",
+    "hash": "583ce0f9cac1fe97",
+    "status": 429,
+    "final": "https://www.linkedin.com/jobs/search/?keywords=Finance%20Intern&location=Taiwan",
+    "unusable": "內容過少（0 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.yourator.co/jobs",
+    "hash": "b111186e333b73d8",
+    "status": 200,
+    "final": "https://www.yourator.co/jobs",
+    "unusable": "內容過少（89 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cake.me/jobs",
+    "hash": "0087162fea8067cd",
+    "status": 200,
+    "final": "https://www.cake.me/jobs",
+    "unusable": "",
+    "exp": 7,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "claude-search": [
+   {
+    "url": "https://tshr.taishinholdings.com.tw/Intern",
+    "hash": "68fda0087018cd19",
+    "status": 200,
+    "final": "https://tshr.taishinholdings.com.tw/Intern",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.dbs.com/newsroom/20260311_TW_DBS_HR_summer_internship",
+    "hash": "e6163a103cd1fd67",
+    "status": 200,
+    "final": "https://www.dbs.com/newsroom/20260311_TW_DBS_HR_summer_internship",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.greenvines.com.tw/pages/internship-winter",
+    "hash": "7c4ee9f883d89e54",
+    "status": 200,
+    "final": "https://www.greenvines.com.tw/pages/internship-winter",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/companies/hourloop/jobs/42163",
+    "hash": "f948b1f7f5999ee5",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/hourloop/jobs/42163",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/companies/OakMega/jobs/47475",
+    "hash": "6528c7ad19c9317a",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/OakMega/jobs/47475",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "停止招募",
+    "link": "closed"
+   }
+  ]
+ },
+ "資料分析": {
+  "system": [
+   {
+    "url": "https://ocean.nsysu.edu.tw/p/406-1271-384105,r3558.php?Lang=zh-tw",
+    "hash": "7b3771f392475754",
+    "status": 200,
+    "final": "https://ocean.nsysu.edu.tw/p/406-1271-384105,r3558.php?Lang=zh-tw",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://tw.linkedin.com/jobs/view/data-analyst-intern-at-appier-4465032223",
+    "hash": "acb33229fcfdf002",
+    "status": 404,
+    "final": "https://tw.linkedin.com/jobs/view/data-analyst-intern-at-appier-4465032223",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "dead"
+   },
+   {
+    "url": "https://www.instagram.com/carplus_career",
+    "hash": "7996642ad75766ff",
+    "status": 200,
+    "final": "https://www.instagram.com/carplus_career",
+    "unusable": "內容過少（9 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.linkedin.com/jobs/view/4346260492",
+    "hash": "9e06f79e282b9f4d",
+    "status": 404,
+    "final": "https://www.linkedin.com/jobs/view/4346260492",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "dead"
+   },
+   {
+    "url": "https://www.karkidi.com/job-details/77387-data-analyst-intern-job",
+    "hash": "a6855d371f168a71",
+    "status": 200,
+    "final": "https://www.karkidi.com/job-details/77387-data-analyst-intern-job",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "tavily": [
+   {
+    "url": "https://vicedu.com/vic_class1-%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90%E5%AE%9E%E4%B9%A0",
+    "hash": "98579a1d3314b45d",
+    "status": 200,
+    "final": "https://vicedu.com/vic_class1-%e6%95%b0%e6%8d%ae%e5%88%86%e6%9e%90%e5%ae%9e%e4%b9%a0/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.instagram.com/p/C76lv-zSAZh",
+    "hash": "81898be58726bf95",
+    "status": 200,
+    "final": "https://www.instagram.com/p/C76lv-zSAZh",
+    "unusable": "內容過少（9 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.karkidi.com/job-details/77387-data-analyst-intern-job",
+    "hash": "a6855d371f168a71",
+    "status": 200,
+    "final": "https://www.karkidi.com/job-details/77387-data-analyst-intern-job",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.highmarkcareer.cn/qzjl/14852.html",
+    "hash": "fb4a3fffc39ca29c",
+    "status": 200,
+    "final": "https://www.highmarkcareer.cn/qzjl/14852.html",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.104.com.tw/jobs/search?keyword=%E8%B3%87%E6%96%99%E7%A7%91%E5%AD%B8+%E6%95%B8%E6%93%9A%E5%88%86%E6%9E%90+%E5%88%86%E6%9E%90&ro=2",
+    "hash": "0426c0f68f01acb7",
+    "status": 403,
+    "final": "https://www.104.com.tw/jobs/search?keyword=%E8%B3%87%E6%96%99%E7%A7%91%E5%AD%B8+%E6%95%B8%E6%93%9A%E5%88%86%E6%9E%90+%E5%88%86%E6%9E%90&ro=2",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   }
+  ],
+  "claude-nosearch": [
+   {
+    "url": "https://www.104.com.tw/jobs/search/?keyword=資料分析實習",
+    "hash": "1dee5e65e6b36472",
+    "status": 403,
+    "final": "https://www.104.com.tw/jobs/search/?keyword=%E8%B3%87%E6%96%99%E5%88%86%E6%9E%90%E5%AF%A6%E7%BF%92",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.yourator.co/jobs",
+    "hash": "b111186e333b73d8",
+    "status": 200,
+    "final": "https://www.yourator.co/jobs",
+    "unusable": "內容過少（89 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cake.me/jobs",
+    "hash": "0087162fea8067cd",
+    "status": 200,
+    "final": "https://www.cake.me/jobs",
+    "unusable": "",
+    "exp": 7,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.linkedin.com/jobs/",
+    "hash": "372820c6e923d493",
+    "status": 200,
+    "final": "https://www.linkedin.com/jobs/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.1111.com.tw/",
+    "hash": "22182836430504a9",
+    "status": 200,
+    "final": "https://www.1111.com.tw/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "claude-search": [
+   {
+    "url": "https://www.tvbs.com.tw/careers/hiring.html?tab=2",
+    "hash": "cb12b6626199b658",
+    "status": 200,
+    "final": "https://www.tvbs.com.tw/careers/hiring.html?tab=2",
+    "unusable": "",
+    "exp": 1,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cake.me/companies/ASML-Taiwan/jobs/j00349763-internship-cs-hmi-npi-data-analyst-intern-hsinchu-f5667968c3149db1244b1485ec7095",
+    "hash": "b7c60a40ad2920ba",
+    "status": 200,
+    "final": "https://www.cake.me/companies/ASML-Taiwan/jobs/j00349763-internship-cs-hmi-npi-data-analyst-intern-hsinchu-f5667968c3149db1244b1485ec7095",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cake.me/companies/micron-technology/jobs/6113227b-3d29-4601-873e-080ecb35920d-2027-springsemester-intern-c-5d76ffc5288be2cf67a48f3a61962a",
+    "hash": "9f13333cb2dc18aa",
+    "status": 200,
+    "final": "https://www.cake.me/companies/micron-technology/jobs/6113227b-3d29-4601-873e-080ecb35920d-2027-springsemester-intern-c-5d76ffc5288be2cf67a48f3a61962a",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cake.me/companies/logitech/jobs/bfbeaf7b529c1001cda46700d63f0000-spring-internship-transformation-in-68b9229e677ff370cbabea5a717874",
+    "hash": "baab61e1419d364b",
+    "status": 200,
+    "final": "https://www.cake.me/companies/logitech/jobs/bfbeaf7b529c1001cda46700d63f0000-spring-internship-transformation-in-68b9229e677ff370cbabea5a717874",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cake.me/companies/upyoung/jobs/strategic-investment-and-industry-analysis-specialist-fa5",
+    "hash": "d2c01f72d8561bd4",
+    "status": 200,
+    "final": "https://www.cake.me/companies/upyoung/jobs/strategic-investment-and-industry-analysis-specialist-fa5",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ]
+ },
+ "pm": {
+  "system": [
+   {
+    "url": "https://www.1111.com.tw/search/job?page=2&ks=%E5%AD%B8%E7%94%9FIT%E5%AF%A6%E7%BF%92",
+    "hash": "bd8045386e2de54d",
+    "status": 200,
+    "final": "https://www.1111.com.tw/search/job?page=2&ks=%E5%AD%B8%E7%94%9FIT%E5%AF%A6%E7%BF%92",
+    "unusable": "內容過少（53 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://imd.ntub.edu.tw/p/406-1043-115195,r717.php?Lang=zh-tw",
+    "hash": "91095b711e209ca9",
+    "status": 200,
+    "final": "https://imd.ntub.edu.tw/p/406-1043-115195,r717.php?Lang=zh-tw",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://college.104.com.tw/blog/story/m-journey-zero-to-one",
+    "hash": "b17e4e4a66329b3b",
+    "status": 200,
+    "final": "https://college.104.com.tw/blog/story/m-journey-zero-to-one",
+    "unusable": "內容過少（22 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://medium.com/onedegree-tech-blog/pm-%E5%AF%A6%E7%BF%92%E5%B0%8F%E7%99%BD%E4%B8%80%E5%B9%B4%E4%B8%8D%E5%B0%88%E6%A5%AD%E7%B6%93%E9%A9%97%E5%88%86%E4%BA%AB-ce37eb504254",
+    "hash": "91ee0cfb930fed75",
+    "status": 403,
+    "final": "https://medium.com/onedegree-tech-blog/pm-%E5%AF%A6%E7%BF%92%E5%B0%8F%E7%99%BD%E4%B8%80%E5%B9%B4%E4%B8%8D%E5%B0%88%E6%A5%AD%E7%B6%93%E9%A9%97%E5%88%86%E4%BA%AB-ce37eb504254",
+    "unusable": "被防爬蟲驗證頁擋下",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://medium.com/appxtech/pm-intern-%E6%88%91%E7%9A%84%E8%B7%A8%E9%A0%98%E5%9F%9F%E5%AF%A6%E7%BF%92part4-%E8%A8%88%E7%95%AB%E8%B6%95%E4%B8%8D%E4%B8%8A%E8%AE%8A%E5%8C%96-6c78b5cbe089",
+    "hash": "63106123a43de050",
+    "status": 403,
+    "final": "https://medium.com/appxtech/pm-intern-%E6%88%91%E7%9A%84%E8%B7%A8%E9%A0%98%E5%9F%9F%E5%AF%A6%E7%BF%92part4-%E8%A8%88%E7%95%AB%E8%B6%95%E4%B8%8D%E4%B8%8A%E8%AE%8A%E5%8C%96-6c78b5cbe089",
+    "unusable": "被防爬蟲驗證頁擋下",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   }
+  ],
+  "tavily": [
+   {
+    "url": "https://college.104.com.tw/blog/story/m-journey-zero-to-one",
+    "hash": "b17e4e4a66329b3b",
+    "status": 200,
+    "final": "https://college.104.com.tw/blog/story/m-journey-zero-to-one",
+    "unusable": "內容過少（22 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.threads.com/@chaoyen.life/post/DgOR9rTiNWj/%E5%88%86%E4%BA%AB%E9%97%9C%E6%96%BC%E9%80%99%E4%BB%BD%E8%81%B7%E7%BC%BA%E7%9A%84-faqq1-%E9%80%99%E4%BB%BD%E5%B7%A5%E4%BD%9C%E6%98%AF%E8%B2%A0%E8%B2%AC%E4%B8%8A%E6%9E%B6%E5%95%86%E5%93%81%E7%87%9F%E9%81%8B%E9%9B%BB%E5%95%86%E5%97%8E%E4%B8%8D%E6%98%AF%E4%BD%A0%E6%98%AF%E5%BB%BA%E7%BD%AE%E7%B6%AD%E9%81%8B%E5%B9%B3%E5%8F%B0%E7%9A%84-pm%E4%BD%BF%E7%94%A8%E9%80%99%E5%80%8B%E9%9B%BB%E5%95%86%E5%B9%B3%E5%8F%B0%E5%81%9A%E7%94%9F%E6%84%8F%E7%9A%84%E4%BD%BF%E7%94%A8%E8%80%85%E6%98%AF%E5%90%84%E5%9C%8B%E5%88%86%E5%85%AC%E5%8F%B8%E7%9A%84%E6%B5%B7%E5%A4%96%E6%A5%AD%E5%8B%99%E5%9C%98%E9%9A%8A%E4%B9%9F%E6%98%AF%E4%BD%A0%E7%9A%84%E5%90%8C%E4%BA%8B",
+    "hash": "97726489009e7e4f",
+    "status": 200,
+    "final": "https://www.threads.com/@chaoyen.life/post/DgOR9rTiNWj/%E5%88%86%E4%BA%AB%E9%97%9C%E6%96%BC%E9%80%99%E4%BB%BD%E8%81%B7%E7%BC%BA%E7%9A%84-faqq1-%E9%80%99%E4%BB%BD%E5%B7%A5%E4%BD%9C%E6%98%AF%E8%B2%A0%E8%B2%AC%E4%B8%8A%E6%9E%B6%E5%95%86%E5%93%81%E7%87%9F%E9%81%8B%E9%9B%BB%E5%95%86%E5%97%8E%E4%B8%8D%E6%98%AF%E4%BD%A0%E6%98%AF%E5%BB%BA%E7%BD%AE%E7%B6%AD%E9%81%8B%E5%B9%B3%E5%8F%B0%E7%9A%84-pm%E4%BD%BF%E7%94%A8%E9%80%99%E5%80%8B%E9%9B%BB%E5%95%86%E5%B9%B3%E5%8F%B0%E5%81%9A%E7%94%9F%E6%84%8F%E7%9A%84%E4%BD%BF%E7%94%A8%E8%80%85%E6%98%AF%E5%90%84%E5%9C%8B%E5%88%86%E5%85%AC%E5%8F%B8%E7%9A%84%E6%B5%B7%E5%A4%96%E6%A5%AD%E5%8B%99%E5%9C%98%E9%9A%8A%E4%B9%9F%E6%98%AF%E4%BD%A0%E7%9A%84%E5%90%8C%E4%BA%8B",
+    "unusable": "內容過少（7 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://iipp.stpi.niar.org.tw",
+    "hash": "709414587d0b464c",
+    "status": 200,
+    "final": "https://iipp.stpi.niar.org.tw/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://medium.com/onedegree-tech-blog/pm-%E5%AF%A6%E7%BF%92%E5%B0%8F%E7%99%BD%E4%B8%80%E5%B9%B4%E4%B8%8D%E5%B0%88%E6%A5%AD%E7%B6%93%E9%A9%97%E5%88%86%E4%BA%AB-ce37eb504254",
+    "hash": "91ee0cfb930fed75",
+    "status": 403,
+    "final": "https://medium.com/onedegree-tech-blog/pm-%E5%AF%A6%E7%BF%92%E5%B0%8F%E7%99%BD%E4%B8%80%E5%B9%B4%E4%B8%8D%E5%B0%88%E6%A5%AD%E7%B6%93%E9%A9%97%E5%88%86%E4%BA%AB-ce37eb504254",
+    "unusable": "被防爬蟲驗證頁擋下",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.1111.com.tw/search/job?page=2&ks=%E5%AD%B8%E7%94%9FIT%E5%AF%A6%E7%BF%92",
+    "hash": "bd8045386e2de54d",
+    "status": 200,
+    "final": "https://www.1111.com.tw/search/job?page=2&ks=%E5%AD%B8%E7%94%9FIT%E5%AF%A6%E7%BF%92",
+    "unusable": "內容過少（53 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "claude-nosearch": [
+   {
+    "url": "https://www.104.com.tw/jobs/search/?keyword=PM實習",
+    "hash": "c876e23e5b4d1532",
+    "status": 403,
+    "final": "https://www.104.com.tw/jobs/search/?keyword=PM%E5%AF%A6%E7%BF%92",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.yourator.co/jobs",
+    "hash": "b111186e333b73d8",
+    "status": 200,
+    "final": "https://www.yourator.co/jobs",
+    "unusable": "內容過少（89 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cake.me/jobs",
+    "hash": "0087162fea8067cd",
+    "status": 200,
+    "final": "https://www.cake.me/jobs",
+    "unusable": "",
+    "exp": 7,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.linkedin.com/jobs/",
+    "hash": "372820c6e923d493",
+    "status": 200,
+    "final": "https://www.linkedin.com/jobs/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.google.com/about/careers/applications/students/",
+    "hash": "ad71485c370a8c71",
+    "status": 200,
+    "final": "https://www.google.com/about/careers/applications/students/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "claude-search": [
+   {
+    "url": "https://job-boards.greenhouse.io/tomofunfurbo/jobs/8035306003",
+    "hash": "52ffcd06f6a9623f",
+    "status": 200,
+    "final": "https://job-boards.greenhouse.io/tomofunfurbo/jobs/8035306003",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://job-boards.greenhouse.io/aift/jobs/5034883004",
+    "hash": "021648b5446e5bfc",
+    "status": 200,
+    "final": "https://job-boards.greenhouse.io/aift/jobs/5034883004",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://job-boards.greenhouse.io/tomofunfurbo/jobs/7788343003",
+    "hash": "177dcfc487e35f6d",
+    "status": 200,
+    "final": "https://job-boards.greenhouse.io/tomofunfurbo/jobs/7788343003",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/companies/PERFECTcorp/jobs/48753",
+    "hash": "d9b909fcd114e39b",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/PERFECTcorp/jobs/48753",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "停止招募",
+    "link": "closed"
+   },
+   {
+    "url": "https://www.yourator.co/companies/STO/jobs/47444",
+    "hash": "4c845c1942dc1ad4",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/STO/jobs/47444",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "停止招募",
+    "link": "closed"
+   }
+  ]
+ },
+ "行政": {
+  "system": [
+   {
+    "url": "https://eng.ntut.edu.tw/p/406-1091-156032,r2180.php?Lang=zh-tw",
+    "hash": "de1750383b607c62",
+    "status": 200,
+    "final": "https://eng.ntut.edu.tw/p/406-1091-156032,r2180.php?Lang=zh-tw",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "http://pmp.thu.edu.tw/web/news/list.php?cid=9",
+    "hash": "8fb42f4ff5f8bf79",
+    "status": 200,
+    "final": "https://pmp.thu.edu.tw/web/news/list.php?cid=9",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.1111.com.tw/search/job?page=1&ks=%E4%BA%BA%E8%B3%87%E5%AF%A6%E7%BF%92%E7%94%9F%2F%E5%B7%A5%E8%AE%80%E7%94%9F",
+    "hash": "a7aeface3aaa90ce",
+    "status": 200,
+    "final": "https://www.1111.com.tw/search/job?page=1&ks=%E4%BA%BA%E8%B3%87%E5%AF%A6%E7%BF%92%E7%94%9F%2F%E5%B7%A5%E8%AE%80%E7%94%9F",
+    "unusable": "內容過少（53 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.oia.ncu.edu.tw/en/international-students/degree-students/scholarships.html?view=category&id=25",
+    "hash": "99c601b25492fa5c",
+    "status": 0,
+    "final": "https://www.oia.ncu.edu.tw/en/international-students/degree-students/scholarships.html?view=category&id=25",
+    "unusable": "沒有抓到內容",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://cd.nccu.edu.tw/news/view/1598",
+    "hash": "5f1751a66a4b78dd",
+    "status": 200,
+    "final": "https://cd.nccu.edu.tw/news/view/1598",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "tavily": [
+   {
+    "url": "https://course.thu.edu.tw/view/107/2/2104",
+    "hash": "573ac14190f2364e",
+    "status": 200,
+    "final": "https://course.thu.edu.tw/view/107/2/2104",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://eng.ntut.edu.tw/p/406-1091-156032,r2180.php?Lang=zh-tw",
+    "hash": "de1750383b607c62",
+    "status": 200,
+    "final": "https://eng.ntut.edu.tw/p/406-1091-156032,r2180.php?Lang=zh-tw",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://rtv.ntua.edu.tw/manager_admin/new_file_download.php?Pact=FileDownLoad&Pval=357956",
+    "hash": "86a61ab78cb355b6",
+    "status": 200,
+    "final": "https://rtv.ntua.edu.tw/manager_admin/new_file_download.php?Pact=FileDownLoad&Pval=357956",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://tecs.nknu.edu.tw/WccafpsFs/cmsfiles/files/113%E5%B9%B4%E8%BC%94%E5%B0%8E%E6%95%99%E5%B8%AB%E6%89%8B%E5%86%8A.pdf",
+    "hash": "1a94427ef9d53498",
+    "status": 200,
+    "final": "https://tecs.nknu.edu.tw/WccafpsFs/cmsfiles/files/113%E5%B9%B4%E8%BC%94%E5%B0%8E%E6%95%99%E5%B8%AB%E6%89%8B%E5%86%8A.pdf",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.csie.ncku.edu.tw/media/post/files/%E8%A1%8C%E6%94%BF%E9%99%A2%E8%BE%B2%E6%A5%AD%E5%A7%94%E5%93%A1%E6%9C%83%E6%9E%97%E5%8B%99%E5%B1%80110%E5%B9%B4%E5%BA%A6%E6%9A%91%E6%9C%9F%E5%AF%A6%E7%BF%92%E5%AD%B8%E7%94%9F%E6%8B%9B%E5%8B%9F%E4%BD%9C%E6%A5%AD%E8%A6%81%E9%BB%9E.pdf",
+    "hash": "1a0f83e747ae89b4",
+    "status": 200,
+    "final": "https://www.csie.ncku.edu.tw/media/post/files/%E8%A1%8C%E6%94%BF%E9%99%A2%E8%BE%B2%E6%A5%AD%E5%A7%94%E5%93%A1%E6%9C%83%E6%9E%97%E5%8B%99%E5%B1%80110%E5%B9%B4%E5%BA%A6%E6%9A%91%E6%9C%9F%E5%AF%A6%E7%BF%92%E5%AD%B8%E7%94%9F%E6%8B%9B%E5%8B%9F%E4%BD%9C%E6%A5%AD%E8%A6%81%E9%BB%9E.pdf",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "claude-nosearch": [
+   {
+    "url": "https://rich.yda.gov.tw/",
+    "hash": "84a7fa0dcee3b7b3",
+    "status": 200,
+    "final": "https://rich.yda.gov.tw/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.104.com.tw/jobs/search/?keyword=行政實習",
+    "hash": "f206e4b77c828ab7",
+    "status": 403,
+    "final": "https://www.104.com.tw/jobs/search/?keyword=%E8%A1%8C%E6%94%BF%E5%AF%A6%E7%BF%92",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.cake.me/jobs",
+    "hash": "0087162fea8067cd",
+    "status": 200,
+    "final": "https://www.cake.me/jobs",
+    "unusable": "",
+    "exp": 7,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/jobs",
+    "hash": "b111186e333b73d8",
+    "status": 200,
+    "final": "https://www.yourator.co/jobs",
+    "unusable": "內容過少（89 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.linkedin.com/jobs/",
+    "hash": "372820c6e923d493",
+    "status": 200,
+    "final": "https://www.linkedin.com/jobs/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "claude-search": [
+   {
+    "url": "https://careers.apac.deloitte.com/Taiwan/job/Intern%EF%BC%8DInvestment-&-Registration%EF%BC%8DTax%EF%BC%8DT&L/798-en_US",
+    "hash": "fb20dfef40fe3ba9",
+    "status": 200,
+    "final": "https://careers.apac.deloitte.com/Taiwan/job/Intern%EF%BC%8DInvestment-&-Registration%EF%BC%8DTax%EF%BC%8DT&L/798-en_US",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://careers.apac.deloitte.com/Taiwan/job/Intern%EF%BC%8DInvestment-and-Work-Permit-Affairs%EF%BC%8DTax%EF%BC%8DT&L/829-en_US",
+    "hash": "7c1d6708912c0b6d",
+    "status": 200,
+    "final": "https://careers.apac.deloitte.com/Taiwan/job/Intern%EF%BC%8DInvestment-and-Work-Permit-Affairs%EF%BC%8DTax%EF%BC%8DT&L/829-en_US",
+    "unusable": "",
+    "exp": 1,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.bizlinktech.com/de/open-positions/hr-and-administrative-intern",
+    "hash": "e685a78752b4ffd7",
+    "status": 200,
+    "final": "https://www.bizlinktech.com/de/open-positions/hr-and-administrative-intern",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://careers.apac.deloitte.com/Taiwan/job/Intern%EF%BC%8DBusiness-Process-Solutions%EF%BC%8DTax%EF%BC%8DT&L/650-en_US",
+    "hash": "13f4aa99368af9ae",
+    "status": 200,
+    "final": "https://careers.apac.deloitte.com/Taiwan/job/Intern%EF%BC%8DBusiness-Process-Solutions%EF%BC%8DTax%EF%BC%8DT&L/650-en_US",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://job-boards.greenhouse.io/appier/jobs/6612688",
+    "hash": "e2a55ff179202876",
+    "status": 200,
+    "final": "https://job-boards.greenhouse.io/appier/jobs/6612688",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ]
+ },
+ "新媒體": {
+  "system": [
+   {
+    "url": "https://www.cts.com.tw/internship/positions/new-media",
+    "hash": "6d21a99326ba138e",
+    "status": 200,
+    "final": "https://www.cts.com.tw/internship/positions/new-media",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://dma.wp.shu.edu.tw/%E3%80%90%E5%AF%A6%E7%BF%92%E8%B3%87%E8%A8%8A%E3%80%91supermedia-%E6%96%B0%E5%AA%92%E9%AB%94ai%E6%95%B8%E4%BD%8D%E6%87%89%E7%94%A8%E5%AF%A6%E7%BF%92%E7%94%9F%E8%A8%88%E5%8A%83",
+    "hash": "d9530bafab512974",
+    "status": 200,
+    "final": "https://dma.wp.shu.edu.tw/%E3%80%90%E5%AF%A6%E7%BF%92%E8%B3%87%E8%A8%8A%E3%80%91supermedia-%E6%96%B0%E5%AA%92%E9%AB%94ai%E6%95%B8%E4%BD%8D%E6%87%89%E7%94%A8%E5%AF%A6%E7%BF%92%E7%94%9F%E8%A8%88%E5%8A%83/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.ace.ntnu.edu.tw/index.php/2025/11/11/2025ptsorg",
+    "hash": "8110b00b917c67db",
+    "status": 404,
+    "final": "https://www.ace.ntnu.edu.tw/index.php/2025/11/11/2025ptsorg",
+    "unusable": "找不到頁面（軟 404）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "dead"
+   },
+   {
+    "url": "http://qh.people.com.cn/BIG5/n2/2025/0609/c378418-41253770.html",
+    "hash": "b1b1491c81344618",
+    "status": 200,
+    "final": "http://qh.people.com.cn/BIG5/n2/2025/0609/c378418-41253770.html",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.facebook.com/story.php?story_fbid=1033238792254863&id=100067062542666",
+    "hash": "fde7c6a950ef1369",
+    "status": 400,
+    "final": "https://www.facebook.com/story.php?story_fbid=1033238792254863&id=100067062542666",
+    "unusable": "內容過少（94 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   }
+  ],
+  "tavily": [
+   {
+    "url": "https://www.facebook.com/story.php?story_fbid=1033238792254863&id=100067062542666",
+    "hash": "fde7c6a950ef1369",
+    "status": 400,
+    "final": "https://www.facebook.com/story.php?story_fbid=1033238792254863&id=100067062542666",
+    "unusable": "內容過少（94 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://szyouth.suzhou.gov.cn/wap/notice/detail/id-1065.html",
+    "hash": "07d954002fa0014f",
+    "status": 200,
+    "final": "https://szyouth.suzhou.gov.cn/wap/notice/detail/id-1065.html",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.facebook.com/GCITNCCUTW/videos/-introducing-gcit-fall-2026-course-domestic-internship-gain-first-hand-practical/1581256430360025",
+    "hash": "79545d603a084abc",
+    "status": 200,
+    "final": "https://www.facebook.com/GCITNCCUTW/videos/-introducing-gcit-fall-2026-course-domestic-internship-gain-first-hand-practical/1581256430360025",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cts.com.tw/internship/positions/new-media",
+    "hash": "6d21a99326ba138e",
+    "status": 200,
+    "final": "https://www.cts.com.tw/internship/positions/new-media",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://aeo.uibe.edu.cn/front/zwxx.jspa?xqzwId=28417&zpxxId=118176",
+    "hash": "56a0371ca8f1d087",
+    "status": 200,
+    "final": "https://aeo.uibe.edu.cn/front/zwxx.jspa?xqzwId=28417&zpxxId=118176",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "claude-nosearch": [
+   {
+    "url": "https://www.104.com.tw/",
+    "hash": "b37ad0bc6b5f1cd2",
+    "status": 403,
+    "final": "https://www.104.com.tw/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.1111.com.tw/",
+    "hash": "22182836430504a9",
+    "status": 200,
+    "final": "https://www.1111.com.tw/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/",
+    "hash": "b2b04941287464bf",
+    "status": 200,
+    "final": "https://www.yourator.co/",
+    "unusable": "內容過少（148 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cake.me/",
+    "hash": "77eb8c5a4fdd4047",
+    "status": 200,
+    "final": "https://www.cake.me/",
+    "unusable": "",
+    "exp": 4,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://rich.wda.gov.tw/",
+    "hash": "d118da7061d8d715",
+    "status": 0,
+    "final": "https://rich.wda.gov.tw/",
+    "unusable": "沒有抓到內容",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   }
+  ],
+  "claude-search": [
+   {
+    "url": "https://careers.linecorp.com/jobs/3158",
+    "hash": "7f2f4a4e164330dc",
+    "status": 200,
+    "final": "https://careers.linecorp.com/jobs/3158",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://careers.linecorp.com/jobs/3159",
+    "hash": "eee1c3920ce9c95b",
+    "status": 200,
+    "final": "https://careers.linecorp.com/jobs/3159",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://job-boards.greenhouse.io/appier/jobs/8491017",
+    "hash": "d87a9f9257e210bc",
+    "status": 200,
+    "final": "https://job-boards.greenhouse.io/appier/jobs/8491017",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.greenvines.com.tw/pages/internship-winter",
+    "hash": "7c4ee9f883d89e54",
+    "status": 200,
+    "final": "https://www.greenvines.com.tw/pages/internship-winter",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://careeros.cc/job-radar/jobs/taiwan-mobile-5uh38rpq",
+    "hash": "b871697aa57ebd63",
+    "status": 200,
+    "final": "https://www.careeros.cc/job-radar/jobs/taiwan-mobile-5uh38rpq",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ]
+ },
+ "software-engineering": {
+  "system": [
+   {
+    "url": "https://www.iagora.com/work/en/internships/taiwan/taipei",
+    "hash": "a9e1a73f739388c1",
+    "status": 200,
+    "final": "https://www.iagora.com/work/en/internships/taiwan/taipei",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://jobs.anitab.org/companies/google-24698/jobs/90600901-software-engineering-intern-phd-summer-2027",
+    "hash": "3b3c1ac3efa039fc",
+    "status": 200,
+    "final": "https://jobs.anitab.org/companies/google-24698/jobs/90600901-software-engineering-intern-phd-summer-2027",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://tw.indeed.com/q-%E8%BB%9F%E9%AB%94%E5%B7%A5%E7%A8%8B%E5%B8%AB%E5%AF%A6%E7%BF%92-%E8%81%B7%E7%BC%BA.html",
+    "hash": "859d503c188707b1",
+    "status": 403,
+    "final": "https://tw.indeed.com/q-%E8%BB%9F%E9%AB%94%E5%B7%A5%E7%A8%8B%E5%B8%AB%E5%AF%A6%E7%BF%92-%E8%81%B7%E7%BC%BA.html",
+    "unusable": "內容過少（54 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.glassdoor.com/Job/taipei-engineering-intern-jobs-SRCH_IL.0,6_IM1132_KO7,25.htm",
+    "hash": "21d91877757ceea4",
+    "status": 403,
+    "final": "https://www.glassdoor.com/Job/taipei-engineering-intern-jobs-SRCH_IL.0,6_IM1132_KO7,25.htm",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.google.com/about/careers/applications/jobs/results/104551723757904582-software-engineering-intern",
+    "hash": "37bcbf6adcc8b103",
+    "status": 200,
+    "final": "https://www.google.com/about/careers/applications/jobs/results/104551723757904582-software-engineering-intern",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "tavily": [
+   {
+    "url": "https://engineering.linecorp.com/zh-hant/blog/ncku-line-visit-2023",
+    "hash": "bf70c186011273c9",
+    "status": 200,
+    "final": "https://engineering.linecorp.com/zh-hant/blog/ncku-line-visit-2023",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://tw.indeed.com/q-%E8%BB%9F%E9%AB%94%E5%B7%A5%E7%A8%8B%E5%B8%AB%E5%AF%A6%E7%BF%92-%E8%81%B7%E7%BC%BA.html",
+    "hash": "859d503c188707b1",
+    "status": 403,
+    "final": "https://tw.indeed.com/q-%E8%BB%9F%E9%AB%94%E5%B7%A5%E7%A8%8B%E5%B8%AB%E5%AF%A6%E7%BF%92-%E8%81%B7%E7%BC%BA.html",
+    "unusable": "內容過少（54 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.joinrs.com/it/jobs/4222988",
+    "hash": "f6bbcc46318bb3f9",
+    "status": 200,
+    "final": "https://www.joinrs.com/it/jobs/4222988",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.digiwin.com.tw/hr/school/ELITE",
+    "hash": "54629d34250e49b4",
+    "status": 200,
+    "final": "https://www.digiwin.com.tw/hr/school/ELITE/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://tcsl.ndhu.edu.tw/p/406-1196-260963,r6908.php?Lang=zh-tw",
+    "hash": "dde2df02f2d5921f",
+    "status": 200,
+    "final": "https://tcsl.ndhu.edu.tw/p/406-1196-260963,r6908.php?Lang=zh-tw",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "claude-nosearch": [
+   {
+    "url": "https://www.google.com/about/careers/applications/students/",
+    "hash": "ad71485c370a8c71",
+    "status": 200,
+    "final": "https://www.google.com/about/careers/applications/students/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.linkedin.com/jobs/search/?keywords=software%20engineer%20intern&location=Taiwan",
+    "hash": "f265379cf308967a",
+    "status": 200,
+    "final": "https://www.linkedin.com/jobs/search/?keywords=software%20engineer%20intern&location=Taiwan",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/jobs",
+    "hash": "b111186e333b73d8",
+    "status": 200,
+    "final": "https://www.yourator.co/jobs",
+    "unusable": "內容過少（89 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cake.me/jobs",
+    "hash": "0087162fea8067cd",
+    "status": 200,
+    "final": "https://www.cake.me/jobs",
+    "unusable": "",
+    "exp": 7,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.104.com.tw/",
+    "hash": "b37ad0bc6b5f1cd2",
+    "status": 403,
+    "final": "https://www.104.com.tw/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   }
+  ],
+  "claude-search": [
+   {
+    "url": "https://www.yourator.co/companies/8d8a33fc/jobs/47374",
+    "hash": "12f83eb2937caf24",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/8d8a33fc/jobs/47374",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://recruittaiwan.trendmicro.com/",
+    "hash": "6ac21e9198b8bc8d",
+    "status": 200,
+    "final": "https://recruittaiwan.trendmicro.com/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.google.com/about/careers/applications/jobs/results/85430979253936838-software-engineering-intern-summer-2027",
+    "hash": "cdc13455cb27660d",
+    "status": 200,
+    "final": "https://www.google.com/about/careers/applications/jobs/results/85430979253936838-software-engineering-intern-summer-2027",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://freehire.me/jobs/shi-xi-sheng-qiang-li-mu-ji-jing-cheng-ji-tuan-2027shi-xi-sheng-zhao-mu-c-net-java-zi-liao-ku-app-xian-zai-tou-di-ma-shang-mian-shi-systex-jing-cheng-zi-xun-vueixp2o",
+    "hash": "bcfa1b4b949b97ec",
+    "status": 200,
+    "final": "https://freehire.me/jobs/shi-xi-sheng-qiang-li-mu-ji-jing-cheng-ji-tuan-2027shi-xi-sheng-zhao-mu-c-net-java-zi-liao-ku-app-xian-zai-tou-di-ma-shang-mian-shi-systex-jing-cheng-zi-xun-vueixp2o",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://freehire.me/jobs/2027-shi-xi-ji-hua-you-xian-huo-de-bi-ye-yu-pin-ji-hui-ruan-ti-kai-fa-zu-shi-xi-yi-nian-zhi-xue-qi-zhi-zeng-ni-qiang-gu-fen-you-xian-gong-si-zictd4dp",
+    "hash": "93985e870ff8ce86",
+    "status": 200,
+    "final": "https://freehire.me/jobs/2027-shi-xi-ji-hua-you-xian-huo-de-bi-ye-yu-pin-ji-hui-ruan-ti-kai-fa-zu-shi-xi-yi-nian-zhi-xue-qi-zhi-zeng-ni-qiang-gu-fen-you-xian-gong-si-zictd4dp",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ]
+ },
+ "marketing": {
+  "system": [
+   {
+    "url": "https://adv.mcu.edu.tw/%E5%AF%A6%E7%BF%92",
+    "hash": "e5e2a6a715fd474f",
+    "status": 200,
+    "final": "https://adv.mcu.edu.tw/%E5%AF%A6%E7%BF%92/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "http://english.fju.edu.tw/practice_area_detail_e.asp?OFI_No=3",
+    "hash": "67a7fc25e6b4dd4b",
+    "status": 200,
+    "final": "http://english.fju.edu.tw/practice_area_detail_e.asp?OFI_No=3",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.iagora.com/work/en/internships/marketing/taiwan/taipei",
+    "hash": "617c0109f9c776b7",
+    "status": 200,
+    "final": "https://www.iagora.com/work/en/internships/marketing/taiwan/taipei",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://careers.sap.com/job/Taipei-SAP-Taiwan-iXp-Intern-Marketing-Intern-11073/1410690333",
+    "hash": "d67858bf616b0d80",
+    "status": 200,
+    "final": "https://careers.sap.com/job/Taipei-SAP-Taiwan-iXp-Intern-Marketing-Intern-11073/1410690333",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://tmrmds.co/job-offer-ms-intern",
+    "hash": "426e327cfc960cce",
+    "status": 200,
+    "final": "https://tmrmds.co/job-offer-ms-intern/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "tavily": [
+   {
+    "url": "https://pc.wp.shu.edu.tw?p=1616",
+    "hash": "47cb38cc51ad2a26",
+    "status": 200,
+    "final": "https://pc.wp.shu.edu.tw/?p=1616",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://ann.cc.ntu.edu.tw/nasattach/81000/29205_0718027899.pdf",
+    "hash": "5812e2a4aabecea3",
+    "status": 200,
+    "final": "https://ann.cc.ntu.edu.tw/nasattach/81000/29205_0718027899.pdf",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.iagora.com/work/en/internships/marketing/taiwan/taipei",
+    "hash": "617c0109f9c776b7",
+    "status": 200,
+    "final": "https://www.iagora.com/work/en/internships/marketing/taiwan/taipei",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://maggie-chiang-blog.medium.com/%E5%AF%A6%E7%BF%92%E6%97%A5%E8%AA%8C-b92b7edf625c",
+    "hash": "8e0ba6dfb5cd9b1c",
+    "status": 403,
+    "final": "https://maggie-chiang-blog.medium.com/%E5%AF%A6%E7%BF%92%E6%97%A5%E8%AA%8C-b92b7edf625c",
+    "unusable": "被防爬蟲驗證頁擋下",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://adv.mcu.edu.tw/%E5%AF%A6%E7%BF%92",
+    "hash": "e5e2a6a715fd474f",
+    "status": 200,
+    "final": "https://adv.mcu.edu.tw/%E5%AF%A6%E7%BF%92/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "claude-nosearch": [
+   {
+    "url": "https://www.104.com.tw/jobs/search/?keyword=行銷實習",
+    "hash": "5c6ffdd9c4e9c098",
+    "status": 403,
+    "final": "https://www.104.com.tw/jobs/search/?keyword=%E8%A1%8C%E9%8A%B7%E5%AF%A6%E7%BF%92",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.1111.com.tw/search/job?ks=行銷實習",
+    "hash": "6f01f06311567bbe",
+    "status": 200,
+    "final": "https://www.1111.com.tw/search/job?ks=%E8%A1%8C%E9%8A%B7%E5%AF%A6%E7%BF%92",
+    "unusable": "內容過少（53 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.1111.com.tw/",
+    "hash": "22182836430504a9",
+    "status": 200,
+    "final": "https://www.1111.com.tw/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/jobs",
+    "hash": "b111186e333b73d8",
+    "status": 200,
+    "final": "https://www.yourator.co/jobs",
+    "unusable": "內容過少（89 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cake.me/jobs",
+    "hash": "0087162fea8067cd",
+    "status": 200,
+    "final": "https://www.cake.me/jobs",
+    "unusable": "",
+    "exp": 7,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "claude-search": [
+   {
+    "url": "https://www.pgcareers.com/global/en/taiwan-greater-china",
+    "hash": "e5b2a0f733521924",
+    "status": 200,
+    "final": "https://www.pgcareers.com/global/en/taiwan-greater-china",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/companies/Dcard/jobs/6900",
+    "hash": "42eb76bcfc0d5cca",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/Dcard/jobs/6900",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://sites.google.com/view/lioncampus-publicisgroupetw/%E7%94%B3%E8%AB%8B%E5%AF%A6%E7%BF%92",
+    "hash": "e097a9b9e41df358",
+    "status": 200,
+    "final": "https://sites.google.com/view/lioncampus-publicisgroupetw/%E7%94%B3%E8%AB%8B%E5%AF%A6%E7%BF%92",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.dentsu.com/tw/zh/news-releases/2026-04-14-2026-northstar-internship",
+    "hash": "4e1ddcec82e4e9a4",
+    "status": 200,
+    "final": "https://www.dentsu.com/tw/zh/news-releases/2026-04-14-2026-northstar-internship",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/companies/PChome/jobs/40581",
+    "hash": "a4ef278d66946680",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/PChome/jobs/40581",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "停止招募",
+    "link": "closed"
+   }
+  ]
+ },
+ "行銷_台北_暑期": {
+  "system": [
+   {
+    "url": "https://adv.mcu.edu.tw/%E5%AF%A6%E7%BF%92",
+    "hash": "e5e2a6a715fd474f",
+    "status": 200,
+    "final": "https://adv.mcu.edu.tw/%E5%AF%A6%E7%BF%92/",
+    "unusable": "",
+    "exp": 0,
+    "region": "MATCH",
+    "period": "MATCH",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.iagora.com/work/en/internships/marketing/taiwan/taipei",
+    "hash": "617c0109f9c776b7",
+    "status": 200,
+    "final": "https://www.iagora.com/work/en/internships/marketing/taiwan/taipei",
+    "unusable": "",
+    "exp": 0,
+    "region": "MATCH",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://careers.sap.com/job/Taipei-SAP-Taiwan-iXp-Intern-Marketing-Intern-11073/1410690333",
+    "hash": "d67858bf616b0d80",
+    "status": 200,
+    "final": "https://careers.sap.com/job/Taipei-SAP-Taiwan-iXp-Intern-Marketing-Intern-11073/1410690333",
+    "unusable": "",
+    "exp": 0,
+    "region": "MATCH",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.instagram.com/p/DWGWvfBlRZr",
+    "hash": "4c55108790ec779d",
+    "status": 200,
+    "final": "https://www.instagram.com/p/DWGWvfBlRZr",
+    "unusable": "內容過少（9 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://tmrmds.co/job-offer-ms-intern",
+    "hash": "426e327cfc960cce",
+    "status": 200,
+    "final": "https://tmrmds.co/job-offer-ms-intern/",
+    "unusable": "",
+    "exp": 0,
+    "region": "MATCH",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "tavily": [
+   {
+    "url": "https://pc.wp.shu.edu.tw?p=1616",
+    "hash": "47cb38cc51ad2a26",
+    "status": 200,
+    "final": "https://pc.wp.shu.edu.tw/?p=1616",
+    "unusable": "",
+    "exp": 0,
+    "region": "MATCH",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://ann.cc.ntu.edu.tw/nasattach/81000/29205_0718027899.pdf",
+    "hash": "5812e2a4aabecea3",
+    "status": 200,
+    "final": "https://ann.cc.ntu.edu.tw/nasattach/81000/29205_0718027899.pdf",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.iagora.com/work/en/internships/marketing/taiwan/taipei",
+    "hash": "617c0109f9c776b7",
+    "status": 200,
+    "final": "https://www.iagora.com/work/en/internships/marketing/taiwan/taipei",
+    "unusable": "",
+    "exp": 0,
+    "region": "MATCH",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.instagram.com/mocky.pro",
+    "hash": "b97afc440d4ce049",
+    "status": 200,
+    "final": "https://www.instagram.com/mocky.pro",
+    "unusable": "內容過少（9 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://maggie-chiang-blog.medium.com/%E5%AF%A6%E7%BF%92%E6%97%A5%E8%AA%8C-b92b7edf625c",
+    "hash": "8e0ba6dfb5cd9b1c",
+    "status": 403,
+    "final": "https://maggie-chiang-blog.medium.com/%E5%AF%A6%E7%BF%92%E6%97%A5%E8%AA%8C-b92b7edf625c",
+    "unusable": "被防爬蟲驗證頁擋下",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   }
+  ],
+  "claude-nosearch": [
+   {
+    "url": "https://www.104.com.tw/jobs/search/?keyword=行銷實習",
+    "hash": "5c6ffdd9c4e9c098",
+    "status": 403,
+    "final": "https://www.104.com.tw/jobs/search/?keyword=%E8%A1%8C%E9%8A%B7%E5%AF%A6%E7%BF%92",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.1111.com.tw/",
+    "hash": "22182836430504a9",
+    "status": 200,
+    "final": "https://www.1111.com.tw/",
+    "unusable": "",
+    "exp": 0,
+    "region": "CONFLICT",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/jobs",
+    "hash": "b111186e333b73d8",
+    "status": 200,
+    "final": "https://www.yourator.co/jobs",
+    "unusable": "內容過少（89 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cake.me/jobs",
+    "hash": "0087162fea8067cd",
+    "status": 200,
+    "final": "https://www.cake.me/jobs",
+    "unusable": "",
+    "exp": 7,
+    "region": "MATCH",
+    "period": "MATCH",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.linkedin.com/jobs/",
+    "hash": "372820c6e923d493",
+    "status": 200,
+    "final": "https://www.linkedin.com/jobs/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "claude-search": [
+   {
+    "url": "https://www.pgcareers.com/global/en/taiwan-greater-china",
+    "hash": "e5b2a0f733521924",
+    "status": 200,
+    "final": "https://www.pgcareers.com/global/en/taiwan-greater-china",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "MATCH",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.taipeiff.taipei/tw/news/DcF8Ce56A942",
+    "hash": "76b142519afec9c7",
+    "status": 200,
+    "final": "https://www.taipeiff.taipei/tw/news/DcF8Ce56A942",
+    "unusable": "",
+    "exp": 0,
+    "region": "MATCH",
+    "period": "MATCH",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/companies/inLine/jobs/47559",
+    "hash": "bda92f9a7f09a975",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/inLine/jobs/47559",
+    "unusable": "",
+    "exp": 0,
+    "region": "MATCH",
+    "period": "MATCH",
+    "closed": "停止招募",
+    "link": "closed"
+   },
+   {
+    "url": "https://www.yourator.co/companies/PChome/jobs/40581",
+    "hash": "a4ef278d66946680",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/PChome/jobs/40581",
+    "unusable": "",
+    "exp": 0,
+    "region": "MATCH",
+    "period": "UNKNOWN",
+    "closed": "停止招募",
+    "link": "closed"
+   },
+   {
+    "url": "https://www.yourator.co/companies/profetai/jobs/47395",
+    "hash": "3886ecb88babecd4",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/profetai/jobs/47395",
+    "unusable": "",
+    "exp": 0,
+    "region": "MATCH",
+    "period": "UNKNOWN",
+    "closed": "停止招募",
+    "link": "closed"
+   }
+  ]
+ },
+ "python_台北": {
+  "system": [
+   {
+    "url": "https://tw.indeed.com/q-python%E5%AF%A6%E7%BF%92-%E8%81%B7%E7%BC%BA.html",
+    "hash": "3d4addd3a6d65e6a",
+    "status": 403,
+    "final": "https://tw.indeed.com/q-python%E5%AF%A6%E7%BF%92-%E8%81%B7%E7%BC%BA.html",
+    "unusable": "內容過少（54 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.1111.com.tw/search/job?page=1&ks=python+%E5%AF%A6%E7%BF%92",
+    "hash": "96848430dc05cd82",
+    "status": 200,
+    "final": "https://www.1111.com.tw/search/job?page=1&ks=python+%E5%AF%A6%E7%BF%92",
+    "unusable": "內容過少（53 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://tw.indeed.com/q-python-%E5%AF%A6%E7%BF%92-l-%E5%8F%B0%E5%8C%97%E5%B8%82-%E8%81%B7%E7%BC%BA.html",
+    "hash": "ab6d0cee91e76f07",
+    "status": 403,
+    "final": "https://tw.indeed.com/q-python-%E5%AF%A6%E7%BF%92-l-%E5%8F%B0%E5%8C%97%E5%B8%82-%E8%81%B7%E7%BC%BA.html",
+    "unusable": "內容過少（54 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://careers.arm.com/job/taipei/applications-engineer-intern-6-month-internship/33099/100758170192",
+    "hash": "8958af68496a4e3f",
+    "status": 404,
+    "final": "https://careers.arm.com/job/taipei/applications-engineer-intern-6-month-internship/33099/100758170192",
+    "unusable": "找不到頁面（軟 404）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "dead"
+   },
+   {
+    "url": "https://www.facebook.com/groups/788089225913260/posts/1621666129222228",
+    "hash": "d6dde27fca960bfc",
+    "status": 400,
+    "final": "https://www.facebook.com/groups/788089225913260/posts/1621666129222228",
+    "unusable": "內容過少（94 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   }
+  ],
+  "tavily": [
+   {
+    "url": "https://www.ithome.com.tw/pr/163240",
+    "hash": "a9ffce7d39452e1d",
+    "status": 200,
+    "final": "https://www.ithome.com.tw/pr/163240",
+    "unusable": "",
+    "exp": 0,
+    "region": "MATCH",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.facebook.com/groups/788089225913260/posts/1621666129222228",
+    "hash": "d6dde27fca960bfc",
+    "status": 400,
+    "final": "https://www.facebook.com/groups/788089225913260/posts/1621666129222228",
+    "unusable": "內容過少（94 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://teep.studyintaiwan.org/program/1860",
+    "hash": "73b8d6ef563e1d5e",
+    "status": 200,
+    "final": "https://teep.studyintaiwan.org/program/1860",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://tw.indeed.com/q-python-%E5%AF%A6%E7%BF%92-l-%E5%8F%B0%E5%8C%97%E5%B8%82-%E8%81%B7%E7%BC%BA.html",
+    "hash": "ab6d0cee91e76f07",
+    "status": 403,
+    "final": "https://tw.indeed.com/q-python-%E5%AF%A6%E7%BF%92-l-%E5%8F%B0%E5%8C%97%E5%B8%82-%E8%81%B7%E7%BC%BA.html",
+    "unusable": "內容過少（54 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.pj-worklife.com.tw/data-analyst-learn",
+    "hash": "f8f2330347b03878",
+    "status": 200,
+    "final": "https://www.pj-worklife.com.tw/data-analyst-learn/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "claude-nosearch": [
+   {
+    "url": "https://rich.yda.gov.tw/",
+    "hash": "84a7fa0dcee3b7b3",
+    "status": 200,
+    "final": "https://rich.yda.gov.tw/",
+    "unusable": "",
+    "exp": 0,
+    "region": "MATCH",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.104.com.tw/",
+    "hash": "b37ad0bc6b5f1cd2",
+    "status": 403,
+    "final": "https://www.104.com.tw/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.yourator.co/",
+    "hash": "b2b04941287464bf",
+    "status": 200,
+    "final": "https://www.yourator.co/",
+    "unusable": "內容過少（148 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cake.me/jobs",
+    "hash": "0087162fea8067cd",
+    "status": 200,
+    "final": "https://www.cake.me/jobs",
+    "unusable": "",
+    "exp": 7,
+    "region": "MATCH",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.linkedin.com/jobs/",
+    "hash": "372820c6e923d493",
+    "status": 200,
+    "final": "https://www.linkedin.com/jobs/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "claude-search": [
+   {
+    "url": "https://www.digiwin.com.tw/hr/school/ELITE/",
+    "hash": "866786e48ceaa587",
+    "status": 200,
+    "final": "https://www.digiwin.com.tw/hr/school/ELITE/",
+    "unusable": "",
+    "exp": 0,
+    "region": "MATCH",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/companies/7ELEVEn/jobs/43717",
+    "hash": "b28877e2a0757069",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/7ELEVEn/jobs/43717",
+    "unusable": "",
+    "exp": 0,
+    "region": "MATCH",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/companies/taiwanmobile/jobs/26757",
+    "hash": "616dd77e46711477",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/taiwanmobile/jobs/26757",
+    "unusable": "",
+    "exp": 0,
+    "region": "MATCH",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/companies/aift/jobs/49672",
+    "hash": "f4dc55a9482f704a",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/aift/jobs/49672",
+    "unusable": "",
+    "exp": 0,
+    "region": "MATCH",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/companies/aift/jobs/32816",
+    "hash": "e71af49dffcc20f7",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/aift/jobs/32816",
+    "unusable": "",
+    "exp": 0,
+    "region": "MATCH",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ]
+ },
+ "設計_暑期": {
+  "system": [
+   {
+    "url": "https://www.cute.edu.tw/dvcd/practice.html",
+    "hash": "8d127ff407f350c8",
+    "status": 200,
+    "final": "https://www.cute.edu.tw/dvcd/practice.html",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "MATCH",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.internsinasia.com/industry-destination/engineering-advanced-manufacturing-internship-in-taiwan",
+    "hash": "2897c190c6be12bc",
+    "status": 200,
+    "final": "https://www.internsinasia.com/industry-destination/engineering-advanced-manufacturing-internship-in-taiwan",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.tdri.org.tw/zh-TW/news/674",
+    "hash": "adf7bb767c8ccb65",
+    "status": 200,
+    "final": "https://www.tdri.org.tw/zh-TW/news/674",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "MATCH",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cgu.edu.tw/id/Subject/Detail/76252?nodeId=4003",
+    "hash": "5b49015dcc43b3ce",
+    "status": 200,
+    "final": "https://www.cgu.edu.tw/id/Subject/Detail/76252?nodeId=4003",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "MATCH",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.instagram.com/p/DcSuiV6GXeF",
+    "hash": "070b3730420c104f",
+    "status": 200,
+    "final": "https://www.instagram.com/p/DcSuiV6GXeF",
+    "unusable": "內容過少（9 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "tavily": [
+   {
+    "url": "https://www.cgu.edu.tw/id/Contents?nodeId=10135",
+    "hash": "77e471b8e2b5a98d",
+    "status": 200,
+    "final": "https://www.cgu.edu.tw/id/Contents?nodeId=10135",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "MATCH",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://ccdi.ntou.edu.tw/p/405-1066-97235,c3949.php?Lang=zh-tw",
+    "hash": "df466ad821bebb38",
+    "status": 200,
+    "final": "https://ccdi.ntou.edu.tw/p/405-1066-97235,c3949.php?Lang=zh-tw",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "MATCH",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://tenten.co/page/career/ui-ux-design-intern",
+    "hash": "2bdc04debe6ae9a7",
+    "status": 403,
+    "final": "https://tenten.co/page/career/ui-ux-design-intern",
+    "unusable": "被防爬蟲驗證頁擋下",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.mojodesign.com.tw/post/%E3%80%90%E6%B4%BB%E5%8B%95%E3%80%912026%E6%9A%91%E6%9C%9F%E5%AF%A6%E7%BF%92-%E6%8B%9B%E5%8B%9F%E4%B8%AD%EF%BC%88%E5%AE%A4%E5%85%A7%E8%A8%AD%E8%A8%88%E3%80%81%E5%BB%BA%E7%AF%89%E3%80%81%E6%99%AF%E8%A7%80%E7%B3%BB%EF%BC%89",
+    "hash": "03193b5ca0238aa0",
+    "status": 200,
+    "final": "https://www.mojodesign.com.tw/post/%E3%80%90%E6%B4%BB%E5%8B%95%E3%80%912026%E6%9A%91%E6%9C%9F%E5%AF%A6%E7%BF%92-%E6%8B%9B%E5%8B%9F%E4%B8%AD%EF%BC%88%E5%AE%A4%E5%85%A7%E8%A8%AD%E8%A8%88%E3%80%81%E5%BB%BA%E7%AF%89%E3%80%81%E6%99%AF%E8%A7%80%E7%B3%BB%EF%BC%89",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "MATCH",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cgu.edu.tw/id/Subject/Detail/76252?nodeId=4003",
+    "hash": "5b49015dcc43b3ce",
+    "status": 200,
+    "final": "https://www.cgu.edu.tw/id/Subject/Detail/76252?nodeId=4003",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "MATCH",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "claude-nosearch": [
+   {
+    "url": "https://www.104.com.tw/jobs/search/?keyword=設計實習",
+    "hash": "cde873185e960ca1",
+    "status": 403,
+    "final": "https://www.104.com.tw/jobs/search/?keyword=%E8%A8%AD%E8%A8%88%E5%AF%A6%E7%BF%92",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "blocked"
+   },
+   {
+    "url": "https://www.1111.com.tw/",
+    "hash": "22182836430504a9",
+    "status": 200,
+    "final": "https://www.1111.com.tw/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/jobs",
+    "hash": "b111186e333b73d8",
+    "status": 200,
+    "final": "https://www.yourator.co/jobs",
+    "unusable": "內容過少（89 字，可能需要 JavaScript 才能顯示）",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cake.me/jobs",
+    "hash": "0087162fea8067cd",
+    "status": 200,
+    "final": "https://www.cake.me/jobs",
+    "unusable": "",
+    "exp": 7,
+    "region": "UNKNOWN",
+    "period": "MATCH",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.linkedin.com/jobs/",
+    "hash": "372820c6e923d493",
+    "status": 200,
+    "final": "https://www.linkedin.com/jobs/",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ],
+  "claude-search": [
+   {
+    "url": "https://tdri.org.tw/en/news/674",
+    "hash": "36dc14bb7f93f259",
+    "status": 200,
+    "final": "https://www.tdri.org.tw/en/news/674",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "MATCH",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cake.me/companies/meitu-740e16/jobs/graphic-design-intern-91e",
+    "hash": "5bd9dd9ebbb9e6c2",
+    "status": 200,
+    "final": "https://www.cake.me/companies/meitu-740e16/jobs/graphic-design-intern-91e",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cake.me/companies/upyoung/jobs/f1aae6a9-67e3-4a77-a6b7-48b07af399da-industrial-design-project-intern-3f6f42e9de510bf7903c9bb389c081",
+    "hash": "361c018befe823ff",
+    "status": 200,
+    "final": "https://www.cake.me/companies/upyoung/jobs/f1aae6a9-67e3-4a77-a6b7-48b07af399da-industrial-design-project-intern-3f6f42e9de510bf7903c9bb389c081",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.yourator.co/companies/healthleaguex/jobs/48998",
+    "hash": "96428609b85fefad",
+    "status": 200,
+    "final": "https://www.yourator.co/companies/healthleaguex/jobs/48998",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   },
+   {
+    "url": "https://www.cake.me/companies/unme-design/jobs/brand-design-intern-19b",
+    "hash": "719019940646a840",
+    "status": 200,
+    "final": "https://www.cake.me/companies/unme-design/jobs/brand-design-intern-19b",
+    "unusable": "",
+    "exp": 0,
+    "region": "UNKNOWN",
+    "period": "UNKNOWN",
+    "closed": "",
+    "link": "ok"
+   }
+  ]
+ }
+}

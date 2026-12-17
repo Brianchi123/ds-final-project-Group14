@@ -1,0 +1,57 @@
+query,url,suitable,expired,reason,labeler
+設計,https://tenten.co/page/career/ui-ux-design-intern,0,0,無法開啟（網頁 404，本地內文只有 Cloudflare 驗證頁）,claude-blind
+設計,https://www.cgu.edu.tw/id/Subject/Detail/76252?nodeId=4003,0,1,系網轉貼 TDRI 2026 暑期實習公告，報名已於 2026/4/15 截止,claude-blind
+設計,https://tdri.org.tw/zh-TW/participate/internship2027,0,0,網址導回 TDRI 首頁，頁面上沒有實習內容,claude-blind
+設計,https://www.instagram.com/p/DcSuiV6GXeF,0,0,IG 貼文為 TDRI 實習心得分享，不是招募,claude-blind
+設計,https://www.yourator.co/companies/Yourator/jobs/36894,0,1,Yourator 平面設計實習職缺，頁面標示停止招募,claude-blind
+設計,https://www.instagram.com/p/DZ4v51eiVco,0,1,北京小米總部 2026 暑期實習招募，非台灣且 6/24 已截止,claude-blind
+設計,https://www.yourator.co/companies/shopline/jobs/28267,0,1,SHOPLINE UI/UX 設計實習職缺，頁面標示停止招募,claude-blind
+設計,"https://ccdi.ntou.edu.tw/p/405-1066-97235,c3949.php?Lang=zh-tw",0,1,系網轉貼 TDRI 2024 暑期實習公告，報名已於 2024/4/24 截止,claude-blind
+設計,https://www.cgu.edu.tw/id/Contents?nodeId=10135,0,0,長庚工設系實習課程制度說明，沒有可申請的職缺,claude-blind
+設計,https://www.mojodesign.com.tw/post/%E3%80%90%E6%B4%BB%E5%8B%95%E3%80%912026%E6%9A%91%E6%9C%9F%E5%AF%A6%E7%BF%92-%E6%8B%9B%E5%8B%9F%E4%B8%AD%EF%BC%88%E5%AE%A4%E5%85%A7%E8%A8%AD%E8%A8%88%E3%80%81%E5%BB%BA%E7%AF%89%E3%80%81%E6%99%AF%E8%A7%80%E7%B3%BB%EF%BC%89,0,1,默覺室內設計 2026 暑期實習，報名已於 2026/05/27 截止,claude-blind
+設計,https://tenten.co/internship,1,0,tenten 設計實習招募頁，常態招募、無年資與身分限制，附 CakeResume 應徵連結,claude-blind
+設計,https://www.linkedin.com/jobs/,0,0,LinkedIn 職缺首頁／登入頁，沒有列出職缺,claude-blind
+設計,https://www.1111.com.tw/,0,0,1111 人力銀行首頁，沒有列出實習職缺,claude-blind
+設計,https://www.yourator.co/,0,0,Yourator 首頁，沒有列出實習職缺,claude-blind
+設計,https://www.internsinasia.com/industry-destination/engineering-advanced-manufacturing-internship-in-taiwan,0,0,海外付費實習仲介的工程製造方案介紹頁，沒有具體職缺,claude-blind
+設計,https://www.104.com.tw/job/92v24,0,0,無法開啟（104 職缺頁被擋，讀不到內容）,claude-blind
+設計,https://www.cute.edu.tw/dvcd/practice.html,0,0,中國科大視傳系實習制度與成果頁，沒有開放申請的職缺,claude-blind
+設計,https://www.cake.me/,0,0,Cake 首頁，沒有列出相關實習職缺,claude-blind
+設計,https://www.104.com.tw/,0,0,無法開啟（104 首頁被擋，讀不到內容）,claude-blind
+設計_暑期,https://tenten.co/page/career/ui-ux-design-intern,0,0,無法開啟（網頁 404，本地內文只有 Cloudflare 驗證頁）,claude-blind
+設計_暑期,https://www.mojodesign.com.tw/post/%E3%80%90%E6%B4%BB%E5%8B%95%E3%80%912026%E6%9A%91%E6%9C%9F%E5%AF%A6%E7%BF%92-%E6%8B%9B%E5%8B%9F%E4%B8%AD%EF%BC%88%E5%AE%A4%E5%85%A7%E8%A8%AD%E8%A8%88%E3%80%81%E5%BB%BA%E7%AF%89%E3%80%81%E6%99%AF%E8%A7%80%E7%B3%BB%EF%BC%89,0,1,默覺室內設計 2026 暑期實習，報名已於 2026/05/27 截止,claude-blind
+設計_暑期,https://www.linkedin.com/jobs/,0,0,LinkedIn 職缺首頁／登入頁，沒有列出職缺,claude-blind
+設計_暑期,https://www.cgu.edu.tw/id/Contents?nodeId=10135,0,0,長庚工設系實習課程制度說明，沒有可申請的職缺,claude-blind
+設計_暑期,https://www.internsinasia.com/industry-destination/engineering-advanced-manufacturing-internship-in-taiwan,0,0,海外付費實習仲介的工程製造方案介紹頁，沒有具體職缺,claude-blind
+設計_暑期,https://www.1111.com.tw/,0,0,1111 人力銀行首頁，沒有列出實習職缺,claude-blind
+設計_暑期,https://tdri.org.tw/en/news/674,0,1,TDRI 2026 暑期實習公告，報名已於 2026/4/15 截止,claude-blind
+設計_暑期,https://www.cake.me/companies/unme-design/jobs/brand-design-intern-19b,1,0,Cake 品牌設計實習生，台北、不限年資，頁面仍可應徵,claude-blind
+設計_暑期,https://www.instagram.com/p/DcSuiV6GXeF,0,0,IG 貼文為 TDRI 實習心得分享，不是招募,claude-blind
+設計_暑期,https://www.tdri.org.tw/zh-TW/news/674,0,1,TDRI 2026 暑期實習公告，報名已於 2026/4/15 截止,claude-blind
+設計_暑期,https://www.yourator.co/companies/healthleaguex/jobs/48998,1,0,Yourator 兼職平面設計實習，台北、時薪 205、歡迎在學生，仍可應徵,claude-blind
+設計_暑期,https://www.cgu.edu.tw/id/Subject/Detail/76252?nodeId=4003,0,1,系網轉貼 TDRI 2026 暑期實習公告，報名已於 2026/4/15 截止,claude-blind
+設計_暑期,https://www.cake.me/companies/meitu-740e16/jobs/graphic-design-intern-91e,1,0,Cake 玩美行動平面設計實習生，台北、不限年資，未標示關閉,claude-blind
+設計_暑期,https://www.cake.me/jobs,0,0,Cake 職缺搜尋頁，列出的職缺中沒有設計實習,claude-blind
+設計_暑期,https://www.cute.edu.tw/dvcd/practice.html,0,0,中國科大視傳系實習制度與成果頁，沒有開放申請的職缺,claude-blind
+設計_暑期,https://www.yourator.co/jobs,0,0,Yourator 職缺頁，頁面上沒有直接列出職缺,claude-blind
+設計_暑期,https://www.cake.me/companies/upyoung/jobs/f1aae6a9-67e3-4a77-a6b7-48b07af399da-industrial-design-project-intern-3f6f42e9de510bf7903c9bb389c081,1,0,Cake 上洋產業工業設計在校實習生，新北、不限年資，可快速應徵,claude-blind
+設計_暑期,https://www.104.com.tw/jobs/search/?keyword=設計實習,0,0,無法開啟（104 搜尋頁被擋，讀不到內容）,claude-blind
+設計_暑期,"https://ccdi.ntou.edu.tw/p/405-1066-97235,c3949.php?Lang=zh-tw",0,1,系網轉貼 TDRI 2024 暑期實習公告，報名已於 2024/4/24 截止,claude-blind
+新媒體,https://job-boards.greenhouse.io/appier/jobs/8491017,1,0,Appier Creative Content Intern，台北、在學生、做短影音與社群內容，仍可申請,claude-blind
+新媒體,https://www.cake.me/,0,0,Cake 首頁，沒有列出相關實習職缺,claude-blind
+新媒體,https://dma.wp.shu.edu.tw/%E3%80%90%E5%AF%A6%E7%BF%92%E8%B3%87%E8%A8%8A%E3%80%91supermedia-%E6%96%B0%E5%AA%92%E9%AB%94ai%E6%95%B8%E4%BD%8D%E6%87%89%E7%94%A8%E5%AF%A6%E7%BF%92%E7%94%9F%E8%A8%88%E5%8A%83,1,0,世新系網轉貼 SuperMedia 新媒體 AI 實習生，限學生、無年資要求、未標截止,claude-blind
+新媒體,https://www.facebook.com/GCITNCCUTW/videos/-introducing-gcit-fall-2026-course-domestic-internship-gain-first-hand-practical/1581256430360025,0,0,政大 GCIT 國內實習課程介紹影片，不是職缺,claude-blind
+新媒體,https://www.104.com.tw/,0,0,無法開啟（104 首頁被擋，讀不到內容）,claude-blind
+新媒體,https://aeo.uibe.edu.cn/front/zwxx.jspa?xqzwId=28417&zpxxId=118176,0,0,北京公司新媒體運營實習，非台灣（2021 年刊登）,claude-blind
+新媒體,http://qh.people.com.cn/BIG5/n2/2025/0609/c378418-41253770.html,0,1,人民網青海頻道 2025 暑期實習招募，非台灣且期間已過,claude-blind
+新媒體,https://careers.linecorp.com/jobs/3158,1,0,LINE 台灣 2027 影音製作中心實習（直播節目製播），無年資要求，可應徵,claude-blind
+新媒體,https://www.cts.com.tw/internship/positions/new-media,1,0,華視新媒體部實習職務（影音內容管理），限在學、無年資要求，未標截止,claude-blind
+新媒體,https://www.greenvines.com.tw/pages/internship-winter,0,1,綠藤 2027 寒假實習含社群內容職缺，但 11/2 已截止收件,claude-blind
+新媒體,https://www.1111.com.tw/,0,0,1111 人力銀行首頁，沒有列出實習職缺,claude-blind
+新媒體,https://rich.wda.gov.tw/,0,0,無法開啟（網域解析失敗，也沒有本地內文）,claude-blind
+新媒體,https://www.yourator.co/,0,0,Yourator 首頁，沒有列出實習職缺,claude-blind
+新媒體,https://szyouth.suzhou.gov.cn/wap/notice/detail/id-1065.html,0,1,蘇州共青團新媒體運營實習，非台灣且 2025/1/15 已截止,claude-blind
+新媒體,https://www.facebook.com/story.php?story_fbid=1033238792254863&id=100067062542666,0,0,FB 貼文只讀到標題，為赴北京企業實習的經驗分享，非台灣招募,claude-blind
+新媒體,https://careers.linecorp.com/jobs/3159,1,0,LINE 台灣 2027 影音 IP 企劃實習，含社群圖文與剪輯，無年資要求，可應徵,claude-blind
+新媒體,https://www.ace.ntnu.edu.tw/index.php/2025/11/11/2025ptsorg,0,0,無法開啟（網頁與本地內文皆為 404）,claude-blind
+新媒體,https://careeros.cc/job-radar/jobs/taiwan-mobile-5uh38rpq,1,0,台灣大 MyVideo 影音行銷實習（彙整頁，今日確認仍在官方頁），台北、初階,claude-blind

@@ -1,0 +1,56 @@
+query,url,suitable,expired,reason,labeler
+行銷,https://www.104.com.tw/jobs/search/?keyword=行銷實習,0,0,無法開啟：104 擋自動化工具，WebFetch 403、本地內文也是阻擋頁,claude-blind
+行銷,https://www.yourator.co/companies/Dcard/jobs/6900,1,0,Yourator Dcard 行銷實習生，台北、時薪 210、無年資要求，2026-12-07 更新仍可應徵,claude-blind
+行銷,http://english.fju.edu.tw/practice_area_detail_e.asp?OFI_No=3,0,1,輔大英文系 2022 年前實習專區，截止日都已過，非現行職缺,claude-blind
+行銷,https://careers.sap.com/job/Taipei-SAP-Taiwan-iXp-Intern-Marketing-Intern-11073/1410690333,1,0,SAP 台北行銷實習，2026-11-24 刊登、限學生、無年資年數要求，可應徵,claude-blind
+行銷,https://www.yourator.co/companies/PChome/jobs/40581,0,1,PChome 行銷實習生職缺標示停止招募,claude-blind
+行銷,https://maggie-chiang-blog.medium.com/%E5%AF%A6%E7%BF%92%E6%97%A5%E8%AA%8C-b92b7edf625c,0,0,無法開啟：Medium 403，本地內文為 Cloudflare 阻擋頁,claude-blind
+行銷,https://www.yourator.co/jobs,0,0,Yourator 一般職缺頁，頁面讀不到任何職缺,claude-blind
+行銷,https://www.1111.com.tw/search/job?ks=行銷實習,0,0,無法開啟：1111 搜尋頁只有安全驗證，讀不到職缺,claude-blind
+行銷,https://pc.wp.shu.edu.tw?p=1616,0,0,世新公廣系 2024-02 轉貼的行銷實習公告，已近三年，無法確認仍在招募,claude-blind
+行銷,https://www.greenvines.com.tw/pages/internship-winter,0,1,綠藤 2027 寒假實習（含社群行銷），收件 11/2 截止已過,claude-blind
+行銷,https://www.yourator.co/companies/may4s/jobs/47654,1,0,Yourator 伊原力科技行銷實習生，台北、時薪 230–300、限在學生無年資要求，仍可應徵,claude-blind
+行銷,https://ann.cc.ntu.edu.tw/nasattach/81000/29205_0718027899.pdf,0,1,ManpowerGroup 110 年實習公告 PDF，110/6/11 已截止,claude-blind
+行銷,https://tmrmds.co/job-offer-ms-intern,1,0,臺灣行銷研究行銷企劃實習，台北可遠端、時薪 200、無年資要求，直接寄履歷應徵,claude-blind
+行銷,https://adv.mcu.edu.tw/%E5%AF%A6%E7%BF%92,0,0,銘傳廣告系實習公告板，近期公告為影視、博物館、社福實習，無明確開放中的行銷實習,claude-blind
+行銷,https://www.dentsu.com/tw/zh/news-releases/2026-04-14-2026-northstar-internship,0,1,電通 2026 北極星實習新聞稿，報名 5/6 已截止,claude-blind
+行銷,https://www.cake.me/jobs/行銷實習,1,0,Cake 搜尋頁直接列出多筆台北行銷實習，皆標示不限年資,claude-blind
+行銷,https://www.yourator.co/jobs?term[]=行銷&position[]=intern,0,0,Yourator 行銷實習搜尋頁，讀不到任何職缺內容,claude-blind
+行銷,https://www.iagora.com/work/en/internships/marketing/taiwan/taipei,1,0,iAgora 列出 6 筆台北行銷實習（含 Gaming Marketing、SAP），限在學生無年資要求,claude-blind
+行銷_台北_暑期,https://www.linkedin.com/jobs/,0,0,LinkedIn 職缺首頁，未列出具體職缺,claude-blind
+行銷_台北_暑期,https://www.104.com.tw/jobs/search/?keyword=行銷實習,0,0,無法開啟：104 擋自動化工具，WebFetch 403、本地內文也是阻擋頁,claude-blind
+行銷_台北_暑期,https://www.iagora.com/work/en/internships/marketing/taiwan/taipei,1,0,iAgora 列出 6 筆台北行銷實習（含 Gaming Marketing、SAP），限在學生無年資要求,claude-blind
+行銷_台北_暑期,https://www.yourator.co/companies/inLine/jobs/47559,0,1,inline 2026 暑期行銷實習，標示停止招募，實習期間 2026/7–8 已過,claude-blind
+行銷_台北_暑期,https://adv.mcu.edu.tw/%E5%AF%A6%E7%BF%92,0,0,銘傳廣告系實習公告板，近期公告為影視、博物館、社福實習，無明確開放中的行銷實習,claude-blind
+行銷_台北_暑期,https://www.instagram.com/p/DWGWvfBlRZr,0,1,IG 貼文轉貼 NIVEA 2026 暑期行銷實習，4/26 已截止,claude-blind
+行銷_台北_暑期,https://maggie-chiang-blog.medium.com/%E5%AF%A6%E7%BF%92%E6%97%A5%E8%AA%8C-b92b7edf625c,0,0,無法開啟：Medium 403，本地內文為 Cloudflare 阻擋頁,claude-blind
+行銷_台北_暑期,https://www.pgcareers.com/global/en/taiwan-greater-china,1,0,P&G 台灣 2027 校園招募，有 Brand Intern，申請至 12/18 仍開放,claude-blind
+行銷_台北_暑期,https://www.yourator.co/jobs,0,0,Yourator 一般職缺頁，頁面讀不到任何職缺,claude-blind
+行銷_台北_暑期,https://ann.cc.ntu.edu.tw/nasattach/81000/29205_0718027899.pdf,0,1,ManpowerGroup 110 年實習公告 PDF，110/6/11 已截止,claude-blind
+行銷_台北_暑期,https://www.1111.com.tw/,0,0,1111 人力銀行首頁，未列出具體實習職缺,claude-blind
+行銷_台北_暑期,https://careers.sap.com/job/Taipei-SAP-Taiwan-iXp-Intern-Marketing-Intern-11073/1410690333,1,0,SAP 台北行銷實習，2026-11-24 刊登、限學生、無年資年數要求，可應徵,claude-blind
+行銷_台北_暑期,https://pc.wp.shu.edu.tw?p=1616,0,0,世新公廣系 2024-02 轉貼的行銷實習公告，已近三年，無法確認仍在招募,claude-blind
+行銷_台北_暑期,https://www.taipeiff.taipei/tw/news/DcF8Ce56A942,0,1,2027 台北電影節實習（含行銷組），報名 2026/10/30 已截止,claude-blind
+行銷_台北_暑期,https://www.yourator.co/companies/profetai/jobs/47395,0,1,Profet AI 行銷實習生標示停止招募,claude-blind
+行銷_台北_暑期,https://tmrmds.co/job-offer-ms-intern,1,0,臺灣行銷研究行銷企劃實習，台北可遠端、時薪 200、無年資要求，直接寄履歷應徵,claude-blind
+行銷_台北_暑期,https://www.cake.me/jobs,0,0,Cake 一般職缺頁，列出的行銷實習在雅加達，無台灣行銷實習,claude-blind
+行銷_台北_暑期,https://www.instagram.com/mocky.pro,0,0,Mocky IG 帳號首頁，看不到具體實習職缺,claude-blind
+行銷_台北_暑期,https://www.yourator.co/companies/PChome/jobs/40581,0,1,PChome 行銷實習生職缺標示停止招募,claude-blind
+marketing,https://pc.wp.shu.edu.tw?p=1616,0,0,世新公廣系 2024-02 轉貼的行銷實習公告，已近三年，無法確認仍在招募,claude-blind
+marketing,https://www.iagora.com/work/en/internships/marketing/taiwan/taipei,1,0,iAgora 列出 6 筆台北行銷實習（含 Gaming Marketing、SAP），限在學生無年資要求,claude-blind
+marketing,https://www.dentsu.com/tw/zh/news-releases/2026-04-14-2026-northstar-internship,0,1,電通 2026 北極星實習新聞稿，報名 5/6 已截止,claude-blind
+marketing,https://www.yourator.co/jobs,0,0,Yourator 一般職缺頁，頁面讀不到任何職缺,claude-blind
+marketing,https://www.yourator.co/companies/PChome/jobs/40581,0,1,PChome 行銷實習生職缺標示停止招募,claude-blind
+marketing,https://tmrmds.co/job-offer-ms-intern,1,0,臺灣行銷研究行銷企劃實習，台北可遠端、時薪 200、無年資要求，直接寄履歷應徵,claude-blind
+marketing,https://www.pgcareers.com/global/en/taiwan-greater-china,1,0,P&G 台灣 2027 校園招募，有 Brand Intern，申請至 12/18 仍開放,claude-blind
+marketing,http://english.fju.edu.tw/practice_area_detail_e.asp?OFI_No=3,0,1,輔大英文系 2022 年前實習專區，截止日都已過，非現行職缺,claude-blind
+marketing,https://www.104.com.tw/jobs/search/?keyword=行銷實習,0,0,無法開啟：104 擋自動化工具，WebFetch 403、本地內文也是阻擋頁,claude-blind
+marketing,https://www.1111.com.tw/,0,0,1111 人力銀行首頁，未列出具體實習職缺,claude-blind
+marketing,https://www.1111.com.tw/search/job?ks=行銷實習,0,0,無法開啟：1111 搜尋頁只有安全驗證，讀不到職缺,claude-blind
+marketing,https://www.cake.me/jobs,0,0,Cake 一般職缺頁，列出的行銷實習在雅加達，無台灣行銷實習,claude-blind
+marketing,https://sites.google.com/view/lioncampus-publicisgroupetw/%E7%94%B3%E8%AB%8B%E5%AF%A6%E7%BF%92,0,1,陽獅獅塾實習計畫，申請 2026/03/31 已截止,claude-blind
+marketing,https://adv.mcu.edu.tw/%E5%AF%A6%E7%BF%92,0,0,銘傳廣告系實習公告板，近期公告為影視、博物館、社福實習，無明確開放中的行銷實習,claude-blind
+marketing,https://careers.sap.com/job/Taipei-SAP-Taiwan-iXp-Intern-Marketing-Intern-11073/1410690333,1,0,SAP 台北行銷實習，2026-11-24 刊登、限學生、無年資年數要求，可應徵,claude-blind
+marketing,https://maggie-chiang-blog.medium.com/%E5%AF%A6%E7%BF%92%E6%97%A5%E8%AA%8C-b92b7edf625c,0,0,無法開啟：Medium 403，本地內文為 Cloudflare 阻擋頁,claude-blind
+marketing,https://www.yourator.co/companies/Dcard/jobs/6900,1,0,Yourator Dcard 行銷實習生，台北、時薪 210、無年資要求，2026-12-07 更新仍可應徵,claude-blind
+marketing,https://ann.cc.ntu.edu.tw/nasattach/81000/29205_0718027899.pdf,0,1,ManpowerGroup 110 年實習公告 PDF，110/6/11 已截止,claude-blind
