@@ -207,7 +207,19 @@ public final class ScoreConfig {
             "平台", "平臺", "會員", "熱門", "最新", "分享", "其他", "如何", "什麼", "如果", "沒有", "這個", "一個",
             "目前", "今天", "年月", "小時", "以上", "以下", "我的", "中心", "活動", "最佳", "推薦", "免費", "台灣",
             "臺灣", "職務", "人才", "企業", "求職", "履歷", "薪資", "待遇", "面議", "條件", "內容", "說明",
-            "機會", "有限", "股份", "人員", "加入", "成為", "一起", "專區");
+            "機會", "有限", "股份", "人員", "加入", "成為", "一起", "專區",
+            // 2026-12-17：13 組測試查詢的相關詞多半是這些通用動詞、名詞（「參與、協助、使用、團隊、大學、招募」）
+            "參與", "協助", "使用", "執行", "操作", "學習", "問題", "合作", "團隊", "大學", "發展", "個人", "一般",
+            "投遞", "招募", "徵才", "計畫", "產業", "領域", "資源", "事務", "體驗", "未來", "需求", "介紹", "國際",
+            "專業", "類別", "一次", "創新", "不同", "中文", "英文", "代表", "全球", "不只", "快速", "事項", "尋找",
+            "價值", "加分", "夥伴", "彈性", "開始", "作業", "畢業", "即日起", "主要", "多元", "部門", "職涯", "環境",
+            "基本", "安排", "完成", "具有", "完整", "希望", "特別", "累積", "挑戰", "交流", "參考");
+
+    /**
+     * 中文候選詞的第一個或最後一個字是這些虛字、量詞時丟掉：n-gram 切在詞中間（「的工」「個月」「與行銷」）。
+     * 2026-12-17「設計」的相關詞有「的工、個人、個月」；國字數字擋掉地址的「三段」。
+     */
+    public static final String RELATED_ZH_EDGE_CHARS = "的與和及或在是了個一之為於等並也就都而所把被對從其每各二三四五六七八九十第";
 
     /** 英文停用詞：片語裡任一個單字是停用詞就丟掉。 */
     public static final java.util.Set<String> RELATED_EN_STOPWORDS = java.util.Set.of(
@@ -220,7 +232,13 @@ public final class ScoreConfig {
             "cookies", "contact", "view", "see", "apply", "job", "jobs", "work", "company", "team", "help",
             "taiwan", "taipei", "page", "click", "here", "read", "now", "today", "free", "top", "best", "find",
             "min", "max", "full", "time", "year", "years", "month", "months", "day", "days", "ago", "hour", "hours",
-            "company's", "companies", "people", "student", "students", "program", "programs");
+            "company's", "companies", "people", "student", "students", "program", "programs",
+            // 2026-12-17：測試查詢的相關詞有 university、english、email、using、copyright 這類通用詞
+            "university", "english", "email", "using", "across", "support", "reserved", "rights", "service",
+            "services", "copyright", "details", "related", "professional", "application", "applications",
+            "process", "information", "experience", "opportunities", "opportunity", "please", "talent",
+            "candidates", "candidate", "career", "careers", "innovative", "https", "http", "www", "next",
+            "date", "close", "customers", "communicate", "recruitment", "structured");
 
     // ---- §6.8 偏好比對 ----
     /** treeScore 低於這個值的樹，不會因為符合偏好而往前排（prefLevel 最多 0、偏好係數最多 1）。 */
@@ -255,7 +273,25 @@ public final class ScoreConfig {
      */
     public static final List<String> ESSAY_WORDS = List.of(
             "心得", "經驗", "分享", "面試", "日常", "心路", "我的", "建議", "值得", "壓力", "攻略", "?",
+            "日記", "週記", "周記", "旅程", "開箱", "一天", "專訪", "專欄",
             "interview", "experience", "tips", "advice", "r/");
+
+    /**
+     * §6.11 文章頁：root 網址的路徑有這些段落（整段相同、不分大小寫），比照心得文最高只算「提到」。
+     * 2026-12-17 快取資料：17 組查詢前 10 名有 15 筆文章的標題沒有心得詞，例如 104 college
+     * 「/blog/story/…從零到一的 PM 實習成長旅程」、Yourator「/articles/666 專訪 Y 社實習生」（4 組查詢前 4 名）、
+     * HENNGE「/blog/ 新手業務開發的實習日記」、Cake「/resources/ 大學生怎麼找實習工作」。
+     * 不列 post、posts：Facebook 實習社團與公司的招募公告也用這個路徑。
+     */
+    public static final List<String> ARTICLE_PATH_SEGMENTS = List.of(
+            "blog", "blogs", "article", "articles", "story", "stories", "resources", "column", "columns", "zuowen");
+
+    /**
+     * §6.11 文章平台：root 網域是這些（或其子網域）就算文章頁。Medium 讀不到時標題只有「Medium」，標題詞抓不到。
+     * 不列 dcard.tw：實習板的貼文多半是職缺（「台北 / 走著瞧 / Data Operation Intern」）。
+     */
+    public static final List<String> ARTICLE_HOSTS = List.of(
+            "medium.com", "vocus.cc", "matters.town", "threads.com", "threads.net");
 
     /** 標題有這些詞就不算心得文：真的職缺標題也可能有問號或「經驗」（「數據分析實習生招募…你準備好了嗎？」「歡迎無經驗」）。 */
     public static final List<String> RECRUIT_WORDS = List.of(

@@ -64,6 +64,22 @@ class RelatedTermExtractorTest {
     }
 
     @Test
+    void genericWordsAndBrokenNgramsAreDropped() {
+        // 2026-12-17「設計」「行銷」的相關詞：參與、協助、團隊、的工、個月、university、english
+        String body = "參與專案 協助團隊 個月 設計的工作 作品集 university english email copyright 作品集";
+        List<Tree> trees = List.of(site("https://a.com", body), site("https://b.com", body), site("https://c.com", body));
+        List<String> t = terms(trees, "設計");
+        assertTrue(t.contains("作品集"), t.toString());
+        for (String bad : List.of("參與", "協助", "團隊", "個月", "的工", "計的", "university", "english", "email",
+                "copyright")) {
+            assertFalse(t.contains(bad), bad + " 不應該是相關詞：" + t);
+        }
+        assertTrue(RelatedTermExtractor.isNoise("的工", Set.of()));
+        assertTrue(RelatedTermExtractor.isNoise("個月", Set.of()));
+        assertFalse(RelatedTermExtractor.isNoise("作品集", Set.of()));
+    }
+
+    @Test
     void dfCountsSitesNotPages() {
         // 同一個網站的 root 與 5 個子頁都有「隱私權」，只算 1 個網站
         Tree noisy = site("https://a.com", "社群經營 隱私權", "隱私權", "隱私權", "隱私權", "隱私權", "隱私權");

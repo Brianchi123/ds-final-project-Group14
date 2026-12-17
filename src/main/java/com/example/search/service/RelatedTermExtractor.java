@@ -28,7 +28,8 @@ import java.util.regex.Pattern;
  *       按網站算是「ai、品牌、工具、教育、數位、數據…」。</li>
  *   <li>長詞和它包含的短詞 df 相同時，只保留長詞（保留「數位行銷」，丟掉「數位行」）。</li>
  *   <li>過濾：查詢本身的詞、關鍵字表的詞、地區與期別字典的詞、純數字、中文停用詞。
- *       候選詞拿掉這些已知詞之後剩不到 2 個字（例如「行銷實習」= 查詢詞 + 關鍵字）也丟掉。</li>
+ *       候選詞拿掉這些已知詞之後剩不到 2 個字（例如「行銷實習」= 查詢詞 + 關鍵字）也丟掉。
+ *       中文候選詞開頭或結尾是虛字、量詞（{@link ScoreConfig#RELATED_ZH_EDGE_CHARS}，「的工」「個月」）也丟掉。</li>
  *   <li>依 df_top 由高到低，同分時字數多的在前，取前 {@link ScoreConfig#RELATED_MAX_TERMS} 個。</li>
  * </ol>
  */
@@ -145,10 +146,12 @@ public class RelatedTermExtractor {
         return shadowed;
     }
 
-    /** 純數字、含停用詞、是已知詞的一部分、或拿掉已知詞後剩不到 2 個字。 */
+    /** 純數字、開頭或結尾是虛字、含停用詞、是已知詞的一部分、或拿掉已知詞後剩不到 2 個字。 */
     static boolean isNoise(String s, Set<String> known) {
         if (s.matches("[0-9.+#\\-]+")) return true;
         if (isHan(s)) {
+            if (ScoreConfig.RELATED_ZH_EDGE_CHARS.indexOf(s.charAt(0)) >= 0
+                    || ScoreConfig.RELATED_ZH_EDGE_CHARS.indexOf(s.charAt(s.length() - 1)) >= 0) return true;
             for (String stop : ScoreConfig.RELATED_ZH_STOPWORDS) if (s.contains(stop)) return true;
             String rest = s;
             for (String k : known) {

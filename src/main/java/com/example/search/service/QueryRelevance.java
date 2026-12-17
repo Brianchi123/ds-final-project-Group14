@@ -6,11 +6,13 @@ import com.example.search.core.ScoreConfig;
 import com.example.search.core.Node;
 import com.example.search.core.TextNormalizer;
 import com.example.search.core.Tree;
+import com.example.search.core.UrlNormalizer;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -37,6 +39,8 @@ import java.util.regex.Pattern;
  *   <li>多個詞的輸入（「nvidia 行銷」）：整串不是字典裡的領域時，依空白切成幾個詞，每個詞各自算等級，取最低的。</li>
  *   <li>排除詞（{@link FieldDictionary#excludedTerms}）：「行政院」「行政區」長詞優先比對掉，不算「行政」。</li>
  *   <li>心得文：root 標題有 {@link ScoreConfig#ESSAY_WORDS}、沒有 {@link ScoreConfig#RECRUIT_WORDS}，最高只算 1。</li>
+ *   <li>文章頁：root 網址是部落格、專欄路徑或文章平台（{@link ScoreConfig#ARTICLE_PATH_SEGMENTS}、
+ *       {@link ScoreConfig#ARTICLE_HOSTS}），標題沒有招募詞時最高只算 1。</li>
  *   <li>相似工作推薦頁：root 標題有 {@link ScoreConfig#SIMILAR_JOBS_WORDS}（104「與「X」相似的工作」），最高只算 1。</li>
  * </ul>
  */
@@ -60,6 +64,7 @@ public class QueryRelevance {
     private static final DictionaryMatcher SCHOOL =
             new DictionaryMatcher(Map.of("school", ScoreConfig.SCHOOL_PROGRAM_WORDS), false);
     static final String ESSAY_NOTE = "心得文";
+    static final String ARTICLE_NOTE = "文章";
     static final String SIMILAR_NOTE = "相似工作推薦";
     static final String SCHOOL_NOTE = "實習制度說明";
     /** 比對結果裡代表查詢詞的名稱；排除詞用 {@link #EXCLUDED}，比對到也不算。 */
@@ -126,7 +131,7 @@ public class QueryRelevance {
     /** 計算並寫進 tree（等級，以及降級的原因）。 */
     public int apply(Tree tree, String tavilySnippet) {
         int raw = rawLevel(tree, tavilySnippet);
-        String note = raw > MENTION ? capNote(tree.getRoot().getTitle()) : null;
+        String note = raw > MENTION ? capNote(tree.getRoot().getTitle(), tree.getRoot().getUrl()) : null;
         int level = note != null ? MENTION : raw;
         tree.setQueryLevel(level);
         tree.setCapNote(note);
@@ -135,13 +140,14 @@ public class QueryRelevance {
 
     public int level(Tree tree, String tavilySnippet) {
         int raw = rawLevel(tree, tavilySnippet);
-        return raw > MENTION && capNote(tree.getRoot().getTitle()) != null ? MENTION : raw;
+        return raw > MENTION && capNote(tree.getRoot().getTitle(), tree.getRoot().getUrl()) != null ? MENTION : raw;
     }
 
-    /** 標題是心得文、相似工作推薦頁或學校的實習制度說明頁時回傳原因，否則 null。 */
-    static String capNote(String title) {
+    /** 標題是心得文、相似工作推薦頁或學校的實習制度說明頁，或網址是文章頁時回傳原因，否則 null。 */
+    static String capNote(String title, String url) {
         if (isEssay(title)) return ESSAY_NOTE;
         String t = TextNormalizer.normalize(title == null ? "" : title);
+        if (isArticleUrl(url) && RECRUIT.find(pageName(t)).isEmpty()) return ARTICLE_NOTE;
         if (!SIMILAR.find(t).isEmpty()) return SIMILAR_NOTE;
         if (!SCHOOL.find(t).isEmpty() && RECRUIT.find(t).isEmpty()) return SCHOOL_NOTE;
         return null;
@@ -171,10 +177,41 @@ public class QueryRelevance {
         return hit(m, TextNormalizer.normalize(all.toString())) ? MENTION : ABSENT;
     }
 
-    /** 標題像心得、面試分享、問答文，而且沒有招募詞。 */
+    /** 標題像心得、面試分享、問答文，而且沒有招募詞。只看頁面名稱，不看網站名稱。 */
     static boolean isEssay(String title) {
-        String t = TextNormalizer.normalize(title == null ? "" : title);
+        String t = pageName(TextNormalizer.normalize(title == null ? "" : title));
         return !ESSAY.find(t).isEmpty() && RECRUIT.find(t).isEmpty();
+    }
+
+    /**
+     * 標題去掉最後一段網站名稱（「頁面名稱 | 網站名稱」）；只有一段時原樣回傳。
+     * 2026-12-17：Yourator 專欄文的標題都以「｜Yourator 職涯平台專欄｜找工作、求職、徵才」結尾，
+     * 網站名稱的「徵才」讓心得文被當成招募公告。
+     */
+    static String pageName(String normalizedTitle) {
+        String[] parts = TITLE_SEPARATOR.split(normalizedTitle);
+        if (parts.length < 2) return normalizedTitle;
+        return String.join(" | ", java.util.Arrays.copyOf(parts, parts.length - 1));
+    }
+
+    /** 網址的路徑有文章段落（/blog/、/articles/…），或網域是文章平台（medium.com…）。 */
+    static boolean isArticleUrl(String url) {
+        if (url == null || url.isBlank()) return false;
+        String host = UrlNormalizer.host(url).toLowerCase(Locale.ROOT);
+        for (String h : ScoreConfig.ARTICLE_HOSTS) {
+            if (host.equals(h) || host.endsWith("." + h)) return true;
+        }
+        // 不用 URI：Tavily 的網址可能有沒編碼的中文或空白
+        String rest = url.strip();
+        int scheme = rest.indexOf("://");
+        if (scheme >= 0) rest = rest.substring(scheme + 3);
+        int slash = rest.indexOf('/');
+        if (slash < 0) return false;
+        String path = rest.substring(slash).split("[?#]", 2)[0];
+        for (String seg : path.toLowerCase(Locale.ROOT).split("/")) {
+            if (ScoreConfig.ARTICLE_PATH_SEGMENTS.contains(seg)) return true;
+        }
+        return false;
     }
 
     /** 有沒有一行同時出現查詢詞和實習詞。 */

@@ -64,7 +64,7 @@ public final class FieldDictionary {
      * 2026-12-06 用 10 組測試查詢發現：
      * 「行政」的 administration 會比對到 Tourism Administration 等機關名稱；
      * 「PM」只有 pm，比對不到 Product Management Intern；「資料分析」比對不到「數據分析實習生」。
-     * 2026-12-17：「軟體工程」比對不到 Software Engineer Intern。
+     * 2026-12-17：「軟體工程」比對不到 Software Engineer Intern；人資、會計、業務、法務補同義詞。
      */
     private static final Map<String, List<String>> RELEVANCE_TERMS = Map.of(
             "行政", List.of("administrative", "admin"),
@@ -73,7 +73,13 @@ public final class FieldDictionary {
             "資料分析", List.of("數據分析", "data analysis", "data analytics", "data analyst"),
             // 2026-12-17「台積電 軟體工程」：職缺寫 Software Engineer，比對不到 software engineering
             "軟體工程", List.of("software engineering", "software engineer", "軟體開發", "software development"),
-            "software engineering", List.of("軟體工程", "software engineer", "軟體開發", "software development"));
+            "software engineering", List.of("軟體工程", "software engineer", "軟體開發", "software development"),
+            // 2026-12-17 實測人資、會計、業務、法務：「People Team Intern 人力資源實習生」「Trainee Lawyer Intern」
+            // 「審計服務實習生」只提到同義詞，被算成沒提到或只是提到
+            "人資", List.of("人力資源", "hr", "human resources"),
+            "會計", List.of("accounting", "審計", "audit"),
+            "業務", List.of("sales", "business development"),
+            "法務", List.of("legal", "法律", "lawyer", "律師", "法遵"));
 
     /**
      * §6.11 排除詞：包含查詢詞、但意思不同的長詞，長詞優先比對掉後不算查詢詞。

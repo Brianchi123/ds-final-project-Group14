@@ -227,3 +227,25 @@
   - 設計、設計＋暑期仍是 0：前 8 名有 6 筆是今年暑期、截止日已過的公告（TDRI、九典建築、默覺設計），以及付費實習仲介 internsinasia。
   - Yourator 上很多職缺頁標示「停止招募」，Q5 帶進來的職缺有一部分是這種。
   - 新加坡學校的來台實習心得（nyp.edu.sg）標題沒有心得詞，Python 仍排第 3。
+
+## 2026-12-17：文章頁、相關詞雜訊、新領域比對詞（使用者回報「PM＋台北」前 10 名有心得文）
+
+- 問題：
+  - 使用者查「PM＋台北」，前 10 名有 104 college「/blog/story/…從零到一的 PM 實習成長旅程」、Yourator「/articles/671、682」、Medium「PM intern 我的跨領域實習」。標題沒有心得詞；Medium 讀不到時標題只有「Medium」。
+  - 18 組查詢（13 組評估查詢、PM＋台北，以及新測的人資、會計、業務、法務，約用 17 credit）前 10 名共有 15 筆這類文章。Yourator 專欄文 666 是「行銷」「marketing」第 4 名、「行銷＋台北＋暑期」第 3 名：標題結尾的網站名稱「找工作、求職、徵才」有招募詞，所以不算心得文。
+  - 相關詞多半是通用詞：「參與、協助、使用、團隊、大學、招募、的工、個月」「university、english、email、using、copyright」。
+  - 新領域的比對詞不夠：「People Team Intern 人力資源實習生」「Trainee Lawyer Intern」「審計服務實習生」只算「提到」或「沒提到」。
+- 修改（使用者決定）：
+  - 文章頁：網址路徑有 blog、articles、story、resources、column、zuowen 等段落，或網域是 medium.com、vocus.cc、matters.town、threads，標題沒有招募詞時最高只算「提到」，標籤加「（文章）」。不列 post、posts、dcard.tw：Facebook 實習社團、Dcard 實習板的貼文多半是真的職缺。
+  - 心得詞加上日記、週記、周記、旅程、開箱、一天、專訪、專欄；「成長」不加（成長行銷是職稱）。心得詞與招募詞只看標題的頁面名稱，不看最後一段網站名稱。
+  - 相關詞：停用詞補上約 70 個中文、約 40 個英文通用詞（tools 不加：「seo tools」是有意義的詞）；中文片段開頭或結尾是虛字、量詞、國字數字（的、與、個、一、三…）就丟掉。
+  - 比對詞：人資 → 人力資源、hr、human resources；會計 → accounting、審計、audit；業務 → sales、business development；法務 → legal、法律、lawyer、律師、法遵。
+- 結果（離線重跑 18 組）：
+  - 13 組評估查詢用既有的盲測標記重算 P@5：0.415 → 0.446（2 筆沒標記的算不適合）。
+  - PM＋台北前 10 名：104 college、兩篇 Medium 移出，換成「PM實習台北市士林區」1111 職缺列表、臺北青年職涯發展平臺、和碩「專案管理實習生」。
+  - 人資、會計、業務、法務：方格子、「實習周記」、HENNGE「實習日記」、Cake「/resources/」、legalalphabet 部落格移出前 10 名，換成 Cake「國際業務開發實習生 BD / Sales Intern」、「Trainee Lawyer Intern」、律師事務所的徵才頁等。
+  - 相關詞範例：設計「作品集、專案、流程、研究、社群、管理、規劃、辦公室」；資料分析「python、ai、excel、sql、專案、面試」；新媒體「ai、日本、業務、企劃、剪輯、創意、品牌、專案」；法務「研究、政策、管理、分析、助理、訴訟」。
+- 還沒解決：
+  - 「PM」第 5～9 名仍是文章（已只算「提到」或「沒提到」）：候選頁只有 4 個有 PM 職缺行，名次沒有職缺可以遞補，是候選不足的問題。
+  - 會計前 10 名有學校會計系的實習說明頁（輔仁、東海、銘傳），標題沒有「實習專區、實習課程」。
+  - 英文職缺標題常超過 40 字（「(Taiwan) Campus Recruiting -2027 P&G Internship Program -Sales Intern」），職缺行判斷不到，只算「提到」。
