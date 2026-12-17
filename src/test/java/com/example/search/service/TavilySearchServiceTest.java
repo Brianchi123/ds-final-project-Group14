@@ -69,4 +69,11 @@ class TavilySearchServiceTest {
         assertEquals(10, body.get("max_results"));
         assertEquals(false, body.get("include_answer"));
     }
+
+    @Test
+    void includeDomainsOnlyWhenGiven() {
+        assertFalse(TavilySearchService.requestBody("行銷 實習").containsKey("include_domains"));
+        var body = TavilySearchService.requestBody("行銷 實習", List.of("yourator.co", "cake.me"));
+        assertEquals(List.of("yourator.co", "cake.me"), body.get("include_domains"));
+    }
 }

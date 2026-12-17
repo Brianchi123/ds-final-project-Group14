@@ -13,6 +13,7 @@ import com.example.search.model.SearchResult;
 import com.example.search.model.TreeResult;
 import com.example.search.service.DuplicateFolder;
 import com.example.search.service.ExpiryDetector;
+import com.example.search.service.ForeignDetector;
 import com.example.search.service.HTMLHandler;
 import com.example.search.service.PreferenceMatcher;
 import com.example.search.service.QueryExpander;
@@ -43,7 +44,8 @@ import java.util.Set;
  *   <li>TavilySearchService 每個查詢取 10 筆（有快取）</li>
  *   <li>依正規化網址去重，最多 {@link ScoreConfig#MAX_CANDIDATES} 筆，記下 Tavily 原始名次</li>
  *   <li>TreeBuilder 每筆結果建一棵樹（root 讀不到時改用 raw_content、content）</li>
- *   <li>QueryRelevance 計算 queryLevel（§6.11）、PreferenceMatcher 計算 prefLevel、ExpiryDetector 標出可能已過期的公告（§6.12）</li>
+ *   <li>QueryRelevance 計算 queryLevel（§6.11）、PreferenceMatcher 計算 prefLevel、ExpiryDetector 標出可能已過期的公告、
+ *       ForeignDetector 標出可能不在台灣的實習（§6.12）</li>
  *   <li>BoManager.rank() 排序；DuplicateFolder 把重複轉貼收到排名最前面的那筆底下（§6.12）</li>
  *   <li>RelatedTermExtractor 從前 10 名擷取相關詞；勾選自動延伸時，取前 2 個相關詞各送一個查詢（round 1），
  *       新結果去重、建樹、計分後和 round 0 合併重新排序</li>
@@ -171,6 +173,7 @@ public class SearchCommand extends AbstractCommand {
             relevance.apply(t, snippet);
             matcher.apply(t, snippet, request.preference());
             t.setExpiredYear(ExpiryDetector.expiredYear(t.getRoot().getTitle(), year));
+            t.setNonTaiwan(ForeignDetector.isNonTaiwan(t.getRoot().getTitle(), t.getRoot().getUrl()));
         }
         return new Round(built.trees(), sources, built.partial(), built.pagesFetched(), built.pagesFailed());
     }
@@ -201,7 +204,10 @@ public class SearchCommand extends AbstractCommand {
         return queries.parallelStream()
                 .map(q -> {
                     try {
-                        return Optional.of(tavily.search(q));
+                        Optional<String> platform = QueryExpander.platformText(q);
+                        return Optional.of(platform.isPresent()
+                                ? tavily.search(platform.get(), ScoreConfig.PLATFORM_QUERY_HOSTS)
+                                : tavily.search(q));
                     } catch (TavilyUnavailableException e) {
                         return Optional.<List<SearchResult>>empty();
                     }
@@ -267,7 +273,7 @@ public class SearchCommand extends AbstractCommand {
         return new TreeResult(rank, root.getUrl(), title, domain, lang, t.getScore(),
                 t.getRankScore(), t.getRankFactor(), r.tavilyRank(),
                 t.getQueryLevel(), relevance.tag(t.getQueryLevel(), t.getCapNote(), t.isUnverified()), t.isUnverified(),
-                t.getExpiredYear(), reposts, t.getPrefLevel(), pref.tags(), s.round(),
+                t.getExpiredYear(), t.isNonTaiwan(), reposts, t.getPrefLevel(), pref.tags(), s.round(),
                 s.roundTerm(), r.content(), ok, failed, ResultMapper.node(root));
     }
 }

@@ -26,6 +26,7 @@ public class Tree {
     private String capNote;
     /** §6.12 標題年份早於今年時是那個年份（可能已過期）；0 表示沒有。 */
     private int expiredYear;
+    private boolean nonTaiwan;
     /** §6.8 偏好係數（Stage 1、2 與沒選偏好時是 1）。 */
     private double prefFactor = 1.0;
 
@@ -82,16 +83,19 @@ public class Tree {
     public void setCapNote(String capNote) { this.capNote = capNote; }
     public int getExpiredYear() { return expiredYear; }
     public void setExpiredYear(int expiredYear) { this.expiredYear = expiredYear; }
+    public boolean isNonTaiwan() { return nonTaiwan; }
+    public void setNonTaiwan(boolean nonTaiwan) { this.nonTaiwan = nonTaiwan; }
     public double getPrefFactor() { return prefFactor; }
     public void setPrefFactor(double prefFactor) { this.prefFactor = prefFactor; }
 
     /**
      * 查詢相關度係數 × 偏好係數；root 讀不到（用 Tavily 內容）時再乘 {@link ScoreConfig#UNVERIFIED_FACTOR}，
-     * 可能已過期時再乘 {@link ScoreConfig#EXPIRED_FACTOR}。
+     * 可能已過期時再乘 {@link ScoreConfig#EXPIRED_FACTOR}，可能不在台灣時再乘 {@link ScoreConfig#NON_TAIWAN_FACTOR}。
      */
     public double getRankFactor() {
         double f = prefFactor;
         if (expiredYear > 0) f *= ScoreConfig.EXPIRED_FACTOR;
+        if (nonTaiwan) f *= ScoreConfig.NON_TAIWAN_FACTOR;
         if (queryLevel == NO_QUERY) return f;
         double q = ScoreConfig.queryFactor(queryLevel);
         if (isUnverified()) q *= ScoreConfig.UNVERIFIED_FACTOR;

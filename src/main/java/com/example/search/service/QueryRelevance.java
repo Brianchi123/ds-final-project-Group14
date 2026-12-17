@@ -57,14 +57,19 @@ public class QueryRelevance {
             new DictionaryMatcher(Map.of("recruit", ScoreConfig.RECRUIT_WORDS), false);
     private static final DictionaryMatcher SIMILAR =
             new DictionaryMatcher(Map.of("similar", ScoreConfig.SIMILAR_JOBS_WORDS), false);
+    private static final DictionaryMatcher SCHOOL =
+            new DictionaryMatcher(Map.of("school", ScoreConfig.SCHOOL_PROGRAM_WORDS), false);
     static final String ESSAY_NOTE = "心得文";
     static final String SIMILAR_NOTE = "相似工作推薦";
+    static final String SCHOOL_NOTE = "實習制度說明";
     /** 比對結果裡代表查詢詞的名稱；排除詞用 {@link #EXCLUDED}，比對到也不算。 */
     private static final String QUERY = "q";
     private static final String EXCLUDED = "x";
 
     /** 每個詞一個 matcher；單一詞的輸入只有一個。 */
     private final List<DictionaryMatcher> matchers = new ArrayList<>();
+    /** 和 matchers 一一對應：這個詞是不是技能詞（{@link ScoreConfig#SKILL_TERMS}）。 */
+    private final List<Boolean> skills = new ArrayList<>();
     private final String display;
 
     public QueryRelevance(String query) {
@@ -74,6 +79,7 @@ public class QueryRelevance {
             List<String> excluded = FieldDictionary.excludedTerms(word);
             if (!excluded.isEmpty()) dict.put(EXCLUDED, excluded);
             matchers.add(new DictionaryMatcher(dict, false));
+            skills.add(ScoreConfig.SKILL_TERMS.contains(TextNormalizer.normalize(word).strip()));
         }
         this.display = query.strip().replaceAll("\\s+", " ");
     }
@@ -132,29 +138,33 @@ public class QueryRelevance {
         return raw > MENTION && capNote(tree.getRoot().getTitle()) != null ? MENTION : raw;
     }
 
-    /** 標題是心得文或相似工作推薦頁時回傳原因，否則 null。 */
+    /** 標題是心得文、相似工作推薦頁或學校的實習制度說明頁時回傳原因，否則 null。 */
     static String capNote(String title) {
         if (isEssay(title)) return ESSAY_NOTE;
-        if (!SIMILAR.find(TextNormalizer.normalize(title == null ? "" : title)).isEmpty()) return SIMILAR_NOTE;
+        String t = TextNormalizer.normalize(title == null ? "" : title);
+        if (!SIMILAR.find(t).isEmpty()) return SIMILAR_NOTE;
+        if (!SCHOOL.find(t).isEmpty() && RECRUIT.find(t).isEmpty()) return SCHOOL_NOTE;
         return null;
     }
 
     /** 每個詞各自的等級取最低：「nvidia 行銷」要 nvidia 和行銷都對得上。 */
     private int rawLevel(Tree tree, String tavilySnippet) {
         int min = ROOT_POSTING;
-        for (DictionaryMatcher m : matchers) min = Math.min(min, level(m, tree, tavilySnippet));
+        for (int i = 0; i < matchers.size(); i++) {
+            min = Math.min(min, level(matchers.get(i), skills.get(i), tree, tavilySnippet));
+        }
         return min;
     }
 
-    private static int level(DictionaryMatcher m, Tree tree, String tavilySnippet) {
+    private static int level(DictionaryMatcher m, boolean skill, Tree tree, String tavilySnippet) {
         Node root = tree.getRoot();
-        if (hasPostingLine(m, root)) return ROOT_POSTING;
+        if (posting(m, skill, root)) return ROOT_POSTING;
         boolean child = false;
         StringBuilder all = new StringBuilder(text(root)).append('\n')
                 .append(tavilySnippet == null ? "" : tavilySnippet);
         for (Node c : root.getChildren()) {
             if (!c.isFetched()) continue;
-            if (hasPostingLine(m, c)) child = true;
+            if (posting(m, skill, c)) child = true;
             all.append('\n').append(text(c));
         }
         if (child) return CHILD_POSTING;
@@ -175,6 +185,13 @@ public class QueryRelevance {
         return true;
     }
 
+    /** 技能詞：頁面有實習職缺行（任何職稱）、內文有這個技能就算；其他詞要在同一行。 */
+    private static boolean posting(DictionaryMatcher m, boolean skill, Node n) {
+        if (!skill) return hasPostingLine(m, n);
+        return hasPostingLine(null, n) && hit(m, TextNormalizer.normalize(text(n)));
+    }
+
+    /** m 是 null 時只看實習詞（不限查詢詞）。 */
     private static boolean hasPostingLine(DictionaryMatcher m, Node n) {
         List<String> lines = new ArrayList<>(List.of(TITLE_SEPARATOR.split(n.getTitle())));
         lines.addAll(List.of(n.getHeadText().split("\n")));
@@ -184,7 +201,7 @@ public class QueryRelevance {
         for (String line : lines) {
             String t = TextNormalizer.normalize(line).strip();
             if (limit && t.codePointCount(0, t.length()) > ScoreConfig.POSTING_LINE_MAX_CHARS) continue;
-            if (hit(m, t) && !POSTING.find(t).isEmpty()) return true;
+            if ((m == null || hit(m, t)) && !POSTING.find(t).isEmpty()) return true;
         }
         return false;
     }
@@ -198,7 +215,7 @@ public class QueryRelevance {
         return tag(level, null, unverified);
     }
 
-    /** 同上；因為心得文、相似工作推薦頁被降級時註明（capNote）。 */
+    /** 同上；因為心得文、相似工作推薦頁、實習制度說明頁被降級時註明（capNote）。 */
     public String tag(int level, String capNote, boolean unverified) {
         String t = switch (level) {
             case ROOT_POSTING -> "有「" + display + "」實習";

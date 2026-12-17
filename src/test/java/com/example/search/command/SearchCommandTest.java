@@ -24,7 +24,9 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -84,7 +86,8 @@ class SearchCommandTest {
         assertEquals(1, rs.get(0).rank());
         assertEquals("careers.example.com", rs.get(0).domain());
         assertEquals("zh", rs.get(0).lang());
-        assertEquals(List.of("行銷 實習", "行銷 實習生 招募", "marketing internship Taiwan"), res.meta().queries());
+        assertEquals(List.of("行銷 實習", "行銷 實習生 招募", "marketing internship Taiwan", "行銷 實習生（求職平台）"),
+                res.meta().queries());
         assertTrue(res.relatedTerms().isEmpty());
     }
 
@@ -135,7 +138,7 @@ class SearchCommandTest {
                 .page("https://careers.b.com/intern", "實習生", "工作地點：台北市");
         SearchRequest req = new SearchRequest("行銷", new UserPreference(Region.TAIPEI, Period.ANY), false);
         SearchResponse res = new SearchCommand(tavily, h, 10_000).execute(req);
-        assertEquals(4, res.meta().queries().size());   // 有偏好時多一個 Q4
+        assertEquals(5, res.meta().queries().size());   // 有偏好時多一個 Q4
         TreeResult top = res.results().get(0);
         assertEquals("https://careers.b.com/intern", top.url());
         assertEquals(1, top.prefLevel());
@@ -159,6 +162,7 @@ class SearchCommandTest {
     void allQueriesFailingThrows() {
         TavilySearchService tavily = mock(TavilySearchService.class);
         when(tavily.search(anyString())).thenThrow(new TavilyUnavailableException("x"));
+        when(tavily.search(anyString(), anyList())).thenThrow(new TavilyUnavailableException("x"));
         SearchCommand cmd = new SearchCommand(tavily, new FakeHandler(), 10_000);
         assertThrows(TavilyUnavailableException.class, () -> cmd.execute(SearchRequest.of("行銷")));
     }
@@ -228,7 +232,8 @@ class SearchCommandTest {
         when(tavily.search(anyString())).thenReturn(threeResults());
         SearchRequest req = new SearchRequest("行銷", null, false, "社群經營");
         SearchResponse res = new RelatedCommand(tavily, threeMarketingSites(), 10_000).execute(req);
-        assertEquals(List.of("行銷 社群經營 實習", "行銷 社群經營 實習生 招募"), res.meta().queries());
+        assertEquals(List.of("行銷 社群經營 實習", "行銷 社群經營 實習生 招募", "行銷 社群經營 實習生（求職平台）"),
+                res.meta().queries());
         assertEquals("有「行銷」實習", res.results().get(0).queryTag());
         assertFalse(res.relatedTerms().contains("社群經營"));   // 已經點選的詞不再列出
 
@@ -258,5 +263,33 @@ class SearchCommandTest {
         assertEquals(2025, old.expiredYear());
         assertEquals(old.treeScore() * ScoreConfig.EXPIRED_FACTOR, old.rankScore(), 1e-9);
         assertEquals(List.of(1, 2), rs.stream().map(TreeResult::rank).toList());   // 合併後重新編號
+    }
+
+    @Test
+    void q5SearchesOnlyJobPlatforms() {
+        TavilySearchService tavily = mock(TavilySearchService.class);
+        when(tavily.search(anyString())).thenReturn(List.of());
+        when(tavily.search(anyString(), anyList())).thenReturn(List.of(r("https://www.yourator.co/jobs/1", "", "", "")));
+        FakeHandler h = new FakeHandler().page("https://www.yourator.co/jobs/1", "行銷實習生", "行銷實習生 不限科系");
+        SearchResponse res = new SearchCommand(tavily, h, 10_000).execute(SearchRequest.of("行銷"));
+        verify(tavily).search("行銷 實習生", ScoreConfig.PLATFORM_QUERY_HOSTS);
+        assertEquals("https://www.yourator.co/jobs/1", res.results().get(0).url());
+    }
+
+    @Test
+    void nonTaiwanPageIsMovedDown() {
+        TavilySearchService tavily = mock(TavilySearchService.class);
+        when(tavily.search(anyString())).thenReturn(List.of(
+                r("https://www.shixiseng.com/intern/1", "", "", ""),
+                r("https://careers.b.com/intern", "", "", "")));
+        FakeHandler h = new FakeHandler()
+                .page("https://www.shixiseng.com/intern/1", "行銷实习生招聘", "行銷实习生 不限科系 實習津貼 暑期實習")
+                .page("https://careers.b.com/intern", "行銷實習生", "行銷實習生");
+        List<TreeResult> rs = new SearchCommand(tavily, h, 10_000).execute(SearchRequest.of("行銷")).results();
+        TreeResult foreign = rs.stream().filter(x -> x.url().contains("shixiseng")).findFirst().orElseThrow();
+        assertTrue(foreign.nonTaiwan());
+        assertEquals(ScoreConfig.queryFactor(foreign.queryLevel()) * ScoreConfig.NON_TAIWAN_FACTOR, foreign.rankFactor(), 1e-9);
+        assertEquals("https://careers.b.com/intern", rs.get(0).url());
+        assertFalse(rs.stream().filter(x -> x.url().contains("careers.b")).findFirst().orElseThrow().nonTaiwan());
     }
 }

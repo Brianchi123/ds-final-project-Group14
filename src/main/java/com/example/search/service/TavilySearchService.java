@@ -72,8 +72,17 @@ public class TavilySearchService {
      * @throws TavilyUnavailableException API 無法使用，而且沒有快取
      */
     public List<SearchResult> search(String query) {
+        return search(query, List.of());
+    }
+
+    /**
+     * 同上，但只搜尋 includeDomains 裡的網域（§5.1 的 Q5：只搜尋求職平台）。空清單表示不限定。
+     *
+     * @throws TavilyUnavailableException API 無法使用，而且沒有快取
+     */
+    public List<SearchResult> search(String query, List<String> includeDomains) {
         if (query == null || query.isBlank()) return List.of();
-        Map<String, Object> body = requestBody(query.strip());
+        Map<String, Object> body = requestBody(query.strip(), includeDomains);
         Path cache = cacheFile(body);
 
         String fresh = readCache(cache, false);
@@ -96,8 +105,15 @@ public class TavilySearchService {
         throw new TavilyUnavailableException(isReady() ? "Tavily API 錯誤" : "沒有設定 TAVILY_API_KEY");
     }
 
-    /** §5.2 的 request body。欄位順序固定，快取的雜湊才會穩定。 */
     static Map<String, Object> requestBody(String query) {
+        return requestBody(query, List.of());
+    }
+
+    /**
+     * §5.2 的 request body。欄位順序固定，快取的雜湊才會穩定。
+     * 不限定網域時不放 include_domains，原本的快取檔名才不會變。
+     */
+    static Map<String, Object> requestBody(String query, List<String> includeDomains) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("query", query);
         body.put("search_depth", "basic");
@@ -106,6 +122,7 @@ public class TavilySearchService {
         body.put("max_results", ScoreConfig.TAVILY_MAX_RESULTS);
         body.put("include_raw_content", "text");
         body.put("include_answer", false);
+        if (includeDomains != null && !includeDomains.isEmpty()) body.put("include_domains", List.copyOf(includeDomains));
         return body;
     }
 

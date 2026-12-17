@@ -162,6 +162,14 @@ public final class ScoreConfig {
     // ---- §4.3、§5 搜尋（Stage 3）----
     /** F1：查詢最多幾個字（去掉前後空白後）。 */
     public static final int QUERY_MAX_LENGTH = 30;
+    /**
+     * §5.1 Q5 只搜尋這些網域（Tavily include_domains）。
+     * 2026-12-17 實測：限定五個求職平台時，回來的多半是 104 課程頁、Cake 文章、LinkedIn 個人頁與對岸文章；
+     * 只限 Yourator、Cake 時，「Python 實習生」有 4 筆、「設計 實習生」有 5 筆真正的實習職缺。
+     * 104、1111 的職缺本來就會出現在一般查詢裡。
+     */
+    public static final List<String> PLATFORM_QUERY_HOSTS = List.of("yourator.co", "cake.me");
+
     /** §5.2：每個查詢向 Tavily 要幾筆結果。 */
     public static final int TAVILY_MAX_RESULTS = 10;
     /** §5：多個查詢合併、去重後，最多建幾棵樹。 */
@@ -266,6 +274,45 @@ public final class ScoreConfig {
      * 同一計畫的 2026 年公告排第 3。
      */
     public static final double EXPIRED_FACTOR = 0.5;
+
+    /**
+     * §6.12 可能不在台灣的實習，排序分數再乘這個係數。
+     * 2026-12-17 評估資料：13 組查詢的 241 個候選頁有 36 個是對岸、香港、新加坡的頁面（實习僧、超級簡歷、BOSS直聘、
+     * 香港政府新聞稿…），「新媒體」第 4、5 名、「設計」第 5 名都是。
+     */
+    public static final double NON_TAIWAN_FACTOR = 0.3;
+
+    /** §6.12 標題有這些簡體字詞就算非台灣（台灣不會這樣寫）。 */
+    public static final List<String> SIMPLIFIED_WORDS = List.of("实习", "职位", "运营", "数据", "简历", "招聘信息");
+
+    /**
+     * §6.12 標題有這些地名就算非台灣。後面接「商」的不算：「香港商」「新加坡商」「上海商銀」是在台灣登記的公司。
+     */
+    public static final List<String> FOREIGN_PLACE_WORDS = List.of(
+            "北京", "上海", "深圳", "廣州", "广州", "杭州", "蘇州", "苏州", "南京", "成都", "武漢", "武汉",
+            "重慶", "重庆", "天津", "青海", "大連", "大连", "香港", "澳門", "澳门", "新加坡", "中國大陸",
+            "Beijing", "Shanghai", "Shenzhen", "Hong Kong", "Singapore");
+
+    /** §6.12 網域結尾是這些就算非台灣（host 結尾比對）。 */
+    public static final List<String> FOREIGN_HOST_SUFFIXES = List.of(".cn", ".hk", ".sg", ".mo");
+
+    /** §6.12 標題有這些詞時不算非台灣：「Taiwan & Quantum Frontiers」是新加坡學校介紹學生來台灣實習。 */
+    public static final List<String> TAIWAN_WORDS = List.of(
+            "台灣", "臺灣", "Taiwan", "台北", "臺北", "新北", "桃園", "新竹", "台中", "臺中", "台南", "臺南", "高雄");
+
+    /**
+     * §6.11 學校的實習制度說明頁：root 標題有這些詞、又沒有 {@link #RECRUIT_WORDS}，查詢相關度最高只算「提到」。
+     * 2026-12-17 評估資料：「設計」第 1 名是「中國科技大學視覺傳達設計系｜實習專區」（實習制度與成果，沒有可申請的職缺）。
+     * 有招募詞的不受影響：「公共電視學生實習辦法（114年下學期2-6月實習生招募）」。
+     */
+    public static final List<String> SCHOOL_PROGRAM_WORDS = List.of("實習課程", "實習辦法", "實習專區", "實習制度");
+
+    /**
+     * §6.11 技能詞：寫在職缺的條件欄，很少和「實習」寫在同一行（「【學生實習】資訊處AI助理工程師-實習生」的條件寫
+     * 「熟悉 Python」）。查詢是這些詞時，頁面有實習職缺行、而且內文有這個詞，就算有職缺行。
+     * 2026-12-17：Yourator 上中租、倍倫科技的 Python 實習職缺因為不同行，只算「提到」，排第 12、16 名。
+     */
+    public static final List<String> SKILL_TERMS = List.of("python", "java", "sql", "excel");
 
     /** §6.12 重複轉貼：去掉網站名稱後的標題至少幾個字才比較（「Instagram」「實習資訊」這種短標題，不同網頁也會一樣）。 */
     public static final int DUPLICATE_MIN_TITLE_CHARS = 10;

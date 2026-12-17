@@ -288,6 +288,8 @@ function item(r) {
     const exp = root.expCount ? '<span class="chip bad">要求工作經驗</span>' : '';
     // 標題年份早於今年（spec §6.12）
     const old = r.expiredYear ? `<span class="chip bad">可能已過期（${r.expiredYear}）</span>` : '';
+    // 標題或網域看起來不是台灣的實習（spec §6.12）
+    const foreign = r.nonTaiwan ? '<span class="chip bad">可能不在台灣</span>' : '';
     // 同一則公告的其他網站（spec §6.12），只列網域
     const reposts = r.reposts.length
         ? `<p class="reposts">另有 ${r.reposts.length} 個網頁刊登：${r.reposts.map(x =>
@@ -302,6 +304,7 @@ function item(r) {
                 ${move(r)}
                 ${exp}
                 ${old}
+                ${foreign}
                 <span class="chip ${relevance}">${esc(r.queryTag)}</span>
                 ${r.prefTags.map(tag).join('')}
                 ${r.round ? `<span class="chip round">延伸「${esc(r.roundTerm)}」</span>` : ''}
