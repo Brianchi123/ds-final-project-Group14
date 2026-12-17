@@ -187,4 +187,29 @@ class QueryRelevanceTest {
         assertEquals("提到「PM」（相似工作推薦；網頁讀不到，依搜尋摘要）", q.tag(1, similar.getCapNote(), true));
         assertEquals(3, q.level(tree("【商務PM】實習生", "", ""), ""));
     }
+
+    @Test
+    void schoolProgramPageIsCappedAtMention() {
+        QueryRelevance q = new QueryRelevance("設計");
+        Tree school = tree("中國科技大學視覺傳達設計系暨碩士班｜實習專區", "", "設計實習 實習生 成果展");
+        assertEquals(1, q.apply(school, ""));
+        assertEquals("實習制度說明", school.getCapNote());
+        // 有招募詞的不受影響
+        assertEquals(3, q.level(tree("學生實習辦法（114年下學期設計實習生招募）", "", ""), ""));
+    }
+
+    @Test
+    void skillQueryCountsPostingLineWithSkillAnywhere() {
+        // 技能寫在條件欄、不在職稱（2026-12-17 Yourator 中租職缺）
+        Tree job = tree("【學生實習】資訊處AI助理工程師-實習生 - 中租控股｜Yourator", "",
+                "工作內容\n協助 AI 專案開發\n條件要求\n熟悉 Python 或 Java 程式語言，每週排班至少 3 天");
+        assertEquals(3, new QueryRelevance("Python").level(job, ""));
+        assertEquals(3, new QueryRelevance("java").level(job, ""));
+        // 一般領域仍要同一行
+        assertEquals(1, new QueryRelevance("行銷").level(tree("工程實習生", "", "與行銷部門合作"), ""));
+        // 沒有實習職缺行時只算提到
+        assertEquals(1, new QueryRelevance("Python").level(tree("Python 教學", "", "Python 基礎語法課程"), ""));
+        // JavaScript 不算 Java
+        assertEquals(0, new QueryRelevance("Java").level(tree("前端實習生", "", "熟悉 JavaScript"), ""));
+    }
 }
