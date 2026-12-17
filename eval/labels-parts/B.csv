@@ -1,0 +1,58 @@
+query,url,suitable,expired,reason,labeler
+python,https://www.yourator.co/jobs,0,0,Yourator 職缺頁只有導覽列，頁面上沒有列出任何職缺,claude-blind
+python,https://m.zhipin.com/zhaopin/906978b6ce246b751nJ53dq7EQ~~,0,0,無法開啟（BOSS直聘只顯示載入中，讀不到內容）,claude-blind
+python,https://www.buildyourfuture.withgoogle.com/,0,0,無法開啟（憑證錯誤，改無 www 只讀到標題，無本地內文）,claude-blind
+python,https://www.pj-worklife.com.tw/data-analyst-learn,0,0,個人部落格的數據分析學習心得文，沒有實習職缺,claude-blind
+python,https://www.yourator.co/companies/MacroMicro/jobs/47306,0,1,MacroMicro 數據工程實習生（Python），頁面標示停止招募,claude-blind
+python,https://www.facebook.com/groups/788089225913260/posts/1621666129222228,0,0,FB 社團貼文只讀到標題（StarRoad Python 實習），看不到地點、日期與內容，無法確認仍可申請,claude-blind
+python,https://www.yourator.co/companies/taiwanmobile/jobs/26757,1,0,台灣大哥大 IT 實習生，資料建模組需 Python 基礎、無年資要求，時薪 200–300，仍可應徵,claude-blind
+python,https://careers.mediatek.com/,0,0,無法開啟（重新導向過多，無本地內文）,claude-blind
+python,https://tw.indeed.com/q-python%E5%AF%A6%E7%BF%92-%E8%81%B7%E7%BC%BA.html,0,0,無法開啟（Indeed 403，本地內文是安全驗證頁）,claude-blind
+python,https://www.ithome.com.tw/pr/163240,0,0,iThome 廠商新聞稿，Python 上手實作班課程廣告,claude-blind
+python,https://www.1111.com.tw/search/job?page=1&ks=python+%E5%AF%A6%E7%BF%92,0,0,無法開啟（1111 搜尋頁卡在安全驗證，讀不到職缺）,claude-blind
+python,https://www.yourator.co/companies/jpcco/jobs/46816,0,1,佳必琪 AI 應用實習（Python），頁面標示停止招募,claude-blind
+python,https://www.cake.me/companies/dcfintech/jobs/qr_intern,1,0,衍盛金融科技量化交易實習生，需 Python、不限年資，台北時薪 200–350，仍可應徵,claude-blind
+python,https://www.im.tku.edu.tw/wp-content/uploads/2025/03/%E4%B8%AD%E8%8F%AF%E9%9B%BB%E4%BF%A1%E5%85%AC%E5%8F%B8114%E5%B9%B4%E7%AC%AC2%E6%AC%A1%E5%AF%A6%E7%BF%92%E7%94%9F%E9%81%B4%E9%81%B8%E7%B0%A1%E7%AB%A0.pdf,0,1,中華電信 114 年（2025）第 2 次實習生遴選簡章，招募期早已過,claude-blind
+python,https://www.chickpt.com.tw/job-R240j6xP40nJ,0,0,華碩雲端 QA(Python) 實習生，刊登於 6 年前、時薪 150 低於現行基本工資，非現行職缺,claude-blind
+python,https://www.cake.me/jobs,0,0,Cake 職缺搜尋頁，列出的職缺中沒有 Python 實習,claude-blind
+python,https://www.104.com.tw/jobs/search/?keyword=Python%20實習,0,0,無法開啟（104 搜尋頁 403，本地內文是自動化阻擋頁）,claude-blind
+python,https://tw.indeed.com/q-python-%E5%AF%A6%E7%BF%92-l-%E5%8F%B0%E5%8C%97%E5%B8%82-%E8%81%B7%E7%BC%BA.html,0,0,無法開啟（Indeed 403，本地內文是安全驗證頁）,claude-blind
+python,https://teep.studyintaiwan.org/program/1860,0,1,中正大學 TEEP 計畫需 Python，但申請期限 2026/10/31 已過,claude-blind
+python,https://www.yourator.co/companies/7ELEVEn/jobs/43717,1,0,統一超商技術一TEAM實習生，需 Java/Python 基礎、無年資要求，台北時薪 214，仍可應徵,claude-blind
+python_台北,https://www.104.com.tw/,0,0,無法開啟（104 首頁 403，本地內文是自動化阻擋頁；且為平台首頁）,claude-blind
+python_台北,https://www.pj-worklife.com.tw/data-analyst-learn,0,0,個人部落格的數據分析學習心得文，沒有實習職缺,claude-blind
+python_台北,https://www.digiwin.com.tw/hr/school/ELITE/,1,0,鼎新數智實習計畫軟體工程師職缺列 Python、無年資要求；秋季梯已截止，一年制 2–5 月開放報名,claude-blind
+python_台北,https://www.yourator.co/companies/aift/jobs/49672,1,0,AIFT AI 資安分析實習生，需基礎 Python、無年資要求，台北時薪 210，仍可應徵,claude-blind
+python_台北,https://teep.studyintaiwan.org/program/1860,0,1,中正大學 TEEP 計畫需 Python，但申請期限 2026/10/31 已過,claude-blind
+python_台北,https://tw.indeed.com/q-python-%E5%AF%A6%E7%BF%92-l-%E5%8F%B0%E5%8C%97%E5%B8%82-%E8%81%B7%E7%BC%BA.html,0,0,無法開啟（Indeed 403，本地內文是安全驗證頁）,claude-blind
+python_台北,https://www.yourator.co/companies/taiwanmobile/jobs/26757,1,0,台灣大哥大 IT 實習生，資料建模組需 Python 基礎、無年資要求，時薪 200–300，仍可應徵,claude-blind
+python_台北,https://www.yourator.co/companies/aift/jobs/32816,1,0,AIFT Web3 軟體工程實習，Python 為加分條件、只要任何程式經驗，台北時薪 200，仍可應徵,claude-blind
+python_台北,https://tw.indeed.com/q-python%E5%AF%A6%E7%BF%92-%E8%81%B7%E7%BC%BA.html,0,0,無法開啟（Indeed 403，本地內文是安全驗證頁）,claude-blind
+python_台北,https://www.yourator.co/companies/7ELEVEn/jobs/43717,1,0,統一超商技術一TEAM實習生，需 Java/Python 基礎、無年資要求，台北時薪 214，仍可應徵,claude-blind
+python_台北,https://www.1111.com.tw/search/job?page=1&ks=python+%E5%AF%A6%E7%BF%92,0,0,無法開啟（1111 搜尋頁卡在安全驗證，讀不到職缺）,claude-blind
+python_台北,https://www.facebook.com/groups/788089225913260/posts/1621666129222228,0,0,FB 社團貼文只讀到標題（StarRoad Python 實習），看不到地點、日期與內容，無法確認仍可申請,claude-blind
+python_台北,https://www.cake.me/jobs,0,0,Cake 職缺搜尋頁，列出的職缺中沒有 Python 實習,claude-blind
+python_台北,https://www.yourator.co/,0,0,Yourator 平台首頁，頁面上沒有列出職缺,claude-blind
+python_台北,https://careers.arm.com/job/taipei/applications-engineer-intern-6-month-internship/33099/100758170192,0,1,Arm 職缺頁顯示此職缺已不存在（404）,claude-blind
+python_台北,https://www.ithome.com.tw/pr/163240,0,0,iThome 廠商新聞稿，Python 上手實作班課程廣告,claude-blind
+python_台北,https://rich.yda.gov.tw/,0,0,教育部 RICH 職場體驗網首頁，沒有直接列出 Python 實習,claude-blind
+python_台北,https://www.linkedin.com/jobs/,0,0,LinkedIn 職缺首頁（登入頁），沒有列出 Python 實習,claude-blind
+software-engineering,https://www.yourator.co/jobs,0,0,Yourator 職缺頁只有導覽列，頁面上沒有列出任何職缺,claude-blind
+software-engineering,https://freehire.me/jobs/shi-xi-sheng-qiang-li-mu-ji-jing-cheng-ji-tuan-2027shi-xi-sheng-zhao-mu-c-net-java-zi-liao-ku-app-xian-zai-tou-di-ma-shang-mian-shi-systex-jing-cheng-zi-xun-vueixp2o,1,0,精誠資訊 2027 程式開發實習生，前後端開發、無年資要求，台北內湖，開放中,claude-blind
+software-engineering,https://www.digiwin.com.tw/hr/school/ELITE,1,0,鼎新數智實習計畫有軟體工程師職缺、無年資要求；秋季梯已截止，一年制 2–5 月開放報名,claude-blind
+software-engineering,https://www.yourator.co/companies/8d8a33fc/jobs/47374,1,0,人工智能股份有限公司專案系統開發實習生，Java/SQL、無年資要求，台北，仍可應徵,claude-blind
+software-engineering,"https://www.glassdoor.com/Job/taipei-engineering-intern-jobs-SRCH_IL.0,6_IM1132_KO7,25.htm",0,0,無法開啟（Glassdoor 403，本地內文是 Cloudflare 阻擋頁）,claude-blind
+software-engineering,https://www.google.com/about/careers/applications/students/,0,0,Google 學生招募總覽頁，沒有列出職缺也沒有台灣地點,claude-blind
+software-engineering,https://jobs.anitab.org/companies/google-24698/jobs/90600901-software-engineering-intern-phd-summer-2027,1,0,Google 軟體工程實習（PhD，2027 暑期）台北／板橋，無年資要求，申請至 2027/4/30,claude-blind
+software-engineering,https://www.104.com.tw/,0,0,無法開啟（104 首頁 403，本地內文是自動化阻擋頁；且為平台首頁）,claude-blind
+software-engineering,https://recruittaiwan.trendmicro.com/,0,1,趨勢科技 2026 暑期實習，招募期至 2026/5/31 已過,claude-blind
+software-engineering,"https://tcsl.ndhu.edu.tw/p/406-1196-260963,r6908.php?Lang=zh-tw",1,0,東華轉知 IBM 高雄 Application Developer Intern，無年資要求，履歷隨到隨審,claude-blind
+software-engineering,https://www.iagora.com/work/en/internships/taiwan/taipei,1,0,iAgora 台北實習列表，直接列出多個軟體工程實習（RDSS、DBS 等）,claude-blind
+software-engineering,https://freehire.me/jobs/2027-shi-xi-ji-hua-you-xian-huo-de-bi-ye-yu-pin-ji-hui-ruan-ti-kai-fa-zu-shi-xi-yi-nian-zhi-xue-qi-zhi-zeng-ni-qiang-gu-fen-you-xian-gong-si-zictd4dp,1,0,增你強 2027 軟體開發組實習，需 Java/JS 基礎、無年資要求，台北內湖，開放中,claude-blind
+software-engineering,https://www.joinrs.com/it/jobs/4222988,1,0,Google 軟體工程實習（PhD，2027 暑期）台灣，無年資要求，仍開放,claude-blind
+software-engineering,https://tw.indeed.com/q-%E8%BB%9F%E9%AB%94%E5%B7%A5%E7%A8%8B%E5%B8%AB%E5%AF%A6%E7%BF%92-%E8%81%B7%E7%BC%BA.html,0,0,無法開啟（Indeed 403，本地內文是安全驗證頁）,claude-blind
+software-engineering,https://engineering.linecorp.com/zh-hant/blog/ncku-line-visit-2023,0,0,LINE 工程部落格 2023 年實習心得分享，沒有可申請職缺,claude-blind
+software-engineering,https://www.google.com/about/careers/applications/jobs/results/85430979253936838-software-engineering-intern-summer-2027,0,1,Google 職缺頁顯示 Job not found，職缺已下架,claude-blind
+software-engineering,https://www.linkedin.com/jobs/search/?keywords=software%20engineer%20intern&location=Taiwan,1,0,LinkedIn 台灣搜尋頁直接列出 113 個軟體工程實習職缺,claude-blind
+software-engineering,https://www.cake.me/jobs,1,0,Cake 職缺搜尋頁直接列出 Google 台灣軟體工程實習（PhD，2027 暑期）,claude-blind
+software-engineering,https://www.google.com/about/careers/applications/jobs/results/104551723757904582-software-engineering-intern,1,0,Google 軟體工程實習（PhD，2027 暑期）台北／板橋，無年資要求，申請至 2027/4/30,claude-blind

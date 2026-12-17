@@ -1,0 +1,80 @@
+[
+ {
+  "slug": "行銷",
+  "q": "行銷",
+  "region": "ANY",
+  "period": "ANY"
+ },
+ {
+  "slug": "python",
+  "q": "Python",
+  "region": "ANY",
+  "period": "ANY"
+ },
+ {
+  "slug": "設計",
+  "q": "設計",
+  "region": "ANY",
+  "period": "ANY"
+ },
+ {
+  "slug": "財務",
+  "q": "財務",
+  "region": "ANY",
+  "period": "ANY"
+ },
+ {
+  "slug": "資料分析",
+  "q": "資料分析",
+  "region": "ANY",
+  "period": "ANY"
+ },
+ {
+  "slug": "pm",
+  "q": "PM",
+  "region": "ANY",
+  "period": "ANY"
+ },
+ {
+  "slug": "行政",
+  "q": "行政",
+  "region": "ANY",
+  "period": "ANY"
+ },
+ {
+  "slug": "新媒體",
+  "q": "新媒體",
+  "region": "ANY",
+  "period": "ANY"
+ },
+ {
+  "slug": "software-engineering",
+  "q": "software engineering",
+  "region": "ANY",
+  "period": "ANY"
+ },
+ {
+  "slug": "marketing",
+  "q": "marketing",
+  "region": "ANY",
+  "period": "ANY"
+ },
+ {
+  "slug": "行銷_台北_暑期",
+  "q": "行銷",
+  "region": "TAIPEI",
+  "period": "SUMMER"
+ },
+ {
+  "slug": "python_台北",
+  "q": "Python",
+  "region": "TAIPEI",
+  "period": "ANY"
+ },
+ {
+  "slug": "設計_暑期",
+  "q": "設計",
+  "region": "ANY",
+  "period": "SUMMER"
+ }
+]

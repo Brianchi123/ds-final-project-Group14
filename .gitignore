@@ -22,3 +22,6 @@ eval/cache/
 
 # Playwright MCP 的截圖與紀錄
 .playwright-mcp/
+
+# Python 快取
+__pycache__/
