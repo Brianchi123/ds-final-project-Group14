@@ -102,7 +102,7 @@
   <div class="title">實習搜尋<i>.</i></div>
   <div class="sub">給無經驗大學生的台灣實習搜尋引擎</div>
   <div class="meta">
-    資料結構期末專案 · Group 14 · 2026 年 12 月<br>
+    資料結構期末專案 · Group 14 <br>
     <span class="mono">intern-search.onrender.com</span>
   </div>
 </section>
@@ -111,10 +111,11 @@
 <section class="slide">
   <div class="kicker">問題與目標</div>
   <h1>搜尋「行銷 實習」，前幾名常常不是能投的實習</h1>
-  <div class="grid3" style="margin-bottom:30px">
-    <div class="card"><h2>總表與首頁</h2><p class="small">不分領域的實習總表、求職平台首頁，「實習」出現幾十次，卻沒有行銷實習</p></div>
+  <div class="grid3" style="grid-template-columns:repeat(4, 1fr);margin-bottom:30px">
+    <div class="card"><h2>總表與首頁</h2><p class="small">不分領域的實習總表、求職平台首頁，行銷實習夾在各領域職缺之中，點進去還要自己再找</p></div>
     <div class="card"><h2>心得與廣告</h2><p class="small">實習心得、面試分享、課程廣告、懶人包，標題看起來很相關</p></div>
     <div class="card"><h2>要經驗的「實習」</h2><p class="small">寫著實習，條件卻是「需 2 年以上相關經驗」</p></div>
+    <div class="card"><h2>只在官網的實習</h2><p class="small">不少公司的實習計畫只公告在自家官網，在 104、1111 等求職平台上找不到</p></div>
   </div>
   <div class="card" style="border-left:4px solid var(--green)">
     <p><b>目標：</b>輸入領域或技能（行銷、Python、設計…），把<b>適合無經驗學生、現在能申請的台灣實習頁</b>排到前面。</p>
@@ -126,7 +127,7 @@
 <!-- 3 系統架構 -->
 <section class="slide">
   <div class="kicker">設計架構</div>
-  <h1>搜尋引擎只找候選，排序全部用我們自己的計分</h1>
+  <h1>搜尋引擎只找候選，用計分來排序</h1>
   <div class="flow" style="margin-bottom:16px">
     <div class="step"><span class="cls">QueryExpander</span><b>擴展查詢</b><span>一次輸入產生 3～5 個查詢：中文、英文、偏好、求職平台</span></div>
     <div class="arrow">→</div>
@@ -233,7 +234,7 @@ post-order：先算子節點，再算父節點</div>
 <!-- 7 排序分數 -->
 <section class="slide">
   <div class="kicker">設計架構 · 排序</div>
-  <h1>排序分數 = 樹的分數 × 幾個係數</h1>
+  <h1>排序分數 = 樹的分數 × 多個係數</h1>
   <div class="formula">rankScore = treeScore × 查詢相關度 × 偏好 × 可信度 × 過期 × 非台灣</div>
   <table>
     <tr><th style="width:18%">係數</th><th>條件</th><th class="r" style="width:22%">值</th></tr>
@@ -250,7 +251,7 @@ post-order：先算子節點，再算父節點</div>
 <!-- 8 開發流程 -->
 <section class="slide">
   <div class="kicker">設計流程</div>
-  <h1>依老師的 Stage 逐步完成，每一步都能單獨展示</h1>
+  <h1>Stages </h1>
   <div class="timeline">
     <div class="tl"><div class="s">STAGE 1</div><b>頁面排名</b><span>網址清單 → 讀網頁 → 關鍵字計分 → 排名</span></div>
     <div class="tl"><div class="s">STAGE 2</div><b>網站排名</b><span>擷取子連結建樹，post-order 計分</span></div>
@@ -409,7 +410,7 @@ post-order：先算子節點，再算父節點</div>
 <!-- 15 解讀 -->
 <section class="slide">
   <div class="kicker">跟 LLM 對比 · 解讀</div>
-  <h1>我們的計分有用；LLM 要能上網才有用，而且很慢</h1>
+  <h1>本搜尋引擎有效用；LLM 要能上網才有用，而且很慢</h1>
   <div class="grid2">
     <div class="card">
       <h2>本系統 vs Tavily：同一批候選，排序好 2.3 倍</h2>
