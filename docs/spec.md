@@ -142,7 +142,8 @@ Rank  Score  URL
 2. 產生候選詞：
    - 中文：連續 2～4 個中文字的 n-gram；
    - 英文：轉小寫後取 1～2 個單字的片語，並去掉 stopword（the、and、for……）。
-3. 過濾掉：查詢本身的詞（原始輸入、字典翻譯、已點選的相關詞）、ScoreConfig 關鍵字表裡的詞、地區與期別字典裡的詞、純數字、中文停用詞（我們、公司、可以、相關……，含有就丟掉，清單在 `RELATED_ZH_STOPWORDS`）。候選詞拿掉這些已知詞後剩不到 2 個字也丟掉（例如「行銷實習」= 查詢詞 + 關鍵字）。
+3. 過濾掉：查詢本身的詞（原始輸入、字典翻譯、已點選的相關詞）、ScoreConfig 關鍵字表裡的詞、地區與期別字典裡的詞、純數字、中文停用詞（我們、公司、可以、相關……，含有就丟掉，清單在 `RELATED_ZH_STOPWORDS`）。候選詞拿掉這些已知詞後剩不到 2 個字也丟掉（例如「行銷實習」= 查詢詞 + 關鍵字）。中文候選詞的第一個或最後一個字是虛字、量詞或國字數字（的、與、個、一、三…，清單在 `RELATED_ZH_EDGE_CHARS`）也丟掉：n-gram 切在詞的中間（「的工」「個月」、地址的「三段」）。
+   - 2026-12-17 用 18 組查詢檢查：相關詞多半是「參與、協助、使用、團隊、大學、招募、的工、個月」「university、english、email、using、copyright」。停用詞補上這類通用詞、加上虛字規則後，留下的是「作品集、excel、sql、品牌、剪輯、訴訟、kpmg」這類詞。
 4. 計分：`df_top(t)` 是候選詞 t 出現在前 10 名中幾個不同的**網站**（同一棵樹的 root 與子頁只算一次）；只保留 `df_top ≥ 3` 的詞。如果長詞和它包含的短詞 df 相同，只保留長詞（例如保留「數位行銷」，丟掉「數位行」）。
    - 2026-12-06 改為按網站計算。實測「行銷」：按網頁算時前 8 個是「政策、管理、研究、葡萄牙、功能、合作、國際、日本」，因為同一網站的 root 和子頁共用導覽列、頁尾，一個網站就能讓 df 到 6；按網站算是「ai、品牌、工具、教育、數位、數據、金融、人工智慧」。
 5. 依 df_top 由高到低排序，同分時字數較多的在前，取前 8 個。
@@ -413,9 +414,12 @@ Comparator<Tree> RANKING = Comparator.comparingDouble(Tree::getRankScore).revers
   - 「PM」→ PM、產品經理、專案管理、product management、product manager、project management、project manager
   - 「資料分析」→ 資料分析、數據分析、data analysis、data analytics、data analyst
   - 「軟體工程」「software engineering」→ 軟體工程、software engineering、software engineer、軟體開發、software development（2026-12-17「台積電 軟體工程」：職缺寫 Software Engineer）
+  - 2026-12-17 實測新領域後補上：「人資」→ 人資、人力資源、hr、human resources；「會計」→ 會計、accounting、審計、audit；「業務」→ 業務、sales、business development；「法務」→ 法務、legal、法律、lawyer、律師、法遵（「People Team Intern 人力資源實習生」「Trainee Lawyer Intern」原本只算「提到」或「沒提到」）
 - **排除詞**（`FieldDictionary.excludedTerms`）：包含查詢詞、但意思不同的長詞，長詞優先比對掉後不算。「行政」排除行政院、行政區、行政法人（「【111年實習】行政院環境保護署」不是行政工作）。
 - **多個詞的輸入**：整串是字典裡的領域時（「software engineering」）當成一個詞；否則依空白切開，每個詞各自算 queryLevel，取最低的。「nvidia 行銷」要 nvidia 和行銷都對得上，標籤仍寫「有「nvidia 行銷」實習」。
-- **心得文**：root 標題有 `ScoreConfig.ESSAY_WORDS`（心得、經驗、分享、面試、日常、心路、我的、建議、值得、壓力、攻略、問號、interview、experience、tips、advice、r/），而且沒有 `RECRUIT_WORDS`（招募、徵才、徵選、開放、職缺、無經驗、不需經驗、免經驗、hiring），queryLevel 最高只算 1，標籤加「（心得文）」。心得文的標題很短（「[PM intern]我的跨領域實習」），會通過 40 字的限制被當成職缺行。
+- **心得文**：root 標題有 `ScoreConfig.ESSAY_WORDS`（心得、經驗、分享、面試、日常、心路、我的、建議、值得、壓力、攻略、問號、日記、週記、周記、旅程、開箱、一天、專訪、專欄、interview、experience、tips、advice、r/），而且沒有 `RECRUIT_WORDS`（招募、徵才、徵選、開放、職缺、無經驗、不需經驗、免經驗、hiring），queryLevel 最高只算 1，標籤加「（心得文）」。心得文的標題很短（「[PM intern]我的跨領域實習」），會通過 40 字的限制被當成職缺行。
+  - 心得詞與招募詞只看標題的頁面名稱，不看最後一段網站名稱：Yourator 專欄文的標題都以「｜Yourator 職涯平台專欄｜找工作、求職、徵才」結尾，網站名稱的「徵才」讓「專訪 Y 社 SEO & BD 實習生」被當成招募公告，排在「行銷」第 4 名。
+- **文章頁**：root 網址的路徑有 `ScoreConfig.ARTICLE_PATH_SEGMENTS`（blog、blogs、article、articles、story、stories、resources、column、columns、zuowen，整段相同），或網域是 `ARTICLE_HOSTS`（medium.com、vocus.cc、matters.town、threads.com、threads.net，含子網域），而且標題的頁面名稱沒有招募詞時，queryLevel 最高只算 1，標籤加「（文章）」。2026-12-17：「PM＋台北」前 10 名有 104 college「/blog/story/…從零到一的 PM 實習成長旅程」、兩篇讀不到的 Medium（標題只有「Medium」，標題詞抓不到）、Yourator「/articles/」專欄；人資、會計、業務、法務的前 10 名也有方格子、「實習周記」、HENNGE 部落格「實習日記」、Cake「/resources/」。不列 post、posts 與 dcard.tw：Facebook 實習社團、Dcard 實習板的貼文多半是真的職缺。
 - **相似工作推薦頁**：root 標題有 `ScoreConfig.SIMILAR_JOBS_WORDS`（相似的工作、相似工作、相似職缺、similar jobs），queryLevel 最高只算 1，標籤加「（相似工作推薦）」。104「與「【商務PM】實習生」相似的工作」標題裡的職缺只是比對基準，頁面列的是別的職缺（資安、AIoT）；而且 104 讀不到、清單每天變，沒辦法驗證。
 - **學校的實習制度說明頁**：root 標題有 `ScoreConfig.SCHOOL_PROGRAM_WORDS`（實習課程、實習辦法、實習專區、實習制度），而且沒有 `RECRUIT_WORDS`，queryLevel 最高只算 1，標籤加「（實習制度說明）」。2026-12-17 評估：「設計」第 1 名是「中國科技大學視覺傳達設計系｜實習專區」，頁面是實習制度與成果，沒有可以申請的職缺。有招募詞的不受影響（「公共電視學生實習辦法（114年下學期2-6月實習生招募）」）。
 - **queryLevel 與係數**：
@@ -447,6 +451,7 @@ Comparator<Tree> RANKING = Comparator.comparingDouble(Tree::getRankScore).revers
 4. 2026-12-17 加入心得文、排除詞、多個詞的輸入（§14 #14）。快取資料：「PM」前 10 名有 9 筆是面試分享、Medium、Reddit；「行政」第 1 名是港版 Indeed 的問答文「可以點搵行政助理實習？」、第 6 名是行政院環保署；「nvidia 行銷」10 筆全部是 0（整串當成一個詞）。改完後 PM 前 5 名有 4 筆是職缺或職缺列表，「nvidia 行銷」找到「資策會誠徵社群行銷助理實習生（NVIDIA 專案）」。標題有問號的真職缺（「數據分析實習生招募…你準備好了嗎？」）因為有招募詞，不會被誤判。
 5. 2026-12-17「提到」的係數由 0.3 改為 0.15，並加入相似工作推薦頁（§14 #15）。CareerOS、LinkedIn 這類總表的 treeScore 有 230～330（一般職缺頁 40～100），只提到查詢詞時乘 0.3 仍排第 1（行政、聯發科）或第 2～3（輝達、software engineering）。用快取模擬：0.2 時仍在第 2～3 名；0.15 時都不再是第 1（行政的 CareerOS 第 5、聯發科的 LinkedIn 第 3、輝達的 CareerOS 掉出前 5），空出的名次都由有職缺行的頁面遞補；0.1 會和「未提到」一樣。快取的 5 筆 104 相似工作頁全部被判成有職缺行，改完後降到第 12～18 名。
 6. 2026-12-17 Stage 7 評估後加入技能詞、學校實習制度頁（§14 #16，同時加入 §5.1 的 Q5、§6.12 的非台灣頁面）。13 組重跑、新進前 5 名另外盲測標記：P@5 0.28 → 0.40（Python 0 → 2、Python＋台北 0 → 3、行政 1 → 4）。設計仍是 0，前 8 名多半是今年暑期、截止日已過的公告；使用者決定不用「今年暑期」「停止招募」「內文截止日」判斷過期（docs/tuning-log.md）。
+7. 2026-12-17 加入文章頁、心得詞只看頁面名稱、新領域比對詞（§14 #17）。18 組查詢（13 組評估查詢、PM＋台北、人資、會計、業務、法務）前 10 名有 15 筆文章沒被抓到；改完後這些文章最高只算「提到」，原本排在它們後面的職缺往前（和碩「專案管理實習生」、「國際業務開發實習生 BD / Sales Intern」、「Trainee Lawyer Intern」）。「PM」第 5～9 名仍是文章：候選頁只有 4 個有 PM 職缺行，後面的名次沒有職缺可以遞補（候選不足，不是排序問題）。13 組評估查詢用既有的盲測標記重算 P@5：0.415 → 0.446（2 筆沒標記的算不適合）。
 
 ### 6.12 過期公告、非台灣頁面與重複轉貼（Stage 3 起）
 
@@ -695,12 +700,12 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 | PreferenceMatcher | 選台北時，「新北市板橋」和 "New Taipei" 不會被當成台北，判為 NEARBY（同在北部）；「高雄」判為 CONFLICT；"Taipei" 判為 MATCH；選中部時「彰化」判為 MATCH；竹南（苗栗）不是新竹 |
 | Region | 20 個縣市各屬於一個區域、都有同義詞；區域的 Q4 用主要城市 |
 | BoManager.rank | 依 rankScore（treeScore × 查詢相關度係數 × 偏好係數）排序；負分用除的；沒有查詢時係數是 1；低於門檻的樹偏好係數最多 1 |
-| QueryRelevance | root 有職缺行（查詢詞＋實習詞同一行）是 3、只有子頁有是 2、只是提到是 1、沒有是 0；標題依「 | 」切段，網站名稱裡的查詢詞不算；字典翻譯也算；英文用字邊界（`PM` 不會比對到 `3pm`、`intern` 不會比對到 `internal`）；讀不到的 root 再乘 UNVERIFIED_FACTOR；超過 40 字的行不算（Tavily 摘要除外）；行政、PM、資料分析、軟體工程使用 relevanceTerms；心得文（面試經驗分享、r/…）、104 相似工作頁與學校實習制度頁（實習專區、實習課程…）最高 1，有招募詞的不算；「行政院」不算行政；「nvidia 行銷」兩個詞都要對得上；輝達、NVIDIA 互相比對；技能詞（Python）有實習職缺行＋內文有技能就算 3，JavaScript 不算 Java |
+| QueryRelevance | root 有職缺行（查詢詞＋實習詞同一行）是 3、只有子頁有是 2、只是提到是 1、沒有是 0；標題依「 | 」切段，網站名稱裡的查詢詞不算；字典翻譯也算；英文用字邊界（`PM` 不會比對到 `3pm`、`intern` 不會比對到 `internal`）；讀不到的 root 再乘 UNVERIFIED_FACTOR；超過 40 字的行不算（Tavily 摘要除外）；行政、PM、資料分析、軟體工程使用 relevanceTerms；心得文（面試經驗分享、r/、實習日記、專訪…）、文章頁（/blog/、/articles/、medium.com…；Dcard、Facebook 貼文不算）、104 相似工作頁與學校實習制度頁（實習專區、實習課程…）最高 1，有招募詞的不算，網站名稱裡的「徵才」不算；人資、會計、業務、法務的同義詞（人力資源、lawyer、審計、sales）；「行政院」不算行政；「nvidia 行銷」兩個詞都要對得上；輝達、NVIDIA 互相比對；技能詞（Python）有實習職缺行＋內文有技能就算 3，JavaScript 不算 Java |
 | ExpiryDetector | 西元、民國年份；民國學年算到隔年；取最大年份；範圍外的數字（2000、32000、120）不算 |
 | ForeignDetector | 簡體字標題、對岸／港澳／新加坡地名、.cn／.hk／.sg 網域算非台灣；「香港商」「新加坡商」「上海商銀」不算；標題有台灣地名時不算；英文地名要有字邊界 |
 | DuplicateFolder | 標題與內文都相同的轉貼合併到排名前面的那筆；標題相同但內文不同的不合併；短標題（Instagram）不合併 |
 | KeywordCount | h1～h3 每個關鍵字最多算 5 次、內文最多 10 次 |
-| RelatedTermExtractor | df 相同時保留長詞；df 較高的短詞保留；過濾掉查詢詞、關鍵字、地區期別、數字和停用詞；df 按網站計算（同一網站多頁只算 1）；只看前 10 名；最多 8 個 |
+| RelatedTermExtractor | df 相同時保留長詞；df 較高的短詞保留；過濾掉查詢詞、關鍵字、地區期別、數字和停用詞；開頭或結尾是虛字的片段（的工、個月）、通用詞（參與、團隊、university、email）不算；df 按網站計算（同一網站多頁只算 1）；只看前 10 名；最多 8 個 |
 | SearchCommand（Stage 4） | 自動延伸送出 2 個查詢、和 round 0 去重合併、標示 round 與相關詞；點選相關詞時查詢是「原始輸入 相關詞」 |
 | QueryExpander | 中文輸入、英文輸入、字典查不到、有偏好四種情況，產生的查詢都正確；公司名（NVIDIA → 輝達 實習）；多個詞逐詞翻譯；Q5 只搜尋 Yourator、Cake（include_domains）；非台灣頁面乘 0.3 |
 | URL 正規化 | 去掉 fragment、utm、ref、locale/lang/hsLang 參數後，視為同一個網址；其他參數保留 |
@@ -770,6 +775,7 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 14. **心得文、過期公告、重複轉貼、公司名**（§5.1、§6.11、§6.12）：心得文最高只算「提到」；標題年份早於今年的乘 0.5；同一則公告只留一筆；字典加入公司名稱，多個詞的輸入每個詞都要對得上。
 15. **「提到」係數 0.3 → 0.15、相似工作推薦頁最高只算「提到」**（§6.11）：只提到查詢詞的大型總表不再排第 1。
 16. **求職平台查詢、非台灣頁面、學校實習制度頁**（§5.1、§6.11、§6.12）：Stage 7 評估中 Python、設計排名最差。多送一個只搜尋 Yourator、Cake 的查詢（每次搜尋多 1 credit）；對岸、港澳、新加坡的頁面乘 0.3；學校的實習制度說明頁最高只算「提到」；技能詞（Python、Java、SQL、Excel）不要求和「實習」同一行。
+17. **文章頁、相關詞雜訊、新領域比對詞**（§4.4、§6.11）：使用者查「PM＋台北」時前 10 名有 104 college、Medium、Yourator 專欄等文章。網址是部落格、專欄路徑或文章平台的頁面最高只算「提到」；心得詞只看標題的頁面名稱；相關詞去掉通用詞與切在詞中間的片段；人資、會計、業務、法務補上同義詞。
 
 ## 15. 不在範圍
 

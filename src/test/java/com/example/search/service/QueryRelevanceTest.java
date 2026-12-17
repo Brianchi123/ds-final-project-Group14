@@ -47,7 +47,7 @@ class QueryRelevanceTest {
         assertEquals(3, q.level(tree("職缺列表", "", "SurveyCake PM Intern（暑期）"), ""));
 
         // 網頁讀不到時用 Tavily 摘要：摘要沒有分行，不套用長度限制
-        Tree fb = new Tree("https://www.threads.com/@x/post/1");
+        Tree fb = new Tree("https://www.dcard.tw/f/intern/p/1");
         fb.getRoot().setFallbackContent("已經陸續有公司釋出實習消息了", essay, "HTTP 403", "Tavily content");
         assertEquals(3, q.level(fb, ""));
     }
@@ -139,6 +139,68 @@ class QueryRelevanceTest {
         assertFalse(QueryRelevance.isEssay("SurveyCake Product Management Intern 產品管理實習生招募中！"));
         assertEquals(3, new QueryRelevance("資料分析").level(
                 tree("數據分析實習生招募：你準備好了嗎？", "", ""), ""));
+    }
+
+    @Test
+    void articleUrlsAreCappedAtMention() {
+        // 2026-12-17「PM＋台北」：標題沒有心得詞，但網址是部落格、專欄或文章平台
+        assertTrue(QueryRelevance.isArticleUrl("https://college.104.com.tw/blog/story/m-journey-zero-to-one"));
+        assertTrue(QueryRelevance.isArticleUrl("https://www.yourator.co/articles/671"));
+        assertTrue(QueryRelevance.isArticleUrl("https://medium.com/appxtech/pm-intern-6c78b5cbe089"));
+        assertTrue(QueryRelevance.isArticleUrl("https://onedegree.medium.com/pm"));
+        assertTrue(QueryRelevance.isArticleUrl("https://www.cake.me/resources/job-searching-guide/4-ways"));
+        assertTrue(QueryRelevance.isArticleUrl("https://www.cake.me/resources?q=台新銀行"));
+        assertTrue(QueryRelevance.isArticleUrl("https://hennge.com/tw/blog/bill-inside-sales-internship.html"));
+        // 職缺頁、Dcard 實習板、Facebook 社團貼文不算；路徑段要整段相同
+        assertFalse(QueryRelevance.isArticleUrl("https://www.yourator.co/companies/STO/jobs/9881"));
+        assertFalse(QueryRelevance.isArticleUrl("https://www.dcard.tw/f/intern/p/240470599"));
+        assertFalse(QueryRelevance.isArticleUrl("https://www.facebook.com/groups/internlens/posts/2396100504180462"));
+        assertFalse(QueryRelevance.isArticleUrl("https://example.com/blogger/intern"));
+        assertFalse(QueryRelevance.isArticleUrl("https://medium.company.com/jobs"));
+        assertFalse(QueryRelevance.isArticleUrl("https://blog.example.com"));
+        assertFalse(QueryRelevance.isArticleUrl(null));
+
+        QueryRelevance q = new QueryRelevance("PM");
+        Tree story = new Tree("https://college.104.com.tw/blog/story/m-journey-zero-to-one");
+        story.getRoot().setContent("走進產品核心：從零到一的 PM 實習", "", "");
+        assertEquals(1, q.apply(story, ""));
+        assertEquals("文章", story.getCapNote());
+
+        // 讀不到的 Medium：標題只有「Medium」，摘要有職缺行
+        Tree medium = new Tree("https://medium.com/appxtech/pm-intern-6c78b5cbe089");
+        medium.getRoot().setFallbackContent("Medium", "PM intern 我的跨領域實習", "HTTP 403", "Tavily content");
+        assertEquals(1, q.level(medium, ""));
+
+        // 標題有招募詞的部落格文章仍是職缺
+        Tree recruit = new Tree("https://www.example.com/blog/2026-pm-intern");
+        recruit.getRoot().setContent("2026 PM 實習生招募", "", "");
+        assertEquals(3, q.apply(recruit, ""));
+        assertNull(recruit.getCapNote());
+    }
+
+    @Test
+    void newEssayTitleWords() {
+        assertTrue(QueryRelevance.isEssay("新手業務開發的實習日記"));
+        assertTrue(QueryRelevance.isEssay("會計師事務所實習周記"));
+        assertTrue(QueryRelevance.isEssay("【實習神隊友】開箱產品測試實習生的一天！"));
+        assertTrue(QueryRelevance.isEssay("專訪 Y 社 SEO & BD 實習生 Chloe"));
+        // 網站名稱的「徵才」「專欄」不算：只看頁面名稱
+        assertTrue(QueryRelevance.isEssay(
+                "進企業實習重要嗎？Yourator 實習生怎麼說？專訪 Y 社 SEO & BD 實習生 Chloe｜Yourator 職涯平台專欄｜找工作、求職、徵才"));
+        assertFalse(QueryRelevance.isEssay("行銷實習生 - 某某公司｜Yourator 職涯平台專欄"));
+        // 「成長」不算：成長行銷是職稱
+        assertFalse(QueryRelevance.isEssay("成長行銷實習生 Growth Marketing Intern"));
+    }
+
+    @Test
+    void newFieldSynonymsCountAsTheQuery() {
+        assertEquals(3, new QueryRelevance("人資").level(tree("People Team Intern 人力資源實習生", "", ""), ""));
+        assertEquals(3, new QueryRelevance("人資").level(tree("HR Intern", "", ""), ""));
+        assertEquals(3, new QueryRelevance("法務").level(tree("Trainee Lawyer Intern", "", ""), ""));
+        assertEquals(3, new QueryRelevance("會計").level(tree("審計服務實習生", "", ""), ""));
+        assertEquals(3, new QueryRelevance("業務").level(tree("Sales Intern", "", ""), ""));
+        // hr 用字邊界：threshold 不算
+        assertEquals(0, new QueryRelevance("人資").level(tree("Threshold intern", "", ""), ""));
     }
 
     @Test
