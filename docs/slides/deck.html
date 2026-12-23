@@ -296,7 +296,7 @@ post-order：先算子節點，再算父節點</div>
   <h1>問題與優化（二）：用實測結果找出排錯的頁面</h1>
   <div class="pf">
     <div class="h">問題</div><div class="h">怎麼改</div><div class="h">結果</div>
-    <div><b>PM、行政前 5 名適合的不到 3 筆</b><br>短標題心得文被當成職缺行；「行政院」被當成行政</div>
+    <div><b>PM、行政前 5 名適合的不到 3 筆</b><br>心得文被當成職缺；「行政院」被當成行政</div>
     <div>心得文最高只算「提到」；排除詞（行政院、行政區）；舊年份公告 ×0.5；重複轉貼合併</div>
     <div class="res">PM 前 5 名有 4 筆是職缺或職缺列表</div>
     <div><b>只「提到」查詢詞的總表仍排第 1</b><br>總表 treeScore 230～330，一般職缺頁 40～100</div>
@@ -305,9 +305,15 @@ post-order：先算子節點，再算父節點</div>
     <div><b>Python 前 5 名 0 筆適合</b>（Stage 7 發現）<br>候選裡沒有求職平台職缺；技能寫在條件欄</div>
     <div>多送一個只搜 Yourator、Cake 的查詢；技能詞不要求和「實習」同一行</div>
     <div class="res">Python 0 → 2、Python＋台北 0 → 3</div>
-    <div><b>對岸、香港的頁面混進來</b><br>241 個候選頁有 36 個（實习僧、香港政府新聞稿）</div>
+    <div><b>對岸、香港的頁面混進來</b><br>241 個候選頁有 36 個（實习僧、港府新聞稿）</div>
     <div>簡體字、地名、網域判斷，×0.3 並標示</div>
     <div class="res">36 個都抓到，沒有誤判；「香港商」不算</div>
+    <div><b>標題不像心得的文章</b><br>PM＋台北前 10 名有部落格、Medium</div>
+    <div>看網址（/blog/、/articles/、medium.com）；網站名稱裡的「徵才」不算招募</div>
+    <div class="res">18 組查詢 15 篇文章降級，和碩等職缺遞補；P@5 → 0.45</div>
+    <div><b>已截止、國外、系所說明頁在前面</b><br>設計前 5 名 0 筆；美國實習沒被標記</div>
+    <div>讀內文的「停止招募」與截止日；系所頁降級；加美日等地名</div>
+    <div class="res">每改一項重跑 18 組，沒有一組變差</div>
   </div>
   <div class="num">10</div>
 </section>
@@ -317,9 +323,9 @@ post-order：先算子節點，再算父節點</div>
   <div class="kicker">測試結果</div>
   <h1>測試與驗收</h1>
   <div class="grid3" style="margin-bottom:20px">
-    <div class="card"><div class="big">176</div><p class="small" style="margin-top:8px">JUnit 測試全部通過。計分、regex、樹、排序、偏好都有測試；不連網路（Mockito 模擬 Tavily、固定的 HTML 檔）</p></div>
+    <div class="card"><div class="big">190</div><p class="small" style="margin-top:8px">JUnit 測試全部通過。計分、regex、樹、排序、偏好都有測試；不連網路（Mockito 模擬 Tavily、固定的 HTML 檔）</p></div>
     <div class="card"><div class="big">0 / 0</div><p class="small" style="margin-top:8px">年資 regex 在 195 句真實職缺句子（中文 100、英文 95）上的漏抓／誤抓</p></div>
-    <div class="card"><div class="big">0.40</div><p class="small" style="margin-top:8px">13 組測試查詢的 P@5（前 5 名中適合的比例），Tavily 原始排序是 0.12</p></div>
+    <div class="card"><div class="big">0.45</div><p class="small" style="margin-top:8px">13 組測試查詢的 P@5（前 5 名中適合的比例），Tavily 原始排序是 0.12</p></div>
   </div>
   <div class="grid2">
     <div class="card">
@@ -387,13 +393,13 @@ post-order：先算子節點，再算父節點</div>
     <div>
       <div class="bars">
         <div class="bar-row"><div class="lab">Claude（有搜尋）</div><div class="bar-track"><div class="bar" style="width:91.7%"></div><div class="bar-val" style="left:calc(91.7% + 8px)">0.55</div></div></div>
-        <div class="bar-row"><div class="lab"><b>本系統（修正後）</b></div><div class="bar-track"><div class="bar ours after" style="width:66.7%"></div><div class="bar-val" style="left:calc(66.7% + 8px)">0.40</div></div></div>
+        <div class="bar-row"><div class="lab"><b>本系統（修正後）</b></div><div class="bar-track"><div class="bar ours after" style="width:75%"></div><div class="bar-val" style="left:calc(75% + 8px)">0.45</div></div></div>
         <div class="bar-row"><div class="lab"><b>本系統</b></div><div class="bar-track"><div class="bar ours" style="width:46.7%"></div><div class="bar-val" style="left:calc(46.7% + 8px)">0.28</div></div></div>
         <div class="bar-row"><div class="lab">Tavily 原始排序</div><div class="bar-track"><div class="bar" style="width:20%"></div><div class="bar-val" style="left:calc(20% + 8px)">0.12</div></div></div>
         <div class="bar-row"><div class="lab">Claude（無搜尋）</div><div class="bar-track"><div class="bar" style="width:8.3%"></div><div class="bar-val" style="left:calc(8.3% + 8px)">0.05</div></div></div>
       </div>
       <div class="axis" style="margin-top:8px"><div></div><div class="ticks"><span style="left:0">0</span><span style="left:33.3%">0.2</span><span style="left:66.7%">0.4</span><span style="left:100%">0.6</span></div></div>
-      <p class="small muted" style="margin-top:14px">13 組查詢平均。「修正後」是依這次評估修正 Python 等問題後重跑，新進前 5 名的網址用同樣方式盲測標記。</p>
+      <p class="small muted" style="margin-top:14px">13 組查詢平均。「修正後」是依這次評估修正 Python、文章頁等問題後重跑，新進前 5 名的網址用同樣標準標記（12/23 這輪為非盲測）。</p>
     </div>
     <table style="white-space:nowrap">
       <tr><th>指標</th><th class="r">本系統</th><th class="r">Tavily</th><th class="r">Claude<br>無搜尋</th><th class="r">Claude<br>有搜尋</th></tr>
@@ -414,7 +420,7 @@ post-order：先算子節點，再算父節點</div>
   <div class="grid2">
     <div class="card">
       <h2>本系統 vs Tavily：同一批候選，排序好 2.3 倍</h2>
-      <p class="small">兩者的候選網址完全相同，差別只在排序。P@5 0.12 → 0.28，修正後 0.40。行銷、marketing、行銷＋台北＋暑期三組，本系統（3 筆）贏過 Claude 有搜尋（1～2 筆）。</p>
+      <p class="small">兩者的候選網址完全相同，差別只在排序。P@5 0.12 → 0.28，修正後 0.45。行銷、marketing、行銷＋台北＋暑期三組，本系統（3 筆）贏過 Claude 有搜尋（1～2 筆）。</p>
     </div>
     <div class="card">
       <h2>Claude 無搜尋：只會給首頁</h2>
@@ -449,10 +455,9 @@ post-order：先算子節點，再算父節點</div>
     <div class="card">
       <h2>系統的下一步</h2>
       <ul class="small">
-        <li>設計仍是 0：前幾名多是今年暑期、截止日已過的公告，可以改讀頁面上寫的截止日</li>
-        <li>Yourator 上「停止招募」的職缺頁</li>
-        <li>相關詞的雜訊（也可、人的、需求）</li>
-        <li>字典補人資、會計、法務、半導體、業務等領域</li>
+        <li>設計仍是 0：TDRI 歷年暑期已標過期 ×0.5，分數仍高，可再調過期係數</li>
+        <li>PM 的候選職缺不夠：求職平台查詢多要 10 筆反而變差（Tavily 回另一組結果）</li>
+        <li>標題沒有地名的國外實習抓不到</li>
       </ul>
     </div>
   </div>
