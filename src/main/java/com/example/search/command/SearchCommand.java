@@ -25,6 +25,7 @@ import com.example.search.service.TavilyUnavailableException;
 import com.example.search.service.TreeBuilder;
 
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.Year;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -173,6 +174,9 @@ public class SearchCommand extends AbstractCommand {
             relevance.apply(t, snippet);
             matcher.apply(t, snippet, request.preference());
             t.setExpiredYear(ExpiryDetector.expiredYear(t.getRoot().getTitle(), year));
+            // 截止日常寫在小標（九典「// 收件截止日期 //」是 h3）
+            t.setExpiredNote(ExpiryDetector.closedNote(
+                    t.getRoot().getHeadText() + "\n" + t.getRoot().getBodyText(), LocalDate.now(clock)));
             t.setNonTaiwan(ForeignDetector.isNonTaiwan(t.getRoot().getTitle(), t.getRoot().getUrl()));
         }
         return new Round(built.trees(), sources, built.partial(), built.pagesFetched(), built.pagesFailed());
@@ -232,20 +236,31 @@ public class SearchCommand extends AbstractCommand {
 
     /**
      * §5.3：依正規化網址去重，最多 limit 筆。各查詢的結果輪流取（Q1 第 1 名、Q2 第 1 名、…、Q1 第 2 名…），
-     * 讓 Q3、Q4 的結果不會被前面的查詢擠掉；同一網址以第一次出現為準，tavilyRank 改成合併後的名次。
+     * 讓 Q3、Q4 的結果不會被前面的查詢擠掉；同一網址以第一次出現為準。
+     * 心得文與文章頁（{@link QueryRelevance#isArticlePage}）排在所有其他結果後面，名額不夠時先捨棄它們
+     * （2026-12-23「PM」第 5～9 名是文章，Q5 的職缺被擠出候選）。tavilyRank 改成合併後的名次。
      */
     static List<SearchResult> merge(List<List<SearchResult>> perQuery, int limit) {
         Map<String, SearchResult> merged = new LinkedHashMap<>();
         int longest = perQuery.stream().mapToInt(List::size).max().orElse(0);
-        for (int i = 0; i < longest && merged.size() < limit; i++) {
+        for (int i = 0; i < longest; i++) {
             for (List<SearchResult> list : perQuery) {
-                if (i >= list.size() || merged.size() >= limit) continue;
+                if (i >= list.size()) continue;
                 SearchResult r = list.get(i);
                 merged.putIfAbsent(UrlNormalizer.normalize(r.url()), r);
             }
         }
+        List<SearchResult> ordered = new ArrayList<>();
+        List<SearchResult> articles = new ArrayList<>();
+        for (SearchResult r : merged.values()) {
+            (QueryRelevance.isArticlePage(r.title(), r.url()) ? articles : ordered).add(r);
+        }
+        ordered.addAll(articles);
         List<SearchResult> out = new ArrayList<>();
-        for (SearchResult r : merged.values()) out.add(r.withTavilyRank(out.size() + 1));
+        for (SearchResult r : ordered) {
+            if (out.size() >= limit) break;
+            out.add(r.withTavilyRank(out.size() + 1));
+        }
         return out;
     }
 
@@ -273,7 +288,7 @@ public class SearchCommand extends AbstractCommand {
         return new TreeResult(rank, root.getUrl(), title, domain, lang, t.getScore(),
                 t.getRankScore(), t.getRankFactor(), r.tavilyRank(),
                 t.getQueryLevel(), relevance.tag(t.getQueryLevel(), t.getCapNote(), t.isUnverified()), t.isUnverified(),
-                t.getExpiredYear(), t.isNonTaiwan(), reposts, t.getPrefLevel(), pref.tags(), s.round(),
+                t.getExpiredYear(), t.getExpiredNote(), t.isNonTaiwan(), reposts, t.getPrefLevel(), pref.tags(), s.round(),
                 s.roundTerm(), r.content(), ok, failed, ResultMapper.node(root));
     }
 }

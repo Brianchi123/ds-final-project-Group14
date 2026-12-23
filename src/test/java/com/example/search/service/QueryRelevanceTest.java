@@ -179,7 +179,66 @@ class QueryRelevanceTest {
     }
 
     @Test
+    void departmentProgramPagesAreCappedAtMention() {
+        QueryRelevance q = new QueryRelevance("會計");
+        // 東海常見問題頁：沒有招募詞
+        Tree faq = new Tree("https://acc.thu.edu.tw/redirect.php?ID=FAQ3");
+        faq.getRoot().setContent("東海大學 會計學系 - 義工及實習", "義工及實習", "為協助同學提早熟悉職場，本系推動會計實習課程");
+        assertEquals(1, q.apply(faq, ""));
+        assertEquals("實習制度說明", faq.getCapNote());
+        // 銘傳：只有導覽列的「徵才」
+        Tree mcu = new Tree("https://acc.mcu.edu.tw/internship");
+        mcu.getRoot().setContent("實習 | 銘傳大學會計系", "盤點實習", "首頁 徵才 會計師事務所盤點實習 國稅局報稅服務隊");
+        assertEquals(1, q.apply(mcu, ""));
+        // 輔仁：徵才／實習訊息版，內文有多種招募詞
+        Tree fju = new Tree("https://www.management.fju.edu.tw/subweb/acct/subedit.php?EID=238");
+        fju.getRoot().setContent("輔仁大學會計學系", "徵才／實習訊息", "【法藍瓷】實習生 招募中 會計實習 職缺");
+        assertEquals(3, q.apply(fju, ""));
+        // 標題有招募詞的系所轉知公告
+        Tree ann = new Tree("https://account.usc.edu.tw/p/406");
+        ann.getRoot().setContent("資誠審計服務中心會計實習生招募 - 會計學系", "", "");
+        assertEquals(3, q.apply(ann, ""));
+        // 系辦轉貼的單則公告
+        Tree post = new Tree("https://pc.wp.shu.edu.tw?p=1616");
+        post.getRoot().setContent("【實習機會】宇航整合行銷有限公司校外實習 – 公共關係暨廣告學系", "", "校外實習 行銷");
+        assertEquals(3, new QueryRelevance("行銷").apply(post, ""));
+        // 「系統」不是系所
+        assertFalse(QueryRelevance.isDepartmentProgramPage("台灣大學資訊系統實習", ""));
+    }
+
+    @Test
+    void halfWidthCharactersCountAsHalf() {
+        // 69 個字元的英文職缺標題：半形算半字後 34.5 字，算職缺行
+        String pg = "(Taiwan) Campus Recruiting -2027 P&G Internship Program -Sales Intern";
+        assertEquals(34.5, QueryRelevance.width(pg));
+        assertEquals(3, new QueryRelevance("業務").level(tree(pg, "", ""), ""));
+        assertEquals(4.0, QueryRelevance.width("行銷實習"));
+        // 中文心得長句照樣排除
+        String essay = "我在大三暑假拿到第一份 PM intern offer，以下分享整個面試準備的過程與心得，希望對大家有幫助";
+        assertTrue(QueryRelevance.width(essay) > ScoreConfig.POSTING_LINE_MAX_CHARS);
+        // 很長的英文句子（超過 80 個字元）照樣排除
+        String en = "During my summer as a marketing intern I learned a lot about how product launches really work in practice";
+        assertEquals(1, new QueryRelevance("行銷").level(tree("Blog", "", en), ""));
+    }
+
+    @Test
+    void paidProgramHostsAreCappedAtMention() {
+        // 2026-12-23「設計」第 1 名：付費海外實習仲介的方案介紹頁
+        QueryRelevance q = new QueryRelevance("設計");
+        Tree agency = new Tree("https://www.internsinasia.com/industry-destination/engineering-internship-in-taiwan");
+        agency.getRoot().setContent("Engineering Internship in Taiwan", "", "Graphic Design 設計實習");
+        assertEquals(1, q.apply(agency, ""));
+        assertEquals("付費實習方案", agency.getCapNote());
+        assertTrue(QueryRelevance.hostIn("https://www.goabroad.com/providers/atlas-internship", List.of("goabroad.com")));
+        assertFalse(QueryRelevance.hostIn("https://notgoabroad.com/x", List.of("goabroad.com")));
+    }
+
+    @Test
     void newEssayTitleWords() {
+        assertTrue(QueryRelevance.isEssay("今年暑假，我來到台灣設計研究院 (TDRI) 展開了為期兩個月的實習之旅！"));
+        // 招募詞在長貼文的後段是內容，不算招募公告
+        assertTrue(QueryRelevance.isEssay("班森的碩班生活 on Instagram: \"今年暑假，我來到台灣設計研究院 (TDRI) 展開了為期兩個月的實習之旅！"
+                + " 在這篇貼文中，將會跟大家分享： ✔️ TDRI 的使命、組織架構以及實習生招募流程\""));
         assertTrue(QueryRelevance.isEssay("新手業務開發的實習日記"));
         assertTrue(QueryRelevance.isEssay("會計師事務所實習周記"));
         assertTrue(QueryRelevance.isEssay("【實習神隊友】開箱產品測試實習生的一天！"));

@@ -41,6 +41,33 @@ class ForeignDetectorTest {
     }
 
     @Test
+    void otherCountriesInTitle() {
+        assertTrue(ForeignDetector.isNonTaiwan("找2026年12月最新菲律賓工作機會 | Cake 人力銀行", "https://www.cake.me/jobs/x"));
+        assertTrue(ForeignDetector.isNonTaiwan("Skyline on Instagram: \"🇺🇸 美國 Google Software Engineering Interns\"",
+                "https://www.instagram.com/p/x"));
+        assertTrue(ForeignDetector.isNonTaiwan("Marketing Intern - New York, NY", "https://example.com"));
+        assertTrue(ForeignDetector.isNonTaiwan("Summer Intern (Tokyo)", "https://example.com"));
+    }
+
+    @Test
+    void abroadInternWordsOverrideTaiwan() {
+        assertTrue(ForeignDetector.isNonTaiwan("CIEE Taiwan on Instagram: \"【 美國實習】財務會計 Accounting Intern\"",
+                "https://www.instagram.com/p/DgnMwjCGNUj"));
+        assertTrue(ForeignDetector.isNonTaiwan("臺灣大學 海外實習計畫", "https://example.com"));
+    }
+
+    @Test
+    void placeFollowedByExceptionCharIsNotForeign() {
+        assertFalse(ForeignDetector.isNonTaiwan("輔仁大學英國語文學系 實習", "https://www.fju.edu.tw/a"));
+        assertFalse(ForeignDetector.isNonTaiwan("美國商會 行銷實習生", "https://example.com"));
+        assertFalse(ForeignDetector.isNonTaiwan("日文翻譯實習生", "https://example.com"));
+        assertFalse(ForeignDetector.isNonTaiwan("IBM Application Developer Intern - 華語文教學暨書法國際碩士班",
+                "https://tcsl.ndhu.edu.tw/a"));
+        assertFalse(ForeignDetector.isNonTaiwan("Korean speaking intern", "https://example.com"));   // 字邊界
+        assertFalse(ForeignDetector.isNonTaiwan("在台北市的Marketing Intern相關職缺", "https://tw.indeed.com/a"));
+    }
+
+    @Test
     void ordinaryTaiwanPage() {
         assertFalse(ForeignDetector.isNonTaiwan("【學生實習/工讀】QA(Python)實習生 - 華碩雲端", "https://www.chickpt.com.tw/job-1"));
         assertFalse(ForeignDetector.isNonTaiwan("Shanghaiese food intern", "https://example.com"));   // 英文要有字邊界

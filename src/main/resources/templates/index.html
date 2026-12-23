@@ -286,8 +286,9 @@ function item(r) {
         ? `<span class="calc">（${f1(r.treeScore)} × ${+r.rankFactor.toFixed(2)}）</span>` : '';
     // 年資：只看搜尋結果那一頁本身（子頁面可能是別的職缺）；沒抓到不顯示，避免讓人以為保證不要求經驗
     const exp = root.expCount ? '<span class="chip bad">要求工作經驗</span>' : '';
-    // 標題年份早於今年（spec §6.12）
-    const old = r.expiredYear ? `<span class="chip bad">可能已過期（${r.expiredYear}）</span>` : '';
+    // 標題年份早於今年，或內文有「停止招募」、截止日已過（spec §6.12）
+    const oldWhy = r.expiredYear || r.expiredNote;
+    const old = oldWhy ? `<span class="chip bad">可能已過期（${esc(String(oldWhy))}）</span>` : '';
     // 標題或網域看起來不是台灣的實習（spec §6.12）
     const foreign = r.nonTaiwan ? '<span class="chip bad">可能不在台灣</span>' : '';
     // 同一則公告的其他網站（spec §6.12），只列網域

@@ -26,6 +26,7 @@ public class Tree {
     private String capNote;
     /** §6.12 標題年份早於今年時是那個年份（可能已過期）；0 表示沒有。 */
     private int expiredYear;
+    private String expiredNote;
     private boolean nonTaiwan;
     /** §6.8 偏好係數（Stage 1、2 與沒選偏好時是 1）。 */
     private double prefFactor = 1.0;
@@ -83,6 +84,9 @@ public class Tree {
     public void setCapNote(String capNote) { this.capNote = capNote; }
     public int getExpiredYear() { return expiredYear; }
     public void setExpiredYear(int expiredYear) { this.expiredYear = expiredYear; }
+    /** §6.12 內文看起來已不收人的原因（「停止招募」「2026/05/08 截止」）；沒有時是 null。 */
+    public String getExpiredNote() { return expiredNote; }
+    public void setExpiredNote(String expiredNote) { this.expiredNote = expiredNote; }
     public boolean isNonTaiwan() { return nonTaiwan; }
     public void setNonTaiwan(boolean nonTaiwan) { this.nonTaiwan = nonTaiwan; }
     public double getPrefFactor() { return prefFactor; }
@@ -94,7 +98,7 @@ public class Tree {
      */
     public double getRankFactor() {
         double f = prefFactor;
-        if (expiredYear > 0) f *= ScoreConfig.EXPIRED_FACTOR;
+        if (expiredYear > 0 || expiredNote != null) f *= ScoreConfig.EXPIRED_FACTOR;
         if (nonTaiwan) f *= ScoreConfig.NON_TAIWAN_FACTOR;
         if (queryLevel == NO_QUERY) return f;
         double q = ScoreConfig.queryFactor(queryLevel);

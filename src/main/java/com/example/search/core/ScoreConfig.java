@@ -171,6 +171,10 @@ public final class ScoreConfig {
     public static final List<String> PLATFORM_QUERY_HOSTS = List.of("yourator.co", "cake.me");
 
     /** §5.2：每個查詢向 Tavily 要幾筆結果。 */
+    /**
+     * 2026-12-23 試過 Q5 要 20 筆：Tavily 回的不是原本 10 筆再多 10 筆，而是另一組結果，原本前 10 筆的好職缺
+     * （Cake 社群行銷實習生、SWAG 行政工讀生）不見了；合併時 Q5 也只有前 6～8 筆進得了候選。P@5 0.446 → 0.338，改回 10。
+     */
     public static final int TAVILY_MAX_RESULTS = 10;
     /** §5：多個查詢合併、去重後，最多建幾棵樹。 */
     public static final int MAX_CANDIDATES = 30;
@@ -266,6 +270,13 @@ public final class ScoreConfig {
     public static final int POSTING_LINE_MAX_CHARS = 40;
 
     /**
+     * 算職缺行長度時，半形字（英數字、空白、半形符號；NFKC 後的 ASCII）每個算這麼多字。
+     * 2026-12-23：英文職缺標題常超過 40 個字元（「(Taiwan) Campus Recruiting -2027 P&G Internship Program -Sales Intern」
+     * 69 個字元），只算「提到」；半形算半字後是 34.5 字。
+     */
+    public static final double POSTING_LINE_HALF_WIDTH = 0.5;
+
+    /**
      * §6.11 心得文：root 標題有這些詞、又沒有 {@link #RECRUIT_WORDS}，查詢相關度最高只算「提到」。
      * 2026-12-17 快取資料：「PM」前 10 名有 9 筆是面試分享、Medium、Reddit 的標題，例如
      * 「PM Intern 面試經驗分享」「[PM intern]我的跨領域實習」「給 PM 實習生的建議 : r/ProductManagement」。
@@ -273,7 +284,7 @@ public final class ScoreConfig {
      */
     public static final List<String> ESSAY_WORDS = List.of(
             "心得", "經驗", "分享", "面試", "日常", "心路", "我的", "建議", "值得", "壓力", "攻略", "?",
-            "日記", "週記", "周記", "旅程", "開箱", "一天", "專訪", "專欄",
+            "日記", "週記", "周記", "旅程", "之旅", "開箱", "一天", "專訪", "專欄",
             "interview", "experience", "tips", "advice", "r/");
 
     /**
@@ -312,6 +323,28 @@ public final class ScoreConfig {
     public static final double EXPIRED_FACTOR = 0.5;
 
     /**
+     * §6.12 頁面內文有這些字就算已過期（Yourator「停止招募」、政大職涯平台「本職缺已停止招募」）。
+     * 2026-12-23：18 組查詢前 10 名有 14 筆，有標記的全部是「不適合」。
+     */
+    public static final List<String> CLOSED_WORDS = List.of("停止招募");
+
+    /**
+     * §6.12 截止日：這些詞後面 {@link #DEADLINE_WINDOW_CHARS} 字內的完整日期（有年、月、日）當成截止日。
+     * 最晚的截止日早於今天、而且頁面上沒有任何今天以後的完整日期時，算已過期。
+     * 2026-12-23：18 組查詢前 10 名有 22 筆（TDRI 2026 暑期 4/15、九典 5/8、凱基 2027 實習校內收件 10/28），
+     * 有標記的全部是「不適合」；「設計」前 8 名有 6 筆是這種。
+     */
+    public static final List<String> DEADLINE_WORDS = List.of("截止", "deadline", "until", "收件", "報名", "apply by");
+    public static final int DEADLINE_WINDOW_CHARS = 20;
+
+    /**
+     * §6.11 付費實習方案（海外實習仲介）：root 網域是這些時，查詢相關度最高只算「提到」。
+     * 2026-12-23：internsinasia 是「設計」「設計＋暑期」第 1 名（工程製造方案介紹頁、有 Programs & pricing），
+     * goabroad 的 Atlas Internships 在「會計」前 30 名。
+     */
+    public static final List<String> PAID_PROGRAM_HOSTS = List.of("internsinasia.com", "goabroad.com");
+
+    /**
      * §6.12 可能不在台灣的實習，排序分數再乘這個係數。
      * 2026-12-17 評估資料：13 組查詢的 241 個候選頁有 36 個是對岸、香港、新加坡的頁面（實习僧、超級簡歷、BOSS直聘、
      * 香港政府新聞稿…），「新媒體」第 4、5 名、「設計」第 5 名都是。
@@ -327,14 +360,32 @@ public final class ScoreConfig {
     public static final List<String> FOREIGN_PLACE_WORDS = List.of(
             "北京", "上海", "深圳", "廣州", "广州", "杭州", "蘇州", "苏州", "南京", "成都", "武漢", "武汉",
             "重慶", "重庆", "天津", "青海", "大連", "大连", "香港", "澳門", "澳门", "新加坡", "中國大陸",
-            "Beijing", "Shanghai", "Shenzhen", "Hong Kong", "Singapore");
+            "Beijing", "Shanghai", "Shenzhen", "Hong Kong", "Singapore",
+            // 2026-12-23：「會計」前 10 名有 CIEE「【美國實習】財務會計 Accounting Intern」，「設計」前 5 名有 Cake 菲律賓職缺列表
+            "美國", "紐約", "加州", "舊金山", "矽谷", "日本", "東京", "大阪", "韓國", "首爾", "英國", "倫敦",
+            "澳洲", "雪梨", "加拿大", "德國", "法國", "菲律賓", "越南", "泰國", "印尼", "馬來西亞",
+            "USA", "United States", "New York", "California", "San Francisco", "Silicon Valley", "Tokyo", "Japan",
+            "Korea", "Seoul", "London", "Sydney", "Australia", "Canada", "Germany", "Philippines", "Manila",
+            "Vietnam", "Thailand", "Indonesia", "Malaysia");
+
+    /**
+     * §6.12 地名後面接這些字不算：「美國商會」「英國語文學系」「日文」「書法國際碩士班」（「法國」）。
+     */
+    public static final String FOREIGN_PLACE_EXCEPT_NEXT = "商語文際";
+
+    /**
+     * §6.12 標題有這些詞就算非台灣，就算標題也有台灣地名：「CIEE Taiwan on Instagram:【美國實習】…」
+     * 是台灣單位招募去美國的實習。
+     */
+    public static final List<String> FOREIGN_INTERN_WORDS = List.of(
+            "美國實習", "赴美", "海外實習", "國外實習", "日本實習", "赴日", "overseas internship", "intern abroad");
 
     /** §6.12 網域結尾是這些就算非台灣（host 結尾比對）。 */
     public static final List<String> FOREIGN_HOST_SUFFIXES = List.of(".cn", ".hk", ".sg", ".mo");
 
     /** §6.12 標題有這些詞時不算非台灣：「Taiwan & Quantum Frontiers」是新加坡學校介紹學生來台灣實習。 */
     public static final List<String> TAIWAN_WORDS = List.of(
-            "台灣", "臺灣", "Taiwan", "台北", "臺北", "新北", "桃園", "新竹", "台中", "臺中", "台南", "臺南", "高雄");
+            "台灣", "臺灣", "Taiwan", "台北", "臺北", "新北", "桃園", "新竹", "台中", "臺中", "台南", "臺南", "高雄", "在台");
 
     /**
      * §6.11 學校的實習制度說明頁：root 標題有這些詞、又沒有 {@link #RECRUIT_WORDS}，查詢相關度最高只算「提到」。
@@ -342,6 +393,27 @@ public final class ScoreConfig {
      * 有招募詞的不受影響：「公共電視學生實習辦法（114年下學期2-6月實習生招募）」。
      */
     public static final List<String> SCHOOL_PROGRAM_WORDS = List.of("實習課程", "實習辦法", "實習專區", "實習制度");
+
+    /**
+     * §6.11 系所頁：標題有系所名稱（「輔仁大學會計學系」「實習 | 銘傳大學會計系」）。「系統」「系列」不算。
+     */
+    public static final String DEPARTMENT_PATTERN = "學系|系所|(大學|科大|學院)[^|｜\\-]{0,12}系(?![統列])";
+
+    /**
+     * §6.11 系所頁的招募詞：標題沒有 {@link #RECRUIT_WORDS}、內文出現的這些詞少於 {@link #DEPARTMENT_BOARD_MIN_WORDS} 種時，
+     * 當成實習制度說明頁，查詢相關度最高只算「提到」。
+     * 2026-12-23「會計」前 10 名有東海「會計學系 - 義工及實習」（常見問題頁，0 種）、「實習 | 銘傳大學會計系」
+     * （盤點實習、報稅服務隊的介紹，只有導覽列的「徵才」1 種）；同樣標題只有系名的「輔仁大學會計學系」
+     * 是徵才／實習訊息版，列了招募中的實習（4 種），不受影響。
+     */
+    public static final List<String> DEPARTMENT_BOARD_WORDS = List.of("招募", "徵才", "徵選", "誠徵", "職缺", "招聘", "hiring");
+    public static final int DEPARTMENT_BOARD_MIN_WORDS = 2;
+
+    /**
+     * 標題有這些字的系所頁是系辦轉貼的單則公告（世新「【實習機會】宇航整合行銷有限公司校外實習 – 公共關係暨廣告學系」），
+     * 不算系所制度頁。
+     */
+    public static final List<String> DEPARTMENT_POST_MARKS = List.of("【", "公司", "事務所");
 
     /**
      * §6.11 技能詞：寫在職缺的條件欄，很少和「實習」寫在同一行（「【學生實習】資訊處AI助理工程師-實習生」的條件寫

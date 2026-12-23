@@ -70,10 +70,27 @@ class SearchCommandTest {
     }
 
     @Test
+    void mergePutsArticlePagesLast() {
+        List<SearchResult> q1 = List.of(r("https://www.cake.me/resources/pm-guide", "PM 是什麼？", "", ""),
+                r("https://medium.com/@a/pm", "我的 PM 實習心得", "", ""));
+        List<SearchResult> q2 = List.of(r("https://www.yourator.co/companies/x/jobs/1", "PM 實習生", "", ""),
+                r("https://www.cake.me/companies/y/jobs/pm-intern", "產品經理實習生", "", ""));
+        List<SearchResult> merged = SearchCommand.merge(List.of(q1, q2), 30);
+        assertEquals(List.of("https://www.yourator.co/companies/x/jobs/1", "https://www.cake.me/companies/y/jobs/pm-intern",
+                        "https://www.cake.me/resources/pm-guide", "https://medium.com/@a/pm"),
+                merged.stream().map(SearchResult::url).toList());
+        assertEquals(List.of(1, 2, 3, 4), merged.stream().map(SearchResult::tavilyRank).toList());
+        // 名額不夠時先捨棄文章頁
+        assertEquals(List.of("https://www.yourator.co/companies/x/jobs/1", "https://www.cake.me/companies/y/jobs/pm-intern"),
+                SearchCommand.merge(List.of(q1, q2), 2).stream().map(SearchResult::url).toList());
+    }
+
+    @Test
     void ranksByOurScoreNotTavilyOrder() {
         TavilySearchService tavily = mock(TavilySearchService.class);
         when(tavily.search(anyString())).thenReturn(List.of(
-                r("https://blog.example.com/post", "心得", "", ""),
+                // 標題不能像心得文，不然合併時就排到後面了（§5.3），測不到「依我們的分數排序」
+                r("https://blog.example.com/post", "行銷課程", "", ""),
                 r("https://careers.example.com/intern", "實習", "", "")));
         FakeHandler h = new FakeHandler()
                 .page("https://blog.example.com/post", "實習心得", "課程 懶人包")
