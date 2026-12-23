@@ -2,6 +2,12 @@ package com.example.search.service;
 
 import com.example.search.core.TextNormalizer;
 
+import com.example.search.core.ScoreConfig;
+
+import java.time.DateTimeException;
+import java.time.LocalDate;
+import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -13,6 +19,8 @@ import java.util.regex.Pattern;
  *       （114 學年是 2025 年 8 月到 2026 年 7 月 → 2026）。</li>
  * </ul>
  * 一個標題有好幾個年份時取最大的（「2026 外商實習…2027 實習在收」算 2027）。
+ * <p>
+ * 內文（{@link #closedNote}）：有「停止招募」，或截止日已過（見 {@link ScoreConfig#DEADLINE_WORDS}）。
  */
 public final class ExpiryDetector {
 
@@ -36,6 +44,88 @@ public final class ExpiryDetector {
             max = Math.max(max, year);
         }
         return max;
+    }
+
+    /** 完整日期：2026/05/08、2026-5-8、2026.05.08、2026 年 5 月 8 日、April 15, 2026、15 April 2026。 */
+    private static final Pattern NUMERIC_DATE =
+            Pattern.compile("(?<!\\d)(20[1-3]\\d)\\s*[/.\\-年]\\s*(\\d{1,2})\\s*[/.\\-月]\\s*(\\d{1,2})(?!\\d)");
+    private static final Pattern EN_DATE = Pattern.compile(
+            "(?<![a-z])(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(20[1-3]\\d)"
+                    + "|(?<!\\d)(\\d{1,2})\\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?,?\\s+(20[1-3]\\d)");
+    private static final Map<String, Integer> MONTHS = Map.ofEntries(
+            Map.entry("jan", 1), Map.entry("feb", 2), Map.entry("mar", 3), Map.entry("apr", 4), Map.entry("may", 5),
+            Map.entry("jun", 6), Map.entry("jul", 7), Map.entry("aug", 8), Map.entry("sep", 9), Map.entry("sept", 9),
+            Map.entry("oct", 10), Map.entry("nov", 11), Map.entry("dec", 12));
+
+    /**
+     * 內文看起來已經不收人時回傳原因（「停止招募」或「2026/05/08 截止」），否則 null。
+     * 截止日：{@link ScoreConfig#DEADLINE_WORDS} 後面 {@link ScoreConfig#DEADLINE_WINDOW_CHARS} 字內的完整日期，取最晚的；
+     * 早於 today、而且頁面上沒有 today 以後的完整日期才算（「報名：2026/12/01～2027/01/15」不算過期）。
+     */
+    public static String closedNote(String body, LocalDate today) {
+        if (body == null || body.isBlank()) return null;
+        String t = TextNormalizer.normalize(body).toLowerCase(Locale.ROOT);
+        for (String w : ScoreConfig.CLOSED_WORDS) {
+            if (t.contains(w)) return w;
+        }
+        LocalDate latestDeadline = null;
+        for (String w : ScoreConfig.DEADLINE_WORDS) {
+            int i = t.indexOf(w);
+            while (i >= 0) {
+                int from = i + w.length();
+                // 日期本身最多十幾個字，視窗後面多留一點讓整個日期能比對到
+                String window = t.substring(from, Math.min(t.length(), from + ScoreConfig.DEADLINE_WINDOW_CHARS + 20));
+                LocalDate d = firstDate(window, ScoreConfig.DEADLINE_WINDOW_CHARS);
+                if (d != null && (latestDeadline == null || d.isAfter(latestDeadline))) latestDeadline = d;
+                i = t.indexOf(w, from);
+            }
+        }
+        if (latestDeadline == null || !latestDeadline.isBefore(today)) return null;
+        if (latestDate(t) != null && !latestDate(t).isBefore(today)) return null;
+        return String.format("%d/%02d/%02d 截止", latestDeadline.getYear(), latestDeadline.getMonthValue(),
+                latestDeadline.getDayOfMonth());
+    }
+
+    /** 從 window 開頭算 maxStart 字內開始的第一個完整日期。 */
+    private static LocalDate firstDate(String window, int maxStart) {
+        LocalDate best = null;
+        int bestAt = Integer.MAX_VALUE;
+        Matcher m = NUMERIC_DATE.matcher(window);
+        if (m.find() && m.start() <= maxStart) {
+            best = date(m.group(1), m.group(2), m.group(3));
+            bestAt = m.start();
+        }
+        m = EN_DATE.matcher(window);
+        if (m.find() && m.start() <= maxStart && m.start() < bestAt) best = enDate(m);
+        return best;
+    }
+
+    /** 頁面上最晚的完整日期；沒有時是 null。 */
+    private static LocalDate latestDate(String t) {
+        LocalDate max = null;
+        Matcher m = NUMERIC_DATE.matcher(t);
+        while (m.find()) max = later(max, date(m.group(1), m.group(2), m.group(3)));
+        m = EN_DATE.matcher(t);
+        while (m.find()) max = later(max, enDate(m));
+        return max;
+    }
+
+    private static LocalDate later(LocalDate a, LocalDate b) {
+        if (b == null) return a;
+        return a == null || b.isAfter(a) ? b : a;
+    }
+
+    private static LocalDate enDate(Matcher m) {
+        if (m.group(1) != null) return date(m.group(3), String.valueOf(MONTHS.get(m.group(1))), m.group(2));
+        return date(m.group(6), String.valueOf(MONTHS.get(m.group(5))), m.group(4));
+    }
+
+    private static LocalDate date(String y, String mo, String d) {
+        try {
+            return LocalDate.of(Integer.parseInt(y), Integer.parseInt(mo), Integer.parseInt(d));
+        } catch (DateTimeException | NumberFormatException e) {
+            return null;
+        }
     }
 
     /** 最大年份早於 currentYear 時回傳那個年份，否則 0。 */

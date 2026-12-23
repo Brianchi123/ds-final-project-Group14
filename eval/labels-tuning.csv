@@ -1,0 +1,58 @@
+query,url,suitable,expired,reason,labeler
+行銷,https://www.cake.me/companies/cake/jobs/social-media-marketing-intern-2027,1,0,Cake 社群行銷實習生（2027），未標示停止招募、無年資要求,claude-tuning
+Python,https://www.iagora.com/work/en/internships/it/taiwan,0,0,iAgora IT 實習列表，沒有列出 Python 相關職缺,claude-tuning
+Python,https://www.optiver.com/join-us/jobs/trading/taipei/quantitative-trading-internship-taiwan-2027,1,0,Optiver 台北量化交易實習 2027，Python 為加分條件，實習生,claude-tuning
+Python,https://www.nyp.edu.sg/student/life/industry-experiences/internship-mentorship-stories/taiwan-quantum-frontiers-yi-hong-internship,0,0,新加坡學校學生來台實習心得,claude-tuning
+Python,https://www.cake.me/resume-examples/it/python-developer?locale=zh-TW,0,0,Cake 履歷範本，不是職缺,claude-tuning
+設計,https://www.bioarch.com.tw/architecture-intern-summer-2026,0,1,2026 暑期實習，收件截止 2026/05/08 已過,claude-tuning
+設計,https://www.tdri.org.tw/en/news/674,0,1,TDRI 2026 暑期實習，申請截止 2026/04/15 已過,claude-tuning
+財務,https://www.cake.me/companies/procter-and-gamble/jobs/517d1aa8-dae9-45d6-a619-0237766e6edd-taiwan-campus-recruiting-2027-147b4e3befac32bb00587b882b0c18?locale=zh-TW,1,0,P&G 2027 財務實習生（Cake），未標示截止,claude-tuning
+資料分析,https://www.yourator.co/companies/tpisoftware/jobs/40318,0,1,昕力資料分析實習生，標示停止招募,claude-tuning
+資料分析,https://www.yourator.co/companies/JunyiAcademy/jobs/21823,0,1,均一資料分析實習生，2022 年、停止招募,claude-tuning
+PM,https://www.yourator.co/companies/STO/jobs/9881,0,1,司圖科技 PM 實習，標示停止招募,claude-tuning
+PM,https://www.yourator.co/companies/lawsnote/jobs/29636,0,1,Lawsnote 專案管理實習生，標示停止招募,claude-tuning
+PM,https://www.cake.me/resources/job-searching-guide/4-ways-to-get-college-students-internship,0,0,Cake 求職教學文章,claude-tuning
+行政,https://www.cake.me/companies/h2u/jobs/f9a82b,1,0,永悅健康 行政助理/實習工讀生（Cake），歡迎在校實習生,claude-tuning
+行政,https://www.cake.me/companies/swag/jobs/administrative-intern-1,1,0,SWAG 行政工讀生，無經驗可、台北,claude-tuning
+行政,https://www.yourator.co/companies/inLine/jobs/47469,0,1,inline 行政實習生，標示停止招募,claude-tuning
+行政,https://www.cake.me/companies/swag/jobs?locale=zh-TW,1,0,SWAG 公司職缺列表，列出 Administrative Intern 行政工讀生,claude-tuning
+新媒體,https://www.yourator.co/articles/666,0,0,Yourator 專欄訪談文章,claude-tuning
+新媒體,https://cd.nccu.edu.tw/news/view/1072,0,1,城邦 2025 暑期實習，已過期,claude-tuning
+software_engineering,https://www.cake.me/jobs/%E9%81%A0%E7%AB%AF%E5%AF%A6%E7%BF%92,0,0,無法開啟（沒有快取，讀不到）,claude-tuning
+software_engineering,https://www.yourator.co/companies/sudoresearch/jobs/28921,0,1,SuDo 軟體工程實習生，標示停止招募,claude-tuning
+Python,https://www.chickpt.com.tw/job-K3N0Oz7YQ5rb,1,0,知千里 AI 軟體工程實習生（高雄、可遠端），程式語言含 Python,claude-tuning
+PM,https://www.dcard.tw/f/intern/p/240470599,0,0,無法開啟（沒有快取，讀不到）,claude-tuning
+人資,https://cd.nccu.edu.tw/job/view/844,0,1,人資小周末 2020 年實習計畫，已過期,claude-tuning
+人資,https://www.iagora.com/work/en/internships/hr/taiwan,1,0,iAgora HR 實習列表，列出 P&G 2027 Human Resource Intern,claude-tuning
+人資,https://ncuinternship.careercenter.ncu.edu.tw/jmvsofpbmgri.html?ym=1983-05,0,0,無法開啟（沒有快取，讀不到）,claude-tuning
+人資,https://shopline.applytojob.com/apply/FlfHIcWbF7/-HR-Intern,1,0,SHOPLINE 人資實習生，台北，未標示截止,claude-tuning
+人資,https://www.hotaimotor.com.tw/career/intern/summer,0,0,無法開啟（沒有快取，讀不到）,claude-tuning
+會計,https://www.iagora.com/work/en/jobs-and-internships/for-english-speakers/taiwan,0,0,iAgora 英語人士職缺總表，會計相關不明確、多數要求年資,claude-tuning
+會計,https://www.management.fju.edu.tw/subweb/acct/subedit.php?EID=238,1,0,輔仁會計系徵才／實習訊息版，列出招募中的實習（法藍瓷 2026/12 起、Ai3、會計師事務所實務工作）,claude-tuning
+會計,"https://account.usc.edu.tw/p/406-1100-33808,r27.php?Lang=zh-tw",0,1,正大聯合會計師事務所 2026 實習計畫，2026 年梯次已過,claude-tuning
+會計,"https://account.usc.edu.tw/p/406-1100-29853,r27.php?Lang=zh-tw",0,1,資誠一年期實習 2025/7–2026/5，已過期,claude-tuning
+業務,"https://career.ccu.edu.tw/p/406-1038-97790,r768.php?Lang=zh-tw",1,0,中租 2027 企金業務實習，申請截止 2026/12/31,claude-tuning
+業務,https://www.1111.com.tw/search/job?page=6&ks=esg+%E5%AF%A6%E7%BF%92,0,0,無法開啟：1111 搜尋頁安全驗證,claude-tuning
+業務,"https://www.cm.nsysu.edu.tw/p/406-1024-265783,r16.php?Lang=zh-tw",0,0,Meet.jobs 業務實習生轉知，沒有日期，無法確認仍在招募,claude-tuning
+業務,"https://www.glassdoor.com/Job/taiwan-sales-internship-jobs-SRCH_IL.0,6_IN240_KO7,23.htm",0,0,無法開啟（沒有快取，讀不到）,claude-tuning
+業務,https://www.facebook.com/groups/internlens/posts/1923272568129927,0,0,無法開啟（沒有快取，讀不到）,claude-tuning
+法務,https://cd.nccu.edu.tw/job/view/4241,0,1,格上法務管理實習生，2026-09-30 截止、已停止招募,claude-tuning
+法務,https://www.yourator.co/companies/Hahow/jobs/34674,0,1,Hahow 法務實習生，2024 年、停止招募,claude-tuning
+法務,https://legalaidnyc.org/zh-TW/internships,0,0,紐約法律援助協會，不在台灣,claude-tuning
+法務,http://harbridgepartners.net/zh/jobs/law-trainee-lawyer-intern-part-time-employment-fluent-english-speaking-and-writing-required,0,0,無法開啟（沒有快取，讀不到）,claude-tuning
+法務,https://skyline.tw/activity/2018_idol_intern,0,1,2018 年義大利實習，已過期、不在台灣,claude-tuning
+設計,"https://ixd.ntut.edu.tw/p/406-1089-143706,r1747.php?Lang=zh-tw",0,1,TDRI 2025 暑期實習轉知，已過期,claude-tuning
+設計,https://www.cake.me/jobs/%E5%8F%B0%E4%B8%AD%E5%AF%A6%E7%BF%92?locale=zh-TW,0,0,無法開啟（沒有快取，讀不到）,claude-tuning
+新媒體,https://www.asiamediacentre.org.nz//reporting-taiwan-lessons-from-a-kiwi-intern-at-taiwanplus,0,0,紐西蘭實習生的心得文章,claude-tuning
+新媒體,https://www.asiamediacentre.org.nz/a-new-adventure-begins-bonnie-white,0,0,紐西蘭實習生的心得文章,claude-tuning
+人資,https://www.facebook.com/groups/internlens/posts/2396100504180462,0,0,無法開啟（沒有快取，讀不到）,claude-tuning
+人資,https://www.iagora.com/work/en/offer/internship-taiwan-hr/6075366,0,1,P&G 2026 人資實習（讀不到；2026 梯次已過）,claude-tuning
+法務,https://www.efinancialcareers.com/jobs/investment-legal-internship/in-taiwan,0,0,列表只有 PIMCO 帳戶分析實習，沒有法務實習,claude-tuning
+設計,https://www.cake.me/jobs/%E8%8F%B2%E5%BE%8B%E8%B3%93?locale=zh-TW,0,0,菲律賓職缺列表，不在台灣（讀不到）,claude-tuning
+設計,"https://arch.cyut.edu.tw/p/406-1035-17994,r395.php?Lang=zh-tw",0,1,特力 2019 年暑期實習公告，已過期,claude-tuning
+設計,https://youthworkshub.org/34264,0,0,NVIDIA 系統設計（硬體）實習，不是設計領域,claude-tuning
+software_engineering,https://youthworkshub.org/34265,1,0,NVIDIA 台北系統軟體工程實習，2026/11/19 刊登、隨時截止,claude-tuning
+會計,"https://bm.ntut.edu.tw/p/406-1080-154358,r1128.php?Lang=zh-tw",0,1,正大 2026 實習計畫轉知，2026 梯次已過,claude-tuning
+PM,https://careercenter.ncu.edu.tw/internship/show/957,0,1,中央大學轉知 Google Taiwan 實習招募活動（2026/10/05 說明會），活動已過，不是 PM 職缺,claude-tuning
+新媒體,https://www.asiamediacentre.org.nz/apply-now-media-internship-programme-2025-2026,0,1,紐西蘭 Asia Media Centre 給紐西蘭記者的 2025–26 實習計畫，非台灣申請,claude-tuning
+法務,https://www.1111.com.tw/search/job?ks=%E5%AD%B8%E7%94%9F%E5%AF%A6%E7%BF%92+%E8%A8%AD%E8%A8%88&page=3,0,0,1111 安全驗證頁讀不到內容，且是「設計」搜尋結果,claude-tuning

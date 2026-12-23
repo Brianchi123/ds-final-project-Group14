@@ -63,8 +63,10 @@ public class QueryRelevance {
             new DictionaryMatcher(Map.of("similar", ScoreConfig.SIMILAR_JOBS_WORDS), false);
     private static final DictionaryMatcher SCHOOL =
             new DictionaryMatcher(Map.of("school", ScoreConfig.SCHOOL_PROGRAM_WORDS), false);
+    private static final Pattern DEPARTMENT = Pattern.compile(ScoreConfig.DEPARTMENT_PATTERN);
     static final String ESSAY_NOTE = "心得文";
     static final String ARTICLE_NOTE = "文章";
+    static final String PAID_NOTE = "付費實習方案";
     static final String SIMILAR_NOTE = "相似工作推薦";
     static final String SCHOOL_NOTE = "實習制度說明";
     /** 比對結果裡代表查詢詞的名稱；排除詞用 {@link #EXCLUDED}，比對到也不算。 */
@@ -131,7 +133,7 @@ public class QueryRelevance {
     /** 計算並寫進 tree（等級，以及降級的原因）。 */
     public int apply(Tree tree, String tavilySnippet) {
         int raw = rawLevel(tree, tavilySnippet);
-        String note = raw > MENTION ? capNote(tree.getRoot().getTitle(), tree.getRoot().getUrl()) : null;
+        String note = raw > MENTION ? capNote(tree.getRoot()) : null;
         int level = note != null ? MENTION : raw;
         tree.setQueryLevel(level);
         tree.setCapNote(note);
@@ -140,16 +142,31 @@ public class QueryRelevance {
 
     public int level(Tree tree, String tavilySnippet) {
         int raw = rawLevel(tree, tavilySnippet);
-        return raw > MENTION && capNote(tree.getRoot().getTitle(), tree.getRoot().getUrl()) != null ? MENTION : raw;
+        return raw > MENTION && capNote(tree.getRoot()) != null ? MENTION : raw;
     }
 
     /** 標題是心得文、相似工作推薦頁或學校的實習制度說明頁，或網址是文章頁時回傳原因，否則 null。 */
-    static String capNote(String title, String url) {
+    static String capNote(Node root) {
+        return capNote(root.getTitle(), root.getUrl(), root.getHeadText() + "\n" + root.getBodyText());
+    }
+
+    /**
+     * 只看標題與網址就知道是心得文或文章頁（{@link #capNote} 的前兩條）。§5.3 合併候選時排到最後。
+     */
+    public static boolean isArticlePage(String title, String url) {
+        if (isEssay(title)) return true;
+        String t = TextNormalizer.normalize(title == null ? "" : title);
+        return isArticleUrl(url) && RECRUIT.find(pageName(t)).isEmpty();
+    }
+
+    static String capNote(String title, String url, String body) {
         if (isEssay(title)) return ESSAY_NOTE;
         String t = TextNormalizer.normalize(title == null ? "" : title);
         if (isArticleUrl(url) && RECRUIT.find(pageName(t)).isEmpty()) return ARTICLE_NOTE;
+        if (hostIn(url, ScoreConfig.PAID_PROGRAM_HOSTS)) return PAID_NOTE;
         if (!SIMILAR.find(t).isEmpty()) return SIMILAR_NOTE;
         if (!SCHOOL.find(t).isEmpty() && RECRUIT.find(t).isEmpty()) return SCHOOL_NOTE;
+        if (isDepartmentProgramPage(t, body)) return SCHOOL_NOTE;
         return null;
     }
 
@@ -177,10 +194,17 @@ public class QueryRelevance {
         return hit(m, TextNormalizer.normalize(all.toString())) ? MENTION : ABSENT;
     }
 
-    /** 標題像心得、面試分享、問答文，而且沒有招募詞。只看頁面名稱，不看網站名稱。 */
+    /**
+     * 標題像心得、面試分享、問答文，而且沒有招募詞。只看頁面名稱，不看網站名稱；
+     * 招募詞只看頁面名稱的前 {@link ScoreConfig#POSTING_LINE_MAX_CHARS} 字：Instagram 貼文的標題是整段內文，
+     * 2026-12-23「設計」第 1 名「今年暑假，我來到台灣設計研究院展開了為期兩個月的實習之旅！…實習生招募流程」
+     * 的「招募」在第 70 字，是心得內容，不是招募公告。
+     */
     static boolean isEssay(String title) {
         String t = pageName(TextNormalizer.normalize(title == null ? "" : title));
-        return !ESSAY.find(t).isEmpty() && RECRUIT.find(t).isEmpty();
+        String head = t.codePointCount(0, t.length()) > ScoreConfig.POSTING_LINE_MAX_CHARS
+                ? t.substring(0, t.offsetByCodePoints(0, ScoreConfig.POSTING_LINE_MAX_CHARS)) : t;
+        return !ESSAY.find(t).isEmpty() && RECRUIT.find(head).isEmpty();
     }
 
     /**
@@ -197,10 +221,7 @@ public class QueryRelevance {
     /** 網址的路徑有文章段落（/blog/、/articles/…），或網域是文章平台（medium.com…）。 */
     static boolean isArticleUrl(String url) {
         if (url == null || url.isBlank()) return false;
-        String host = UrlNormalizer.host(url).toLowerCase(Locale.ROOT);
-        for (String h : ScoreConfig.ARTICLE_HOSTS) {
-            if (host.equals(h) || host.endsWith("." + h)) return true;
-        }
+        if (hostIn(url, ScoreConfig.ARTICLE_HOSTS)) return true;
         // 不用 URI：Tavily 的網址可能有沒編碼的中文或空白
         String rest = url.strip();
         int scheme = rest.indexOf("://");
@@ -210,6 +231,33 @@ public class QueryRelevance {
         String path = rest.substring(slash).split("[?#]", 2)[0];
         for (String seg : path.toLowerCase(Locale.ROOT).split("/")) {
             if (ScoreConfig.ARTICLE_PATH_SEGMENTS.contains(seg)) return true;
+        }
+        return false;
+    }
+
+    /** 行的長度：全形字算 1，半形字（ASCII）算 {@link ScoreConfig#POSTING_LINE_HALF_WIDTH}。 */
+    static double width(String s) {
+        return s.codePoints().mapToDouble(c -> c < 0x80 ? ScoreConfig.POSTING_LINE_HALF_WIDTH : 1).sum();
+    }
+
+    /**
+     * 系所的實習制度說明頁：標題有系所名稱、沒有招募詞，內文的招募詞（{@link ScoreConfig#DEPARTMENT_BOARD_WORDS}）
+     * 少於 {@link ScoreConfig#DEPARTMENT_BOARD_MIN_WORDS} 種。內文招募詞多的是系辦轉知的徵才公告或實習訊息版，不算。
+     */
+    static boolean isDepartmentProgramPage(String normalizedTitle, String body) {
+        if (!DEPARTMENT.matcher(normalizedTitle).find() || !RECRUIT.find(normalizedTitle).isEmpty()) return false;
+        if (ScoreConfig.DEPARTMENT_POST_MARKS.stream().anyMatch(normalizedTitle::contains)) return false;
+        String b = TextNormalizer.normalize(body == null ? "" : body).toLowerCase(Locale.ROOT);
+        long kinds = ScoreConfig.DEPARTMENT_BOARD_WORDS.stream().filter(b::contains).count();
+        return kinds < ScoreConfig.DEPARTMENT_BOARD_MIN_WORDS;
+    }
+
+    /** 網域是清單裡的網域或其子網域。 */
+    static boolean hostIn(String url, List<String> hosts) {
+        if (url == null || url.isBlank()) return false;
+        String host = UrlNormalizer.host(url).toLowerCase(Locale.ROOT);
+        for (String h : hosts) {
+            if (host.equals(h) || host.endsWith("." + h)) return true;
         }
         return false;
     }
@@ -237,7 +285,7 @@ public class QueryRelevance {
         boolean limit = n.getFallback() == null;
         for (String line : lines) {
             String t = TextNormalizer.normalize(line).strip();
-            if (limit && t.codePointCount(0, t.length()) > ScoreConfig.POSTING_LINE_MAX_CHARS) continue;
+            if (limit && width(t) > ScoreConfig.POSTING_LINE_MAX_CHARS) continue;
             if ((m == null || hit(m, t)) && !POSTING.find(t).isEmpty()) return true;
         }
         return false;
