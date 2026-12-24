@@ -41,6 +41,7 @@ import java.util.regex.Pattern;
  *   <li>心得文：root 標題有 {@link ScoreConfig#ESSAY_WORDS}、沒有 {@link ScoreConfig#RECRUIT_WORDS}，最高只算 1。</li>
  *   <li>文章頁：root 網址是部落格、專欄路徑或文章平台（{@link ScoreConfig#ARTICLE_PATH_SEGMENTS}、
  *       {@link ScoreConfig#ARTICLE_HOSTS}），標題沒有招募詞時最高只算 1。</li>
+ *   <li>薪資情報頁：root 標題有 {@link ScoreConfig#SALARY_PAGE_WORDS}（比薪水「實習生 薪水情報」），最高只算 1。</li>
  *   <li>相似工作推薦頁：root 標題有 {@link ScoreConfig#SIMILAR_JOBS_WORDS}（104「與「X」相似的工作」），最高只算 1。</li>
  * </ul>
  */
@@ -61,6 +62,8 @@ public class QueryRelevance {
             new DictionaryMatcher(Map.of("recruit", ScoreConfig.RECRUIT_WORDS), false);
     private static final DictionaryMatcher SIMILAR =
             new DictionaryMatcher(Map.of("similar", ScoreConfig.SIMILAR_JOBS_WORDS), false);
+    private static final DictionaryMatcher SALARY =
+            new DictionaryMatcher(Map.of("salary", ScoreConfig.SALARY_PAGE_WORDS), false);
     private static final DictionaryMatcher SCHOOL =
             new DictionaryMatcher(Map.of("school", ScoreConfig.SCHOOL_PROGRAM_WORDS), false);
     private static final Pattern DEPARTMENT = Pattern.compile(ScoreConfig.DEPARTMENT_PATTERN);
@@ -68,6 +71,7 @@ public class QueryRelevance {
     static final String ARTICLE_NOTE = "文章";
     static final String PAID_NOTE = "付費實習方案";
     static final String SIMILAR_NOTE = "相似工作推薦";
+    static final String SALARY_NOTE = "薪資情報";
     static final String SCHOOL_NOTE = "實習制度說明";
     /** 比對結果裡代表查詢詞的名稱；排除詞用 {@link #EXCLUDED}，比對到也不算。 */
     private static final String QUERY = "q";
@@ -184,6 +188,7 @@ public class QueryRelevance {
         if (isArticleUrl(url) && RECRUIT.find(pageName(t)).isEmpty()) return ARTICLE_NOTE;
         if (hostIn(url, ScoreConfig.PAID_PROGRAM_HOSTS)) return PAID_NOTE;
         if (!SIMILAR.find(t).isEmpty()) return SIMILAR_NOTE;
+        if (!SALARY.find(t).isEmpty()) return SALARY_NOTE;
         if (!SCHOOL.find(t).isEmpty() && RECRUIT.find(t).isEmpty()) return SCHOOL_NOTE;
         if (isDepartmentProgramPage(t, body)) return SCHOOL_NOTE;
         return null;
@@ -269,6 +274,17 @@ public class QueryRelevance {
         String b = TextNormalizer.normalize(body == null ? "" : body).toLowerCase(Locale.ROOT);
         long kinds = ScoreConfig.DEPARTMENT_BOARD_WORDS.stream().filter(b::contains).count();
         return kinds < ScoreConfig.DEPARTMENT_BOARD_MIN_WORDS;
+    }
+
+    /**
+     * 系所的公告彙整頁：標題只有系所名稱，內文招募詞很多（輔仁會計系的實習訊息版）。
+     * 一頁有很多則公告，其中一則的截止日不能代表整頁過期（§6.12）。
+     */
+    public static boolean isDepartmentBoard(Node root) {
+        String t = TextNormalizer.normalize(root.getTitle());
+        if (!DEPARTMENT.matcher(t).find() || !RECRUIT.find(t).isEmpty() || !POSTING.find(t).isEmpty()) return false;
+        if (ScoreConfig.DEPARTMENT_POST_MARKS.stream().anyMatch(t::contains)) return false;
+        return !isDepartmentProgramPage(t, root.getHeadText() + "\n" + root.getBodyText());
     }
 
     /** 網域是清單裡的網域或其子網域。 */

@@ -10,6 +10,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * §6.12 可能已過期的公告：標題裡最大的年份早於今年。
@@ -66,9 +67,12 @@ public final class ExpiryDetector {
         return year > 0 && year < currentYear ? year : 0;
     }
 
-    /** 完整日期：2026/05/08、2026-5-8、2026.05.08、2026 年 5 月 8 日、April 15, 2026、15 April 2026。 */
+    /**
+     * 完整日期：2026/05/08、2026-5-8、2026.05.08、2026 年 5 月 8 日、116年1月31日、April 15, 2026、15 April 2026。
+     * 民國年只認「年」：頁尾的更新日期「115-12-24」不算。
+     */
     private static final Pattern NUMERIC_DATE =
-            Pattern.compile("(?<!\\d)(20[1-3]\\d)\\s*[/.\\-年]\\s*(\\d{1,2})\\s*[/.\\-月]\\s*(\\d{1,2})(?!\\d)");
+            Pattern.compile("(?<!\\d)(20[1-3]\\d\\s*[/.\\-年]|1[0-4]\\d\\s*年)\\s*(\\d{1,2})\\s*[/.\\-月]\\s*(\\d{1,2})(?!\\d)");
     private static final Pattern EN_DATE = Pattern.compile(
             "(?<![a-z])(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(20[1-3]\\d)"
                     + "|(?<!\\d)(\\d{1,2})\\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?,?\\s+(20[1-3]\\d)");
@@ -94,7 +98,9 @@ public final class ExpiryDetector {
             LocalDate d = date(String.valueOf(Integer.parseInt(end.group(1)) + ROC_OFFSET), end.group(2), end.group(3));
             if (d != null && d.isBefore(today)) return format(d) + " 實習結束";
         }
+        t = withoutInternPeriod(t);
         LocalDate latestDeadline = null;
+        LocalDate posted = null;
         for (String w : ScoreConfig.DEADLINE_WORDS) {
             int i = t.indexOf(w);
             while (i >= 0) {
@@ -102,26 +108,113 @@ public final class ExpiryDetector {
                 // 日期本身最多十幾個字，視窗後面多留一點讓整個日期能比對到
                 String window = t.substring(from, Math.min(t.length(), from + ScoreConfig.DEADLINE_WINDOW_CHARS + 20));
                 LocalDate d = firstDate(window, ScoreConfig.DEADLINE_WINDOW_CHARS);
-                if (d != null && (latestDeadline == null || d.isAfter(latestDeadline))) latestDeadline = d;
+                if (nextLineIsAnotherField(w, window)) posted = later(posted, d);
+                else latestDeadline = later(latestDeadline, d);
                 i = t.indexOf(w, from);
             }
         }
-        if (latestDeadline == null || !latestDeadline.isBefore(today)) return null;
-        if (latestDate(t) != null && !latestDate(t).isBefore(today)) return null;
-        return format(latestDeadline) + " 截止";
+        LocalDate latest = latestDate(t);
+        if (latest != null && !latest.isBefore(today)) return null;
+        if (latestDeadline != null) return latestDeadline.isBefore(today) ? format(latestDeadline) + " 截止" : null;
+        String before = dateBeforeDeadlineNote(t, today);
+        if (before != null) return before.isEmpty() ? null : before;
+        return posted != null && posted.plusDays(ScoreConfig.POSTING_MAX_AGE_DAYS).isBefore(today) ? format(posted) + " 公告" : null;
+    }
+
+    /**
+     * 日期寫在「截止」前面：「2026/12/23收件截止」「115年3月1日(日)截止」。中間最多 {@link ScoreConfig#DEADLINE_BEFORE_CHARS} 字。
+     * 「截止日期：」「截止：12/30」的「截止」是後面日期的標題，前面的日期（多半是公告日）不算。
+     * 只寫「止」的不算：「實習至 2026年8月31日止」是實習期間。
+     */
+    private static final Pattern DATE_BEFORE_DEADLINE = Pattern.compile(
+            "(?<!\\d)(20[1-3]\\d|1[0-4]\\d)\\s*[/.\\-年]\\s*(\\d{1,2})\\s*[/.\\-月]\\s*(\\d{1,2})(?!\\d)"
+                    + "[^\\d\\n。;|]{0," + ScoreConfig.DEADLINE_BEFORE_CHARS + "}?截止(?!\\s*(?:日|時|於|至|:|\\(?\\d))");
+
+    /** 沒有這種日期時是 null；有、但還沒到時是空字串。 */
+    private static String dateBeforeDeadlineNote(String t, LocalDate today) {
+        LocalDate deadline = null;
+        Matcher m = DATE_BEFORE_DEADLINE.matcher(t);
+        while (m.find()) deadline = later(deadline, date(adYear(m.group(1)), m.group(2), m.group(3)));
+        if (deadline == null) return null;
+        if (!deadline.isBefore(today)) return "";
+        return format(deadline) + " 截止";
+    }
+
+    /** 去掉「實習期間：2027/07/01～2028/08/31」這種行：實習在以後，不代表還在收件；「報名期間」留著。
+     * 超過 {@link ScoreConfig#APPLY_PERIOD_MAX_DAYS} 天的範圍也是實習期間（「期間:116 年 7 月 1 日~117 年 8 月 31 日，請有意申請者…」）。 */
+    private static String withoutInternPeriod(String t) {
+        StringBuilder sb = new StringBuilder();
+        Matcher m = NUMERIC_DATE.matcher(t);
+        int from = 0;
+        while (m.find(from)) {
+            LocalDate start = date(adYear(m.group(1)), m.group(2), m.group(3));
+            Matcher r = RANGE_END.matcher(t.substring(m.end(), Math.min(t.length(), m.end() + 50)));
+            int end = m.end();
+            if (start != null && r.find()) {
+                LocalDate stop = rangeEnd(r.group(), start);
+                end += r.end();
+                String before = t.substring(Math.max(from, m.start() - ScoreConfig.APPLY_LABEL_CHARS), m.start());
+                if (stop.isAfter(start.plusDays(ScoreConfig.APPLY_PERIOD_MAX_DAYS))
+                        && ScoreConfig.APPLY_PERIOD_WORDS.stream().noneMatch(before::contains)) {
+                    sb.append(t, from, m.start());
+                    from = end;
+                    continue;
+                }
+            }
+            sb.append(t, from, end);
+            from = end;
+        }
+        sb.append(t.substring(from));
+        return sb.toString().lines().filter(l -> !l.contains("期間") || ScoreConfig.APPLY_PERIOD_WORDS.stream().anyMatch(l::contains))
+                .collect(Collectors.joining("\n"));
+    }
+
+    /** 三位數的民國年轉成西元。 */
+    private static String adYear(String year) {
+        String y = year.replaceAll("\\D", "");
+        return y.length() == 3 ? String.valueOf(Integer.parseInt(y) + ROC_OFFSET) : y;
     }
 
     private static String format(LocalDate d) {
         return String.format("%d/%02d/%02d", d.getYear(), d.getMonthValue(), d.getDayOfMonth());
     }
 
-    /** 從 window 開頭算 maxStart 字內開始的第一個完整日期。 */
+    private static final Pattern RANGE_END = Pattern.compile(
+            "^\\s*日?\\s*(?:\\([^)\\n]{1,4}\\))?\\s*(?:\\d{1,2}:\\d{2})?\\s*(?:起)?\\s*(?:~|至|到|-|–|—)\\s*"
+                    + "(?:(20[1-3]\\d\\s*[/.\\-年]|1[0-4]\\d\\s*年)\\s*)?(\\d{1,2})\\s*[/.\\-月]\\s*(\\d{1,2})(?!\\d)");
+
+    /** 日期後面是「~2026/10/25」「~12/31」時回傳結束日（沒寫年份就用開始日的年份，跨年加一年）；不是範圍時回傳開始日。 */
+    private static LocalDate rangeEnd(String after, LocalDate start) {
+        if (start == null) return null;
+        Matcher m = RANGE_END.matcher(after);
+        if (!m.find()) return start;
+        LocalDate end = date(m.group(1) != null ? adYear(m.group(1)) : String.valueOf(start.getYear()), m.group(2), m.group(3));
+        if (end == null) return start;
+        return m.group(1) == null && end.isBefore(start) ? end.plusYears(1) : end;
+    }
+
+    /**
+     * 「歡迎報名！」換行後的日期多半是公告日。{@link ScoreConfig#DEADLINE_SAME_LINE_WORDS} 後面的日期要在同一行，
+     * 除非換行前只有欄位名稱（「報名時間：」）。公告日太久以前（{@link ScoreConfig#POSTING_MAX_AGE_DAYS}）也算過期。
+     */
+    private static boolean nextLineIsAnotherField(String word, String window) {
+        if (!ScoreConfig.DEADLINE_SAME_LINE_WORDS.contains(word)) return false;
+        int nl = window.indexOf('\n');
+        if (nl < 0) return false;
+        Matcher m = NUMERIC_DATE.matcher(window);
+        if (m.find() && m.start() < nl) return false;
+        return !FIELD_LABEL.matcher(window.substring(0, nl).strip()).matches();
+    }
+
+    private static final Pattern FIELD_LABEL = Pattern.compile("(?:截止)?(?:時間|日期|期間|期限|日)\\s*[:/\\s]*|:");
+
+    /** 從 window 開頭算 maxStart 字內開始的第一個完整日期；是一段範圍時用結束日。 */
     private static LocalDate firstDate(String window, int maxStart) {
         LocalDate best = null;
         int bestAt = Integer.MAX_VALUE;
         Matcher m = NUMERIC_DATE.matcher(window);
         if (m.find() && m.start() <= maxStart) {
-            best = date(m.group(1), m.group(2), m.group(3));
+            best = rangeEnd(window.substring(m.end()), date(adYear(m.group(1)), m.group(2), m.group(3)));
             bestAt = m.start();
         }
         m = EN_DATE.matcher(window);
@@ -133,7 +226,7 @@ public final class ExpiryDetector {
     private static LocalDate latestDate(String t) {
         LocalDate max = null;
         Matcher m = NUMERIC_DATE.matcher(t);
-        while (m.find()) max = later(max, date(m.group(1), m.group(2), m.group(3)));
+        while (m.find()) max = later(max, date(adYear(m.group(1)), m.group(2), m.group(3)));
         m = EN_DATE.matcher(t);
         while (m.find()) max = later(max, enDate(m));
         return max;

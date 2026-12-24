@@ -346,4 +346,22 @@ class QueryRelevanceTest {
         // JavaScript 不算 Java
         assertEquals(0, new QueryRelevance("Java").level(tree("前端實習生", "", "熟悉 JavaScript"), ""));
     }
+
+    @Test
+    void salaryPageIsOnlyAMention() {
+        assertEquals("薪資情報", QueryRelevance.capNote("裕隆集團_裕隆汽車製造股份有限公司 人資實習生 薪水情報 | 比薪水",
+                "https://salary.tw/salary/1", ""));
+        // 文章或公告提到薪水不算薪資情報頁
+        assertNull(QueryRelevance.capNote("暑期實習有薪水！某公司實習生招募", "https://a.com/1", ""));
+    }
+
+    @Test
+    void departmentBoardIsNotASinglePosting() {
+        com.example.search.core.Node board = new com.example.search.core.Node("https://a.edu.tw/1", 0);
+        board.setContent("輔仁大學會計學系", "", "招募會計實習生 徵才說明會 報名至115年6月24日止");
+        assertTrue(QueryRelevance.isDepartmentBoard(board));
+        com.example.search.core.Node post = new com.example.search.core.Node("https://a.edu.tw/2", 0);
+        post.setContent("【實習】某公司實習生招募 - 會計學系", "", "招募 徵才 報名至115年6月24日止");
+        assertFalse(QueryRelevance.isDepartmentBoard(post));
+    }
 }
