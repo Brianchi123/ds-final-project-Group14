@@ -58,6 +58,14 @@ class ExpiryDetectorTest {
     }
 
     @Test
+    void pastInternshipEndDateMeansExpired() {
+        LocalDate today = LocalDate.of(2026, 12, 24);
+        assertEquals("2026/09/30 實習結束", ExpiryDetector.closedNote("實習結束時間：\n115-09-30\n更新日期 115-12-24", today));
+        assertNull(ExpiryDetector.closedNote("實習結束時間： 115-12-31", today));
+        assertNull(ExpiryDetector.closedNote("實習結束時間：\n其他條件： 設計類群", today));   // 沒填
+    }
+
+    @Test
     void futureOrMissingDeadlineIsNotExpired() {
         // 中租 2027 企金業務實習：申請截止 2026/12/31
         assertNull(ExpiryDetector.closedNote("申請截止：2026年12月31日（四） 投遞履歷", TODAY));
