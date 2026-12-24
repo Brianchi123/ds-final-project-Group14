@@ -109,7 +109,8 @@ public class SearchCommand extends AbstractCommand {
         // ---- round 0 ----
         List<String> queries = expander.expand(request);
         InternSiteService.Search site = internSite.start(relevance);   // 和 Tavily 查詢同時進行
-        List<List<SearchResult>> perQuery = limitNameQueries(searchAll(queries, failed), queries, failed);
+        List<List<SearchResult>> perQuery = limitNameQueries(searchAll(queries, failed), queries, failed,
+                NameQuery.of(request.query()));
         if (perQuery.isEmpty()) throw new TavilyUnavailableException("所有查詢都失敗，也沒有快取");
         List<SearchResult> candidates = append(merge(perQuery, ScoreConfig.MAX_CANDIDATES),
                 sitePostings(site, start, failed));
@@ -212,13 +213,14 @@ public class SearchCommand extends AbstractCommand {
         return new Round(built.trees(), sources, built.partial(), built.pagesFetched(), built.pagesFailed());
     }
 
-    /** §6.13：官網、實驗室的查詢只取前幾筆，不擠掉實習查詢的結果。 */
+    /** §6.13：名稱查詢把官網的結果移到各查詢最前面；官網、實驗室的查詢只取前幾筆，不擠掉實習查詢的結果。 */
     private static List<List<SearchResult>> limitNameQueries(List<List<SearchResult>> perQuery, List<String> queries,
-                                                             List<String> failed) {
+                                                             List<String> failed, Optional<NameQuery> name) {
+        if (name.isEmpty()) return perQuery;
         List<String> ok = queries.stream().filter(q -> !failed.contains(q)).toList();
         List<List<SearchResult>> out = new ArrayList<>();
         for (int i = 0; i < perQuery.size(); i++) {
-            List<SearchResult> l = perQuery.get(i);
+            List<SearchResult> l = name.get().officialFirst(perQuery.get(i));
             boolean nameQuery = NameQuery.isNameQuery(ok.get(i));
             out.add(nameQuery ? l.subList(0, Math.min(ScoreConfig.NAME_QUERY_RESULTS, l.size())) : l);
         }
