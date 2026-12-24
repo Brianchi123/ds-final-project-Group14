@@ -118,7 +118,7 @@
     <div class="card"><h2>只在官網的實習</h2><p class="small">不少公司的實習計畫只公告在自家官網，在 104、1111 等求職平台上找不到</p></div>
   </div>
   <div class="card" style="border-left:4px solid var(--green)">
-    <p><b>目標：</b>輸入領域或技能（行銷、Python、設計…），把<b>適合無經驗學生、現在能申請的台灣實習頁</b>排到前面。</p>
+    <p><b>目標：</b>輸入領域、技能，或公司、實驗室名稱，把<b>適合無經驗學生、現在能申請的台灣實習頁</b>排到前面。</p>
     <p class="small muted" style="margin-top:6px">可加地區（20 縣市＋5 區域）與期別（暑期、學期）偏好；偏好只影響排序，不刪除結果。</p>
   </div>
   <div class="num">2</div>
@@ -129,7 +129,7 @@
   <div class="kicker">設計架構</div>
   <h1>搜尋引擎只找候選，用計分來排序</h1>
   <div class="flow" style="margin-bottom:16px">
-    <div class="step"><span class="cls">QueryExpander</span><b>擴展查詢</b><span>一次輸入產生 3～5 個查詢：中文、英文、偏好、求職平台</span></div>
+    <div class="step"><span class="cls">QueryExpander</span><b>擴展查詢</b><span>一次輸入產生 3～6 個查詢：中文、英文、偏好、求職平台、官網</span></div>
     <div class="arrow">→</div>
     <div class="step"><span class="cls">TavilySearchService</span><b>找候選網址</b><span>每個查詢 10 筆，合併去重最多 30 筆；另外直接讀公開實習站，最多加 5 筆</span></div>
     <div class="arrow">→</div>
@@ -160,7 +160,7 @@
       <tr><td class="mono">controller</td><td>首頁、Stage 1／2 頁面、<span class="mono">/api/search</span></td></tr>
       <tr><td class="mono">command</td><td>Facade（Singleton）、SearchCommand、RelatedCommand</td></tr>
       <tr><td class="mono">core</td><td>Keyword、Node、Tree、BoManager、<b>ScoreConfig</b></td></tr>
-      <tr><td class="mono">service</td><td>Tavily、建樹、讀網頁、查詢相關度、偏好、過期、非台灣、相關詞</td></tr>
+      <tr><td class="mono">service</td><td>Tavily、建樹、讀網頁、查詢相關度、公司名稱、偏好、過期、非台灣、相關詞</td></tr>
       <tr><td class="mono">config</td><td>每個 IP 每分鐘最多 5 次搜尋</td></tr>
     </table>
     <div style="display:flex;flex-direction:column;gap:14px">
@@ -244,7 +244,7 @@ post-order：先算子節點，再算父節點</div>
     <tr><td>過期</td><td>標題年份早於今年、停止招募、截止日或實習結束日已過、網頁已下架（404）</td><td class="r mono">0.5</td></tr>
     <tr><td>非台灣</td><td>簡體字、對岸／港澳／新加坡地名或網域</td><td class="r mono">0.3</td></tr>
   </table>
-  <p class="small muted" style="margin-top:16px">心得文、相似工作推薦頁、學校實習制度頁的查詢相關度最高只算「提到」。負分改用除的，係數小的一樣往後排。畫面上可以打開「計分細節」看每一筆的算式。</p>
+  <p class="small muted" style="margin-top:16px">心得文、相似工作推薦頁、學校實習制度頁的查詢相關度最高只算「提到」。負分改用除的，係數小的一樣往後排。輸入公司或實驗室名稱時另外加分（第 11 頁）。畫面上可以打開「計分細節」看每一筆的算式。</p>
   <div class="num">7</div>
 </section>
 
@@ -318,12 +318,41 @@ post-order：先算子節點，再算父節點</div>
   <div class="num">10</div>
 </section>
 
-<!-- 11 測試結果 -->
+<!-- 11 問題與優化 3 -->
+<section class="slide">
+  <div class="kicker">設計流程 · 遇到的問題</div>
+  <h1>問題與優化（三）：搜尋公司或實驗室，要先看到它</h1>
+  <div class="formula">rankScore =（treeScore ＋ 官網或徵才頁加分）× 係數</div>
+  <div class="grid2">
+    <table>
+      <tr><th>頁面</th><th class="r">加分</th><th class="r">查詢相關度</th></tr>
+      <tr class="hl"><td>官方網站</td><td class="r mono">+60</td><td class="r mono">1</td></tr>
+      <tr><td>別人刊登的徵才頁</td><td class="r mono">+20</td><td class="r mono">最低 0.6</td></tr>
+      <tr><td>標題有這個名稱</td><td class="r mono">+20</td><td class="r mono">最低 0.3</td></tr>
+      <tr><td>完全沒提到</td><td class="r mono">0</td><td class="r mono">0.01</td></tr>
+    </table>
+    <table>
+      <tr><th>12 個名稱</th><th class="r">官方頁進前 3 名</th><th class="r">前 5 名和單位有關</th></tr>
+      <tr><td>修改前</td><td class="r">2</td><td class="r">38 / 60</td></tr>
+      <tr><td>只多送找官網的查詢</td><td class="r">3</td><td class="r">41 / 60</td></tr>
+      <tr class="hl"><td>再加上計分</td><td class="r">10</td><td class="r">56 / 60</td></tr>
+    </table>
+  </div>
+  <div class="grid3" style="margin-top:22px">
+    <div class="card"><h2>永豐金控</h2><p class="small">官方招募頁 第 15 → 第 1</p></div>
+    <div class="card"><h2>soslab</h2><p class="small">不相關的公司 → 政大實驗室網站第 1；韓國同名公司不算</p></div>
+    <div class="card"><h2>行銷、設計等 18 組</h2><p class="small">名次與分數逐筆不變</p></div>
+  </div>
+  <p class="small muted" style="margin-top:16px">兩個指標由程式計算，不是人工標記的適合度。</p>
+  <div class="num">11</div>
+</section>
+
+<!-- 12 測試結果 -->
 <section class="slide">
   <div class="kicker">測試結果</div>
   <h1>測試與驗收</h1>
   <div class="grid3" style="margin-bottom:20px">
-    <div class="card"><div class="big">198</div><p class="small" style="margin-top:8px">JUnit 測試全部通過。計分、regex、樹、排序、偏好都有測試；不連網路（Mockito 模擬 Tavily、固定的 HTML 檔）</p></div>
+    <div class="card"><div class="big">207</div><p class="small" style="margin-top:8px">JUnit 測試全部通過。計分、regex、樹、排序、偏好都有測試；不連網路（Mockito 模擬 Tavily、固定的 HTML 檔）</p></div>
     <div class="card"><div class="big">0 / 0</div><p class="small" style="margin-top:8px">年資 regex 在 195 句真實職缺句子（中文 100、英文 95）上的漏抓／誤抓</p></div>
     <div class="card"><div class="big">0.49</div><p class="small" style="margin-top:8px">13 組測試查詢的 P@5（前 5 名中適合的比例），Tavily 原始排序是 0.12</p></div>
   </div>
@@ -345,10 +374,10 @@ post-order：先算子節點，再算父節點</div>
       </ul>
     </div>
   </div>
-  <div class="num">11</div>
+  <div class="num">12</div>
 </section>
 
-<!-- 12 畫面 -->
+<!-- 13 畫面 -->
 <section class="slide">
   <div class="kicker">測試結果 · 實際畫面</div>
   <h1>搜尋「Python」：每一筆都看得到為什麼排在這裡</h1>
@@ -361,10 +390,10 @@ post-order：先算子節點，再算父節點</div>
       <div class="card"><h2>樹狀結構</h2><p class="small">展開後看每個子頁面的關鍵字次數與分數</p></div>
     </div>
   </div>
-  <div class="num">12</div>
+  <div class="num">13</div>
 </section>
 
-<!-- 13 LLM 比較：方法 -->
+<!-- 14 LLM 比較：方法 -->
 <section class="slide">
   <div class="kicker">跟 LLM 對比 · 方法</div>
   <h1>同一組查詢，比較四種找實習的方式</h1>
@@ -382,10 +411,10 @@ post-order：先算子節點，再算父節點</div>
     </div>
   </div>
   <p class="small muted" style="margin-top:18px">適合 = 有和查詢相關、現在或即將可申請的實習；不要求 1 年以上經驗；在台灣；不是心得文、課程廣告、懶人包、新聞。年資、偏好、連結有效性用網站本身的規則自動檢查。</p>
-  <div class="num">13</div>
+  <div class="num">14</div>
 </section>
 
-<!-- 14 LLM 比較：結果 -->
+<!-- 15 LLM 比較：結果 -->
 <section class="slide">
   <div class="kicker">跟 LLM 對比 · 結果</div>
   <h1>P@5：前 5 名中適合無經驗學生的比例</h1>
@@ -410,10 +439,10 @@ post-order：先算子節點，再算父節點</div>
       <tr><td>每組查詢耗時</td><td class="r">約 30 秒</td><td class="r">—</td><td class="r">—</td><td class="r">2.4～4.4 分</td></tr>
     </table>
   </div>
-  <div class="num">14</div>
+  <div class="num">15</div>
 </section>
 
-<!-- 15 解讀 -->
+<!-- 16 解讀 -->
 <section class="slide">
   <div class="kicker">跟 LLM 對比 · 解讀</div>
   <h1>本搜尋引擎有效用；LLM 要能上網才有用，而且很慢</h1>
@@ -435,10 +464,10 @@ post-order：先算子節點，再算父節點</div>
       <p class="small">Python、設計在本系統、Tavily、Claude 無搜尋都是 0 分，只有 Claude 有搜尋找得到 → 發現候選裡沒有求職平台職缺、技能寫在條件欄、對岸頁面混入。修正後 Python、設計各有 1 筆。</p>
     </div>
   </div>
-  <div class="num">15</div>
+  <div class="num">16</div>
 </section>
 
-<!-- 16 限制與下一步 -->
+<!-- 17 限制與下一步 -->
 <section class="slide">
   <div class="kicker">限制與下一步</div>
   <h1>還沒解決的事</h1>
@@ -458,16 +487,17 @@ post-order：先算子節點，再算父節點</div>
         <li>設計只有 1 筆適合：開放中的職缺少，實習站目前只涵蓋高雄，可再加其他縣市的公開列表</li>
         <li>PM 的候選職缺不夠：求職平台查詢多要 10 筆反而變差（Tavily 回另一組結果）</li>
         <li>標題沒有地名的國外實習抓不到</li>
+        <li>公司、實驗室的官網要 Tavily 有收錄才找得到（玉山銀行、鼎泰豐的官網沒進前面）</li>
       </ul>
     </div>
   </div>
-  <div class="num">16</div>
+  <div class="num">17</div>
 </section>
 
-<!-- 17 結尾 -->
+<!-- 18 結尾 -->
 <section class="slide cover">
   <div class="title">謝謝<i>.</i></div>
-  <div class="sub">Demo：搜尋「行銷」→ 加上台北＋暑期 → 點相關詞 → 手機開啟</div>
+  <div class="sub">Demo：搜尋「行銷」→ 加上台北＋暑期 → 點相關詞 → 搜尋「永豐金控」→ 手機開啟</div>
   <div class="meta">
     <span class="mono">intern-search.onrender.com</span><br>
     規格書、調整紀錄與評估報告都在 GitHub repo 的 <span class="mono">docs/</span> 與 <span class="mono">eval/</span>
