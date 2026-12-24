@@ -582,10 +582,14 @@ public final class ScoreConfig {
      * 官網的新聞區不算官方徵才頁。2026-12-24「趨勢科技」：2019、2021 年的徵才新聞稿拿到官網加分，排在 2026 年的實習公告前面。
      */
     public static final List<String> NAME_NEWS_PATHS = List.of("news", "newsroom", "press", "press-release", "press-releases", "media");
+    /** 網站名稱是「名稱＋這些詞」時是該單位的徵才網站。 */
+    public static final List<String> NAME_SITE_SUFFIX_WORDS = List.of("人力資源", "人才", "招募", "徵才", "官網", "全球資訊網");
     /** 官網網址有這些段落時是徵才頁（careers.fubon.com、/hr/intern…）；標題有徵才詞也算。 */
     public static final List<String> NAME_JOB_URL_WORDS = List.of(
             "career", "careers", "job", "jobs", "hr", "ehr", "recruit", "recruitment", "campus_recruitment", "intern", "interns",
-            "internship", "internships", "joinus", "join-us", "join_us", "hiring");
+            "internship", "internships", "joinus", "join-us", "join_us", "hiring", "human-resources");
+    /** 平台公司自己的介紹、徵才子網域。 */
+    public static final List<String> NAME_COMPANY_SUBDOMAINS = List.of("about", "career", "careers", "jobs", "hr", "recruit");
     /** 求職平台、社群、新聞、百科：不會是官方網站。 */
     public static final List<String> NAME_THIRD_PARTY_HOSTS = List.of(
             "104.com.tw", "1111.com.tw", "518.com.tw", "yourator.co", "cakeresume.com", "cake.me", "linkedin.com",

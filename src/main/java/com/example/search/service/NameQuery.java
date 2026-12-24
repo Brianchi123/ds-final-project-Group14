@@ -7,6 +7,7 @@ import com.example.search.core.ScoreConfig;
 import com.example.search.core.TextNormalizer;
 import com.example.search.core.Tree;
 import com.example.search.core.UrlNormalizer;
+import com.example.search.model.SearchResult;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -141,13 +142,33 @@ public final class NameQuery {
         return out;
     }
 
+    /**
+     * 把看得出是官網的搜尋結果移到最前面，其他維持原本的順序。官網常在「徵才 官網」查詢的第 6～9 筆
+     * （資誠、勤業眾信、緯創），只取前 {@link ScoreConfig#NAME_QUERY_RESULTS} 筆時會被切掉。
+     */
+    public List<SearchResult> officialFirst(List<SearchResult> results) {
+        List<SearchResult> out = new ArrayList<>(results.stream().filter(this::isOfficial).toList());
+        for (SearchResult r : results) if (!out.contains(r)) out.add(r);
+        return out;
+    }
+
+    private boolean isOfficial(SearchResult r) {
+        Node n = new Node(r.url(), 0);
+        n.setContent(r.title(), "", r.rawContent());
+        String text = TextNormalizer.normalize(r.title() + "\n" + r.content() + "\n" + r.rawContent());
+        return kind(n, text, isKorean(text)) == Tree.NamePage.OFFICIAL;
+    }
+
+    private static boolean isKorean(String text) {
+        return HANGUL.matcher(text).results().limit(ScoreConfig.NAME_FOREIGN_MIN_CHARS).count() >= ScoreConfig.NAME_FOREIGN_MIN_CHARS;
+    }
+
     /** 判斷這一頁和該單位的關係，寫進 tree。等級見 {@link ScoreConfig#nameFactor}。 */
     public void apply(Tree tree, String snippet, int nameLevel, int fieldLevel) {
         Node root = tree.getRoot();
         String text = TextNormalizer.normalize(root.getTitle() + "\n" + root.getHeadText() + "\n" + root.getBodyText()
                 + "\n" + (snippet == null ? "" : snippet));
-        boolean korean = HANGUL.matcher(text).results().limit(ScoreConfig.NAME_FOREIGN_MIN_CHARS).count()
-                >= ScoreConfig.NAME_FOREIGN_MIN_CHARS;
+        boolean korean = isKorean(text);
         if (korean) tree.setNonTaiwan(true);
         tree.setNamePage(kind(root, text, korean));
         tree.setNameLevels(nameLevel, fieldLevel);
@@ -171,7 +192,9 @@ public final class NameQuery {
     private Tree.NamePage kind(Node root, String text, boolean korean) {
         if (korean) return Tree.NamePage.NONE;
         String host = UrlNormalizer.host(root.getUrl()).toLowerCase(Locale.ROOT);
-        boolean thirdParty = QueryRelevance.hostIn(root.getUrl(), ScoreConfig.NAME_THIRD_PARTY_HOSTS);
+        // 查的就是這個平台時，它的公司介紹、徵才子網域是官網（about.dcard.tw），論壇本身（www.dcard.tw）不是
+        boolean thirdParty = QueryRelevance.hostIn(root.getUrl(), ScoreConfig.NAME_THIRD_PARTY_HOSTS)
+                && !(hostHas(host, hostTokens) && ScoreConfig.NAME_COMPANY_SUBDOMAINS.contains(host.split("\\.")[0]));
         boolean news = isNewsUrl(root.getUrl());
         if (!thirdParty && !news) {
             // 同名的國外單位很多（soslab 有韓國公司、miulab 有杭州公司），所以要有台灣的證據
@@ -182,8 +205,12 @@ public final class NameQuery {
         boolean school = host.endsWith(".edu.tw");
         // 知道官網網域時只認網域：「長榮航空/飛行機師招募」在民航協會網站、「KKday Jobs & Careers」在 jobera.com
         boolean knownSite = !aliasHosts.isEmpty() || !hostTokens.isEmpty();
+        if (!knownSite && !thirdParty && !school && !news && isSiteName(root.getTitle())) return Tree.NamePage.OFFICIAL;
+        // 查的就是這個平台時，標題最後的「| Dcard」是網站名稱，論壇文章和這家公司無關
+        String title = thirdParty && hostHas(host, hostTokens)
+                ? QueryRelevance.pageName(TextNormalizer.normalize(root.getTitle())) : root.getTitle();
         boolean inTitle = false;
-        for (String seg : QueryRelevance.TITLE_SEPARATOR.split(root.getTitle())) {
+        for (String seg : QueryRelevance.TITLE_SEPARATOR.split(title)) {
             String s = TextNormalizer.normalize(seg).strip();
             if (matcher.find(s).isEmpty()) continue;
             inTitle = true;
@@ -195,7 +222,20 @@ public final class NameQuery {
         }
         if (!inTitle) return Tree.NamePage.NONE;
         // 「玉山銀行｜徵才中－104人力銀行」：名稱和徵才詞在不同段
-        return JOB.find(TextNormalizer.normalize(root.getTitle())).isEmpty() ? Tree.NamePage.TITLE : Tree.NamePage.JOBS;
+        return JOB.find(TextNormalizer.normalize(title)).isEmpty() ? Tree.NamePage.TITLE : Tree.NamePage.JOBS;
+    }
+
+    /**
+     * 標題最後一段是網站名稱，而且就是這個單位：「加入王品 - 王品集團」「徵才公告｜moda — 數位發展部 Ministry of…」。
+     * 名稱後面只能是英文，或徵才網站的名稱（「統一企業人力資源網」）；「信義房屋房訊知識」是旗下的房市新聞站，不算。
+     */
+    private boolean isSiteName(String title) {
+        String[] segs = QueryRelevance.TITLE_SEPARATOR.split(TextNormalizer.normalize(title));
+        if (segs.length < 2) return false;
+        String last = segs[segs.length - 1].strip();
+        return terms.stream().map(TextNormalizer::normalize).filter(last::startsWith).map(t -> last.substring(t.length()))
+                .anyMatch(rest -> rest.chars().allMatch(c -> c < 0x80)
+                        || ScoreConfig.NAME_SITE_SUFFIX_WORDS.stream().anyMatch(rest::contains));
     }
 
     /**

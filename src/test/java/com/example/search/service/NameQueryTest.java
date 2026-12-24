@@ -2,6 +2,7 @@ package com.example.search.service;
 
 import com.example.search.core.ScoreConfig;
 import com.example.search.core.Tree;
+import com.example.search.model.SearchResult;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -182,5 +183,31 @@ class NameQueryTest {
         NameQuery.limitOfficialPages(all);
         assertEquals(Tree.NamePage.OFFICIAL, jobs.getNamePage());
         assertEquals(1, all.stream().filter(t -> t != jobs && t.getNamePage() == Tree.NamePage.OFFICIAL).count());
+    }
+
+    @Test
+    void siteNameInTheTitleIsOfficial() {
+        assertEquals(Tree.NamePage.OFFICIAL, kind("王品集團", "https://www.wowprime.com/zh-tw/human-resources/join-us", "加入王品 - 王品集團", ""));
+        assertEquals(Tree.NamePage.OFFICIAL, kind("數位發展部", "https://moda.gov.tw", "moda — 數位發展部 Ministry of Digital Affairs", ""));
+        // 旗下的新聞站、求職平台、學校網站不算
+        assertNotEquals(Tree.NamePage.OFFICIAL, kind("信義房屋", "https://www.sinyinews.com.tw/searchlist", "實習生 - 信義房屋房訊知識", ""));
+        assertNotEquals(Tree.NamePage.OFFICIAL, kind("王品集團", "https://tw.linkedin.com/jobs/1", "儲備幹部 - 王品集團", ""));
+        assertNotEquals(Tree.NamePage.OFFICIAL, kind("王品集團", "https://a.edu.tw/x", "校外實習 - 王品集團", ""));
+    }
+
+    @Test
+    void platformCompanyOwnSiteIsOfficialButItsForumIsNot() {
+        assertEquals(Tree.NamePage.OFFICIAL, kind("Dcard", "https://about.dcard.tw/career", "徵才介紹｜Dcard 公司官網", ""));
+        assertEquals(Tree.NamePage.NONE, kind("Dcard", "https://www.dcard.tw/f/intern/p/1", "【實習】某公司徵實習生 - 實習 forum | Dcard", ""));
+        assertEquals(Tree.NamePage.JOBS, kind("Dcard", "https://www.dcard.tw/f/job/p/2", "Dcard 徵才 - 工作 forum | Dcard", ""));
+    }
+
+    @Test
+    void officialResultsMoveToTheFront() {
+        SearchResult news = new SearchResult("緯創擴大徵才 - 新聞", "https://www.example.com/1", "", "", 0.9, 1);
+        SearchResult board = new SearchResult("緯創資通｜104人力銀行", "https://www.104.com.tw/company/1", "", "", 0.8, 2);
+        SearchResult official = new SearchResult("地區", "https://jobs.wistron.com/career/zh-tw", "緯創資通", "", 0.1, 9);
+        assertEquals(List.of(official, news, board),
+                NameQuery.of("緯創").orElseThrow().officialFirst(List.of(news, board, official)));
     }
 }
