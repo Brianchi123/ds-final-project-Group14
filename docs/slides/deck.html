@@ -131,7 +131,7 @@
   <div class="flow" style="margin-bottom:16px">
     <div class="step"><span class="cls">QueryExpander</span><b>擴展查詢</b><span>一次輸入產生 3～5 個查詢：中文、英文、偏好、求職平台</span></div>
     <div class="arrow">→</div>
-    <div class="step"><span class="cls">TavilySearchService</span><b>找候選網址</b><span>每個查詢 10 筆，合併去重最多 30 筆；快取 7 天</span></div>
+    <div class="step"><span class="cls">TavilySearchService</span><b>找候選網址</b><span>每個查詢 10 筆，合併去重最多 30 筆；另外直接讀公開實習站，最多加 5 筆</span></div>
     <div class="arrow">→</div>
     <div class="step ours"><span class="cls">TreeBuilder · HTMLHandler</span><b>網站建成樹</b><span>Jsoup 讀網頁、擷取子連結，深度 2；平行讀取、有 timeout</span></div>
     <div class="arrow">→</div>
@@ -241,7 +241,7 @@ post-order：先算子節點，再算父節點</div>
     <tr><td>查詢相關度</td><td>點進去的頁面有「職缺行」（同一行有查詢詞＋實習，40 字內）／只有子頁有／只提到／沒提到</td><td class="r mono">1 / 0.6 / 0.15 / 0.1</td></tr>
     <tr><td>偏好</td><td>地區、期別各自：符合／衝突／沒寫或鄰近縣市</td><td class="r mono">1.2 / 0.6 / 1</td></tr>
     <tr><td>可信度</td><td>網頁讀不到，只能依 Tavily 摘要判斷</td><td class="r mono">0.6</td></tr>
-    <tr><td>過期</td><td>標題年份早於今年（含民國年、學年）</td><td class="r mono">0.5</td></tr>
+    <tr><td>過期</td><td>標題年份早於今年、停止招募、截止日或實習結束日已過、網頁已下架（404）</td><td class="r mono">0.5</td></tr>
     <tr><td>非台灣</td><td>簡體字、對岸／港澳／新加坡地名或網域</td><td class="r mono">0.3</td></tr>
   </table>
   <p class="small muted" style="margin-top:16px">心得文、相似工作推薦頁、學校實習制度頁的查詢相關度最高只算「提到」。負分改用除的，係數小的一樣往後排。畫面上可以打開「計分細節」看每一筆的算式。</p>
@@ -312,8 +312,8 @@ post-order：先算子節點，再算父節點</div>
     <div>看網址（/blog/、/articles/、medium.com）；網站名稱裡的「徵才」不算招募</div>
     <div class="res">18 組查詢 15 篇文章降級，和碩等職缺遞補；P@5 → 0.45</div>
     <div><b>已截止、國外、系所說明頁在前面</b><br>設計前 5 名 0 筆；美國實習沒被標記</div>
-    <div>讀內文的「停止招募」與截止日；系所頁降級；加美日等地名</div>
-    <div class="res">每改一項重跑 18 組，沒有一組變差</div>
+    <div>讀內文的「停止招募」、截止日，404 算過期；系所頁降級；加國外地名；直接讀大港青年實習站</div>
+    <div class="res">設計 0 → 1；P@5 → 0.49；每改一項重跑 18 組，沒有一組變差</div>
   </div>
   <div class="num">10</div>
 </section>
@@ -323,9 +323,9 @@ post-order：先算子節點，再算父節點</div>
   <div class="kicker">測試結果</div>
   <h1>測試與驗收</h1>
   <div class="grid3" style="margin-bottom:20px">
-    <div class="card"><div class="big">190</div><p class="small" style="margin-top:8px">JUnit 測試全部通過。計分、regex、樹、排序、偏好都有測試；不連網路（Mockito 模擬 Tavily、固定的 HTML 檔）</p></div>
+    <div class="card"><div class="big">198</div><p class="small" style="margin-top:8px">JUnit 測試全部通過。計分、regex、樹、排序、偏好都有測試；不連網路（Mockito 模擬 Tavily、固定的 HTML 檔）</p></div>
     <div class="card"><div class="big">0 / 0</div><p class="small" style="margin-top:8px">年資 regex 在 195 句真實職缺句子（中文 100、英文 95）上的漏抓／誤抓</p></div>
-    <div class="card"><div class="big">0.45</div><p class="small" style="margin-top:8px">13 組測試查詢的 P@5（前 5 名中適合的比例），Tavily 原始排序是 0.12</p></div>
+    <div class="card"><div class="big">0.49</div><p class="small" style="margin-top:8px">13 組測試查詢的 P@5（前 5 名中適合的比例），Tavily 原始排序是 0.12</p></div>
   </div>
   <div class="grid2">
     <div class="card">
@@ -393,13 +393,13 @@ post-order：先算子節點，再算父節點</div>
     <div>
       <div class="bars">
         <div class="bar-row"><div class="lab">Claude（有搜尋）</div><div class="bar-track"><div class="bar" style="width:91.7%"></div><div class="bar-val" style="left:calc(91.7% + 8px)">0.55</div></div></div>
-        <div class="bar-row"><div class="lab"><b>本系統（修正後）</b></div><div class="bar-track"><div class="bar ours after" style="width:75%"></div><div class="bar-val" style="left:calc(75% + 8px)">0.45</div></div></div>
+        <div class="bar-row"><div class="lab"><b>本系統（修正後）</b></div><div class="bar-track"><div class="bar ours after" style="width:82%"></div><div class="bar-val" style="left:calc(82% + 8px)">0.49</div></div></div>
         <div class="bar-row"><div class="lab"><b>本系統</b></div><div class="bar-track"><div class="bar ours" style="width:46.7%"></div><div class="bar-val" style="left:calc(46.7% + 8px)">0.28</div></div></div>
         <div class="bar-row"><div class="lab">Tavily 原始排序</div><div class="bar-track"><div class="bar" style="width:20%"></div><div class="bar-val" style="left:calc(20% + 8px)">0.12</div></div></div>
         <div class="bar-row"><div class="lab">Claude（無搜尋）</div><div class="bar-track"><div class="bar" style="width:8.3%"></div><div class="bar-val" style="left:calc(8.3% + 8px)">0.05</div></div></div>
       </div>
       <div class="axis" style="margin-top:8px"><div></div><div class="ticks"><span style="left:0">0</span><span style="left:33.3%">0.2</span><span style="left:66.7%">0.4</span><span style="left:100%">0.6</span></div></div>
-      <p class="small muted" style="margin-top:14px">13 組查詢平均。「修正後」是依這次評估修正 Python、文章頁等問題後重跑，新進前 5 名的網址用同樣標準標記（12/23 這輪為非盲測）。</p>
+      <p class="small muted" style="margin-top:14px">13 組查詢平均。「修正後」是依這次評估修正 Python、文章頁、設計等問題後重跑，候選也多了求職平台與實習站；新進前 5 名的網址用同樣標準標記（12/23、12/24 為非盲測）。</p>
     </div>
     <table style="white-space:nowrap">
       <tr><th>指標</th><th class="r">本系統</th><th class="r">Tavily</th><th class="r">Claude<br>無搜尋</th><th class="r">Claude<br>有搜尋</th></tr>
@@ -420,7 +420,7 @@ post-order：先算子節點，再算父節點</div>
   <div class="grid2">
     <div class="card">
       <h2>本系統 vs Tavily：同一批候選，排序好 2.3 倍</h2>
-      <p class="small">兩者的候選網址完全相同，差別只在排序。P@5 0.12 → 0.28，修正後 0.45。行銷、marketing、行銷＋台北＋暑期三組，本系統（3 筆）贏過 Claude 有搜尋（1～2 筆）。</p>
+      <p class="small">評估時兩者的候選網址完全相同，差別只在排序：P@5 0.12 → 0.28。修正後 0.49，但候選來源也增加了。行銷、marketing、行銷＋台北＋暑期三組，本系統（3 筆）贏過 Claude 有搜尋（1～2 筆）。</p>
     </div>
     <div class="card">
       <h2>Claude 無搜尋：只會給首頁</h2>
@@ -432,7 +432,7 @@ post-order：先算子節點，再算父節點</div>
     </div>
     <div class="card">
       <h2>評估反過來幫我們找到問題</h2>
-      <p class="small">Python、設計在本系統、Tavily、Claude 無搜尋都是 0 分，只有 Claude 有搜尋找得到 → 發現候選裡沒有求職平台職缺、技能寫在條件欄、對岸頁面混入。修正後 Python 0 → 2。</p>
+      <p class="small">Python、設計在本系統、Tavily、Claude 無搜尋都是 0 分，只有 Claude 有搜尋找得到 → 發現候選裡沒有求職平台職缺、技能寫在條件欄、對岸頁面混入。修正後 Python、設計各有 1 筆。</p>
     </div>
   </div>
   <div class="num">15</div>
@@ -455,7 +455,7 @@ post-order：先算子節點，再算父節點</div>
     <div class="card">
       <h2>系統的下一步</h2>
       <ul class="small">
-        <li>設計仍是 0：TDRI 歷年暑期已標過期 ×0.5，分數仍高，可再調過期係數</li>
+        <li>設計只有 1 筆適合：開放中的職缺少，實習站目前只涵蓋高雄，可再加其他縣市的公開列表</li>
         <li>PM 的候選職缺不夠：求職平台查詢多要 10 筆反而變差（Tavily 回另一組結果）</li>
         <li>標題沒有地名的國外實習抓不到</li>
       </ul>
