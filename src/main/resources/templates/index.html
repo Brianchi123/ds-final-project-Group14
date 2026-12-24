@@ -255,6 +255,7 @@ function renderRelated(terms) {
 }
 
 function move(r) {
+    if (!r.tavilyRank) return '';   // 直接讀取的實習站，沒有 Tavily 名次
     const title = `Tavily 原始名次 #${r.tavilyRank} → 本系統 #${r.rank}`;
     if (r.round) return `<span class="chip move d-only" title="${title}（延伸查詢）">Tavily #${r.tavilyRank}</span>`;
     const d = r.tavilyRank - r.rank;

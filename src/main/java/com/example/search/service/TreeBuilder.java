@@ -44,8 +44,15 @@ public class TreeBuilder {
      * @param fallbackTitle  備用標題（Tavily 的 title）
      * @param fallbackText   備用內文；null 或空白時表示沒有備用內容（Stage 1、2）
      * @param fallbackSource 備用內容的來源，例如 "Tavily raw_content"
+     * @param keepTitle      讀取成功時也用 fallbackTitle 當標題（§5.4 實習站的每個職缺頁 &lt;title&gt; 都是網站名稱）
+     * @param maxDepth       這棵樹最多展開到第幾層（一般是 {@link ScoreConfig#MAX_DEPTH}）
      */
-    public record Seed(String url, String fallbackTitle, String fallbackText, String fallbackSource) {
+    public record Seed(String url, String fallbackTitle, String fallbackText, String fallbackSource, boolean keepTitle,
+                       int maxDepth) {
+        public Seed(String url, String fallbackTitle, String fallbackText, String fallbackSource) {
+            this(url, fallbackTitle, fallbackText, fallbackSource, false, ScoreConfig.MAX_DEPTH);
+        }
+
         public static Seed of(String url) {
             return new Seed(url, null, null, null);
         }
@@ -55,7 +62,7 @@ public class TreeBuilder {
         }
     }
 
-    private record Job(int treeIndex, Tree tree, Node node, Seed seed) {
+    private record Job(int treeIndex, Tree tree, Node node, Seed seed, int maxDepth) {
     }
 
     /** 超過時限、沒讀完的頁面的失敗原因。 */
@@ -80,7 +87,7 @@ public class TreeBuilder {
         for (int i = 0; i < seeds.size(); i++) {
             Tree t = new Tree(seeds.get(i).url());
             trees.add(t);
-            level.add(new Job(i, t, t.getRoot(), seeds.get(i)));
+            level.add(new Job(i, t, t.getRoot(), seeds.get(i), seeds.get(i).maxDepth()));
         }
 
         java.util.Set<String> blocked = new java.util.HashSet<>();
@@ -122,7 +129,8 @@ public class TreeBuilder {
             try {
                 long remaining = Math.max(0, deadline - System.currentTimeMillis());
                 PageContent page = f.get(remaining, TimeUnit.MILLISECONDS);
-                node.setContent(page.title(), page.headText(), page.bodyText());
+                boolean keep = node.getDepth() == 0 && j.seed() != null && j.seed().keepTitle();
+                node.setContent(keep ? j.seed().fallbackTitle() : page.title(), page.headText(), page.bodyText());
                 pages.put(node, page);
                 if (node.getDepth() == 0) j.tree().visit(page.finalUrl());   // 轉址後的網址也算 visited
             } catch (TimeoutException | CancellationException e) {
@@ -156,13 +164,13 @@ public class TreeBuilder {
         List<Job> next = new ArrayList<>();
         for (Job j : level) {
             PageContent page = pages.get(j.node());
-            if (page == null) continue;
+            if (page == null || childDepth > j.maxDepth()) continue;
             for (String link : HTMLHandler.getSubLinks(page, j.tree().getVisited(), ScoreConfig.MAX_CHILDREN,
                     url -> blocked.contains(blockKey(url)))) {
                 if (!j.tree().visit(link)) continue;
                 Node child = new Node(link, childDepth);
                 j.node().addChild(child);
-                next.add(new Job(j.treeIndex(), j.tree(), child, null));
+                next.add(new Job(j.treeIndex(), j.tree(), child, null, j.maxDepth()));
             }
         }
         return next;

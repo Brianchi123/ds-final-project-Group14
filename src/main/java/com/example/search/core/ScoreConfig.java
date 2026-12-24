@@ -170,6 +170,38 @@ public final class ScoreConfig {
      */
     public static final List<String> PLATFORM_QUERY_HOSTS = List.of("yourator.co", "cake.me");
 
+    /**
+     * §6.12 網頁回這些狀態碼代表已下架，算可能已過期。403、429、逾時不算：網站擋程式，職缺可能還在。
+     * 2026-12-24：18 組查詢前 10 名讀不到的 57 頁中有 11 頁是 404／410（LinkedIn、Cake、iAgora 已關閉的職缺）。
+     */
+    public static final List<Integer> GONE_STATUS = List.of(404, 410);
+
+    /**
+     * §5.4 直接讀取的實習站：Tavily 沒有索引到職缺頁，但公開列出職缺、程式讀得到的網站。
+     * 2026-12-24：「設計」試了 5 種 Tavily 查詢，帶回的多是已下架的職缺；大港青年實習站（高雄市政府青年局）
+     * 有開放中的平面設計實習。
+     */
+    public static final String INTERN_SITE_NAME = "大港青年實習站";
+    /** 職缺列表：主題 1 設計、2 行銷管理、3 財會、5 軟體科技（4 餐旅、6 高科技製造、7 新興產業和我們的領域無關）。 */
+    public static final List<String> INTERN_SITE_LISTS = List.of(1, 2, 3, 5).stream()
+            // 每頁 100 筆時軟體科技列表常超過 FETCH_TIMEOUT_MS；50 筆已涵蓋前三個主題的全部職缺
+            .map(n -> "https://youth.kcg.gov.tw/intern/InternshipJobOpportunityList.aspx?n=230&subject=" + n
+                    + "&page=1&pagesize=50").toList();
+    /** 列表頁裡的一列職缺，以及列裡的職缺連結（title 屬性是職稱）、公司、地區、待遇。 */
+    public static final String INTERN_SITE_ROW = "tr:has(a[href*=InternshipJobOpportunity.aspx])";
+    public static final String INTERN_SITE_LINK = "a[href*=InternshipJobOpportunity.aspx]";
+    public static final String INTERN_SITE_COMPANY = "i";
+    public static final List<String> INTERN_SITE_DETAILS = List.of("td[data-title=工作區域]", "td[data-title=工作待遇]");
+    /** 每次查詢最多加入幾筆，不讓單一網站佔滿結果。 */
+    public static final int INTERN_SITE_MAX_POSTINGS = 5;
+    /** 讀列表頁的總時限；和 Tavily 查詢同時進行。 */
+    public static final long INTERN_SITE_DEADLINE_MS = 10_000;
+    /**
+     * 實習站的職缺頁不展開子連結：職缺內容都在同一頁，子連結是站內選單與別家的職缺；而且同一網站每秒只能讀一頁，
+     * 5 筆職缺的子頁會佔住執行緒。2026-12-24 空快取搜尋「設計」：展開兩層時只讀到 107 頁（沒有實習站時 310 頁）。
+     */
+    public static final int INTERN_SITE_MAX_DEPTH = 0;
+
     /** §5.2：每個查詢向 Tavily 要幾筆結果。 */
     /**
      * 2026-12-23 試過 Q5 要 20 筆：Tavily 回的不是原本 10 筆再多 10 筆，而是另一組結果，原本前 10 筆的好職缺
@@ -336,6 +368,12 @@ public final class ScoreConfig {
      */
     public static final List<String> DEADLINE_WORDS = List.of("截止", "deadline", "until", "收件", "報名", "apply by");
     public static final int DEADLINE_WINDOW_CHARS = 20;
+
+    /**
+     * §6.12 實習結束日（民國年-月-日）早於今天時算已過期。大港青年實習站的職缺頁沒有截止日，但有這個欄位：
+     * 2026-12-24「產品設計實習生」仍在列表上，實習結束時間是 115-09-30。
+     */
+    public static final String INTERN_END_PATTERN = "實習結束時間:?\\s*(\\d{3})-(\\d{1,2})-(\\d{1,2})";
 
     /**
      * §6.11 付費實習方案（海外實習仲介）：root 網域是這些時，查詢相關度最高只算「提到」。

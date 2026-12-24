@@ -1,5 +1,6 @@
 package com.example.search.command;
 
+import com.example.search.service.InternSiteServiceTest;
 import com.example.search.core.ScoreConfig;
 import com.example.search.model.Period;
 import com.example.search.model.Region;
@@ -37,6 +38,7 @@ class SearchCommandTest {
     /** 依網址回傳固定 HTML；沒有登記的網址丟出 403。 */
     static class FakeHandler extends HTMLHandler {
         final Map<String, String> pages = new HashMap<>();
+        final Map<String, Integer> status = new HashMap<>();
 
         FakeHandler page(String url, String title, String body) {
             pages.put(url, "<html><head><title>" + title + "</title></head><body><p>" + body + " "
@@ -47,13 +49,13 @@ class SearchCommandTest {
         @Override
         public PageContent fetch(String url) throws IOException {
             String html = pages.get(url);
-            if (html == null) throw new org.jsoup.HttpStatusException("forbidden", 403, url);
+            if (html == null) throw new org.jsoup.HttpStatusException("x", status.getOrDefault(url, 403), url);
             return HTMLHandler.extract(url, Jsoup.parse(html, url));
         }
     }
 
     private static SearchResult r(String url, String title, String content, String raw) {
-        return new SearchResult(title, url, content, raw, 0.5, 0);
+        return new SearchResult(title, url, content, raw, 0.5, 1);   // Tavily 名次從 1 開始
     }
 
     @Test
@@ -83,6 +85,40 @@ class SearchCommandTest {
         // 名額不夠時先捨棄文章頁
         assertEquals(List.of("https://www.yourator.co/companies/x/jobs/1", "https://www.cake.me/companies/y/jobs/pm-intern"),
                 SearchCommand.merge(List.of(q1, q2), 2).stream().map(SearchResult::url).toList());
+    }
+
+    @Test
+    void addsInternSitePostingsAfterTavilyCandidates() {
+        TavilySearchService tavily = mock(TavilySearchService.class);
+        when(tavily.search(anyString())).thenReturn(List.of(r("https://a.com/x", "設計公司", "", "")));
+        String job = "https://youth.kcg.gov.tw/intern/InternshipJobOpportunity.aspx?n=230&sn=A1";
+        FakeHandler h = new FakeHandler().page("https://a.com/x", "設計公司", "關於我們")
+                .page(job, "大港青年實習站-高雄好職", "工作內容 協助海報設計 高雄市大寮區"
+                        + "<a href='https://youth.kcg.gov.tw/intern/Other.aspx'>其他實習職缺</a>");
+        for (String list : ScoreConfig.INTERN_SITE_LISTS) h.pages.put(list, InternSiteServiceTest.LIST);
+
+        SearchResponse res = new SearchCommand(tavily, h, 10_000).execute(SearchRequest.of("設計"));
+        TreeResult first = res.results().get(0);
+        assertEquals(job, first.url());
+        assertEquals("平面設計實習生（舊振南食品股份有限公司）", first.title());   // 不用網站名稱當標題
+        assertEquals(0, first.tavilyRank());
+        assertTrue(first.root().children().isEmpty());   // 不展開子連結（INTERN_SITE_MAX_DEPTH）
+        assertEquals(1, res.results().get(1).tavilyRank());   // Tavily 的名次不受影響
+        assertTrue(res.meta().failedQueries().isEmpty());
+    }
+
+    @Test
+    void gonePagesAreMarkedExpired() {
+        TavilySearchService tavily = mock(TavilySearchService.class);
+        when(tavily.search(anyString())).thenReturn(List.of(
+                r("https://a.com/gone", "行銷實習生", "行銷實習生 招募", ""),
+                r("https://b.com/blocked", "行銷實習生二", "行銷實習生 招募", "")));
+        FakeHandler h = new FakeHandler();
+        h.status.put("https://a.com/gone", 404);
+
+        for (TreeResult t : new SearchCommand(tavily, h, 10_000).execute(SearchRequest.of("行銷")).results()) {
+            assertEquals(t.url().endsWith("gone") ? "網頁已下架" : null, t.expiredNote());   // 403 不算
+        }
     }
 
     @Test
@@ -171,7 +207,8 @@ class SearchCommandTest {
         doReturn(List.of(r("https://a.com", "實習", "實習", ""))).when(tavily).search("行銷 實習");
         SearchResponse res = new SearchCommand(tavily, new FakeHandler(), 10_000).execute(SearchRequest.of("行銷"));
         assertEquals(1, res.results().size());
-        assertEquals(List.of("行銷 實習生 招募", "marketing internship Taiwan"), res.meta().failedQueries());
+        assertEquals(List.of("行銷 實習生 招募", "marketing internship Taiwan", ScoreConfig.INTERN_SITE_NAME),
+                res.meta().failedQueries());
         assertEquals("未提到「行銷」（網頁讀不到，依搜尋摘要）", res.results().get(0).queryTag());
     }
 

@@ -270,6 +270,12 @@ public class QueryRelevance {
         return true;
     }
 
+    /** 職稱同時有查詢詞與實習詞（§5.4 從實習站的列表挑職缺）。只有職稱，所以技能詞也要直接寫在職稱裡。 */
+    boolean isPostingTitle(String job) {
+        String t = TextNormalizer.normalize(job).strip();
+        return !POSTING.find(t).isEmpty() && matchers.stream().allMatch(m -> hit(m, t));
+    }
+
     /** 技能詞：頁面有實習職缺行（任何職稱）、內文有這個技能就算；其他詞要在同一行。 */
     private static boolean posting(DictionaryMatcher m, boolean skill, Node n) {
         if (!skill) return hasPostingLine(m, n);

@@ -166,8 +166,8 @@ Rank  Score  URL
 瀏覽器 ─(GET /?q=… 或 /api/search)→ SearchController / ApiController → Facade.distribute(signal, SearchRequest)
    → SearchCommand
        1. QueryExpander.expand(request)        產生 3～5 個查詢
-       2. TavilySearchService.search(q)        每個查詢取 10 筆（有快取）
-       3. 依正規化網址用 LinkedHashSet 去重      最多 30 筆，記下 Tavily 原始名次
+       2. TavilySearchService.search(q)        每個查詢取 10 筆（有快取）；同時 InternSiteService 讀實習站列表（§5.4）
+       3. 依正規化網址用 LinkedHashSet 去重      最多 30 筆，記下 Tavily 原始名次；實習站職缺接在後面
        4. ExecutorService：每筆結果建一棵 Tree  讀 HTML、建子節點、計分
        5. PreferenceMatcher 計算 prefLevel 與偏好係數
        6. BoManager.rank()                     §6.10
@@ -237,6 +237,17 @@ Rank  Score  URL
 - 心得文與文章頁（只看 Tavily 的標題與網址就判斷得出來的，§6.11 前兩條）排在所有其他結果後面，名額不夠時先捨棄。2026-12-23：「PM」第 5～9 名是文章，Q5 的職缺被它們擠出 30 筆候選；改完後 13 組評估查詢的 P@5 0.431 → 0.446（「行銷＋台北＋暑期」的 Cake 社群行銷實習生回到第 2 名）；「PM」前 5 名仍只有 1 筆適合，候選裡的 PM 職缺本來就少。
 - 曾試過 Q5 要 20 筆（2026-12-23，13 credits）：Tavily 回的不是原本 10 筆再多 10 筆，而是另一組結果，原本前 10 筆的好職缺（Cake 社群行銷實習生、SWAG 行政工讀生）不見了；輪流取時 Q5 也只有前 6～8 筆進得了候選。P@5 0.446 → 0.338，維持 10 筆。
 - 部分查詢失敗（API 錯誤而且沒有快取）時，用其他查詢的結果繼續，`meta.failedQueries` 列出失敗的查詢；全部失敗才回 503（§11）。
+
+### 5.4 直接讀取的實習站（InternSiteService）
+
+2026-12-24 加入。「設計」的候選幾乎都是已下架或停止招募的職缺，試了 7 次 Tavily 查詢也找不到開放中的，所以另外讀一個公開的職缺列表：**大港青年實習站**（高雄市政府青年局，youth.kcg.gov.tw）。
+
+- 用 Jsoup 讀 4 個主題的列表（設計、行銷管理、財會、軟體科技，每頁 50 筆），挑出職稱同時有查詢詞與實習詞的職缺，最多 `INTERN_SITE_MAX_POSTINGS`（5）筆。每次查詢都做，不扣 Tavily credit。
+- 接在 Tavily 的 30 筆候選後面，不佔它的名額；網址重複的不加。`tavilyRank` 是 0，表示不是 Tavily 找到的，畫面不顯示 Tavily 名次。
+- 計分、排序、偏好、過期判斷和其他結果完全相同，沒有加分。只有高雄的職缺，選其他地區時由地區偏好係數降低（§6.8）。
+- 標題用列表上的「職稱（公司）」，因為每個職缺頁的 `<title>` 都是網站名稱。
+- 職缺頁不展開子連結（`INTERN_SITE_MAX_DEPTH` = 0）：內容都在同一頁，而且同一網站每秒只能讀一頁，5 筆職缺的子頁會佔住執行緒。空快取搜尋「設計」，展開兩層時只讀到 107 頁，不展開時 241 頁，沒有實習站時 310 頁。
+- 和 Tavily 查詢同時進行，最多等 `INTERN_SITE_DEADLINE_MS`（10 秒）。逾時或有列表讀不到時，用已經讀到的列表繼續；沒讀完的在背景讀完存進快取。
 
 ---
 
@@ -417,7 +428,7 @@ Comparator<Tree> RANKING = Comparator.comparingDouble(Tree::getRankScore).revers
   - 「資料分析」→ 資料分析、數據分析、data analysis、data analytics、data analyst
   - 「軟體工程」「software engineering」→ 軟體工程、software engineering、software engineer、軟體開發、software development（2026-12-17「台積電 軟體工程」：職缺寫 Software Engineer）
   - 2026-12-17 實測新領域後補上：「人資」→ 人資、人力資源、hr、human resources；「會計」→ 會計、accounting、審計、audit；「業務」→ 業務、sales、business development；「法務」→ 法務、legal、法律、lawyer、律師、法遵（「People Team Intern 人力資源實習生」「Trainee Lawyer Intern」原本只算「提到」或「沒提到」）
-- **排除詞**（`FieldDictionary.excludedTerms`）：包含查詢詞、但意思不同的長詞，長詞優先比對掉後不算。「行政」排除行政院、行政區、行政法人（「【111年實習】行政院環境保護署」不是行政工作）。
+- **排除詞**（`FieldDictionary.excludedTerms`）：包含查詢詞、但意思不同的長詞，長詞優先比對掉後不算。「行政」排除行政院、行政區、行政法人（「【111年實習】行政院環境保護署」不是行政工作）。「設計」「design」排除硬體、晶片、程式的設計（IC 設計、電路設計、機構設計、程式設計、system design、physical design、design verification…）；直接查「IC 設計」不受影響。
 - **多個詞的輸入**：整串是字典裡的領域時（「software engineering」）當成一個詞；否則依空白切開，每個詞各自算 queryLevel，取最低的。「nvidia 行銷」要 nvidia 和行銷都對得上，標籤仍寫「有「nvidia 行銷」實習」。
 - **心得文**：root 標題有 `ScoreConfig.ESSAY_WORDS`（心得、經驗、分享、面試、日常、心路、我的、建議、值得、壓力、攻略、問號、日記、週記、周記、旅程、之旅、開箱、一天、專訪、專欄、interview、experience、tips、advice、r/），而且沒有 `RECRUIT_WORDS`（招募、徵才、徵選、開放、職缺、無經驗、不需經驗、免經驗、hiring），queryLevel 最高只算 1，標籤加「（心得文）」。心得文的標題很短（「[PM intern]我的跨領域實習」），會通過 40 字的限制被當成職缺行。
   - 心得詞與招募詞只看標題的頁面名稱，不看最後一段網站名稱：Yourator 專欄文的標題都以「｜Yourator 職涯平台專欄｜找工作、求職、徵才」結尾，網站名稱的「徵才」讓「專訪 Y 社 SEO & BD 實習生」被當成招募公告，排在「行銷」第 4 名。
@@ -461,6 +472,7 @@ Comparator<Tree> RANKING = Comparator.comparingDouble(Tree::getRankScore).revers
 6. 2026-12-17 Stage 7 評估後加入技能詞、學校實習制度頁（§14 #16，同時加入 §5.1 的 Q5、§6.12 的非台灣頁面）。13 組重跑、新進前 5 名另外盲測標記：P@5 0.28 → 0.40（Python 0 → 2、Python＋台北 0 → 3、行政 1 → 4）。設計仍是 0，前 8 名多半是今年暑期、截止日已過的公告；使用者決定不用「今年暑期」「停止招募」「內文截止日」判斷過期（docs/tuning-log.md）。
 7. 2026-12-17 加入文章頁、心得詞只看頁面名稱、新領域比對詞（§14 #17）。18 組查詢（13 組評估查詢、PM＋台北、人資、會計、業務、法務）前 10 名有 15 筆文章沒被抓到；改完後這些文章最高只算「提到」，原本排在它們後面的職缺往前（和碩「專案管理實習生」、「國際業務開發實習生 BD / Sales Intern」、「Trainee Lawyer Intern」）。「PM」第 5～9 名仍是文章：候選頁只有 4 個有 PM 職缺行，後面的名次沒有職缺可以遞補（候選不足，不是排序問題）。13 組評估查詢用既有的盲測標記重算 P@5：0.415 → 0.446（2 筆沒標記的算不適合）。
 8. 2026-12-23 修正五個問題（§14 #18）：內文停止招募／截止日已過算過期（§6.12）、付費實習方案、半形字算 0.5 字、系所實習制度頁、更多國外地名（§6.12），以及合併候選時文章排最後（§5.3）。每修一項都用 18 組查詢重跑、比較前 5 名，新進前 5 名的頁面另外標記在 `eval/labels-tuning.csv`（非盲測）。13 組評估查詢 P@5：0.415 → 0.446；沒有任何一組變差（docs/tuning-log.md）。
+9. 2026-12-24 「設計」加入排除詞（§14 #19），同時加入 §5.4 的實習站與 §6.12 的已下架、實習結束日。13 組評估查詢 P@5：0.446 → 0.492；沒有任何一組變差（docs/tuning-log.md）。
 
 ### 6.12 過期公告、非台灣頁面與重複轉貼（Stage 3 起）
 
@@ -475,6 +487,8 @@ Comparator<Tree> RANKING = Comparator.comparingDouble(Tree::getRankScore).revers
   - `DEADLINE_WORDS`（截止、deadline、until、收件、報名、apply by）後 `DEADLINE_WINDOW_CHARS`（20）字內的完整日期（年月日都有：2026/05/08、2026年10月28日、April 15, 2026、15 April 2026）中最晚的一個早於今天，而且整頁沒有今天以後的完整日期。沒有年份的日期（「12/31 截止」）不算，判斷不出來。
   - 證據：「設計」前 5 名的九典「收件截止日期 2026/05/08」寫在 h3，所以小標也要看；TDRI 2026 暑期實習「deadline April 15, 2026」；長庚、Yourator 的「停止招募」。改完後這些頁面都離開前 5 名，標記為適合的頁面沒有一筆受影響。
   - 2026-12-17 使用者原本決定不用內文判斷（§6.11 沿革 6）；2026-12-23「設計」前 5 名仍是 0，改為採用。
+- **網頁已下架**（2026-12-24 加入）：root 回 404 或 410（`GONE_STATUS`）也乘 `EXPIRED_FACTOR`，顯示「可能已過期（網頁已下架）」。403、429、逾時不算：網站擋程式，職缺可能還在。證據：18 組查詢前 10 名讀不到的 57 頁中有 11 頁是 404／410。
+- **實習已結束**（2026-12-24 加入，`INTERN_END_PATTERN`）：內文「實習結束時間」後的民國日期早於今天，顯示「可能已過期（2026/09/30 實習結束）」。大港青年實習站的職缺頁沒有截止日，只有這個欄位。
 
 **可能不在台灣**（`ForeignDetector`）：只看 root 的標題與網域，排序分數再乘 `NON_TAIWAN_FACTOR`（0.3），結果上顯示「可能不在台灣」。
 
@@ -585,7 +599,7 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 | GET | `/api/stage1` | 無（使用伺服器上的 URL 檔） | Stage 1 排名表與關鍵字次數 |
 | GET | `/api/stage2` | 無 | Stage 2 排名與樹狀結構 |
 
-`TreeDTO`：`rank`、`url`、`title`、`domain`、`lang`、`treeScore`、`rankScore`、`rankFactor`、`tavilyRank`、`queryLevel`、`queryTag`、`unverified`、`expiredYear`（§6.12，0 表示沒有）、`reposts[]`（§6.12，重複轉貼的其他網址）、`prefLevel`、`prefTags[]`、`round`、`root: NodeDTO`；另外有 `snippet`（Tavily 摘要）、`pages` / `failedPages`（讀到的頁數 / 讀取失敗的頁數）。
+`TreeDTO`：`rank`、`url`、`title`、`domain`、`lang`、`treeScore`、`rankScore`、`rankFactor`、`tavilyRank`（0 表示實習站，§5.4）、`queryLevel`、`queryTag`、`unverified`、`expiredYear`（§6.12，0 表示沒有）、`reposts[]`（§6.12，重複轉貼的其他網址）、`prefLevel`、`prefTags[]`、`round`、`root: NodeDTO`；另外有 `snippet`（Tavily 摘要）、`pages` / `failedPages`（讀到的頁數 / 讀取失敗的頁數）。
 `NodeDTO`：`url`、`title`、`depth`、`nodeScore`、`keywordCounts: {kw: {title, head, body}}`、`expCount`、`children[]`；另外有 `fetched`、`error`、`fallback`（root 讀取失敗、改用 Tavily 內容時的來源，例如 `Tavily raw_content`；這時 `error` 保留原本的失敗原因）。實作上 `keywordCounts` 是陣列 `keywords: [{keyword, group, weight, title, head, body, score}]`，與 Stage 2 共用。
 `meta` 另外有 `expandQueries`（自動延伸送出的查詢）、`failedQueries`、`candidates`（建樹的網址數，含 round 1）、`pagesFetched`、`pagesFailed`。改用 Tavily 內容的 root 不算「讀到」。
 `TreeDTO` 的 `round` 是 0 或 1，round 1 另有 `roundTerm`（來自哪個相關詞）；另外有 `queryLevel`、`queryTag`（§6.11）。
@@ -675,7 +689,7 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 | 對象 | 怎麼取得 |
 | --- | --- |
 | 本系統 | 本機伺服器 `/api/search` 的前 5 名，存在 `eval/system/<query>.json` |
-| Tavily 原始排序 | 同一次搜尋中 Tavily 的原始名次（`tavilyRank`，多個查詢合併去重後的順序）前 5 名，存在 `eval/tavily/<query>.json` |
+| Tavily 原始排序 | 同一次搜尋中 Tavily 的原始名次（`tavilyRank`，多個查詢合併去重後的順序；0 是實習站的職缺，不列入）前 5 名，存在 `eval/tavily/<query>.json` |
 | Claude（無搜尋） | 每組查詢開一個全新的 Claude 子代理（看不到其他對話），只給 §9.1 的 prompt，不能用任何工具，只能靠模型本身的知識 |
 | Claude（有搜尋） | 同上，但可以用網頁搜尋與讀取網頁，接近現在的 claude.ai |
 
@@ -716,13 +730,15 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 | PreferenceMatcher | 選台北時，「新北市板橋」和 "New Taipei" 不會被當成台北，判為 NEARBY（同在北部）；「高雄」判為 CONFLICT；"Taipei" 判為 MATCH；選中部時「彰化」判為 MATCH；竹南（苗栗）不是新竹 |
 | Region | 20 個縣市各屬於一個區域、都有同義詞；區域的 Q4 用主要城市 |
 | BoManager.rank | 依 rankScore（treeScore × 查詢相關度係數 × 偏好係數）排序；負分用除的；沒有查詢時係數是 1；低於門檻的樹偏好係數最多 1 |
-| QueryRelevance | root 有職缺行（查詢詞＋實習詞同一行）是 3、只有子頁有是 2、只是提到是 1、沒有是 0；標題依「 | 」切段，網站名稱裡的查詢詞不算；字典翻譯也算；英文用字邊界（`PM` 不會比對到 `3pm`、`intern` 不會比對到 `internal`）；讀不到的 root 再乘 UNVERIFIED_FACTOR；超過 40 字的行不算（Tavily 摘要除外）；行政、PM、資料分析、軟體工程使用 relevanceTerms；心得文（面試經驗分享、r/、實習日記、專訪…）、文章頁（/blog/、/articles/、medium.com…；Dcard、Facebook 貼文不算）、104 相似工作頁與學校實習制度頁（實習專區、實習課程…）最高 1，有招募詞的不算，網站名稱裡的「徵才」不算；人資、會計、業務、法務的同義詞（人力資源、lawyer、審計、sales）；「行政院」不算行政；「nvidia 行銷」兩個詞都要對得上；輝達、NVIDIA 互相比對；技能詞（Python）有實習職缺行＋內文有技能就算 3，JavaScript 不算 Java；半形字元算 0.5 字；付費實習方案網域、系所制度頁（內文招募詞少於 2 種）最高只算「提到」，輔仁會計系這種實習訊息版與系辦轉貼的單則公告不受影響 |
-| ExpiryDetector | 西元、民國年份；民國學年算到隔年；取最大年份；範圍外的數字（2000、32000、120）不算；內文「停止招募」、截止日已過（數字與英文日期）算過期；截止日在今天以後、沒有年份、日期不在截止詞附近、整頁還有之後的日期時不算 |
+| QueryRelevance | root 有職缺行（查詢詞＋實習詞同一行）是 3、只有子頁有是 2、只是提到是 1、沒有是 0；標題依「 | 」切段，網站名稱裡的查詢詞不算；字典翻譯也算；英文用字邊界（`PM` 不會比對到 `3pm`、`intern` 不會比對到 `internal`）；讀不到的 root 再乘 UNVERIFIED_FACTOR；超過 40 字的行不算（Tavily 摘要除外）；行政、PM、資料分析、軟體工程使用 relevanceTerms；心得文（面試經驗分享、r/、實習日記、專訪…）、文章頁（/blog/、/articles/、medium.com…；Dcard、Facebook 貼文不算）、104 相似工作頁與學校實習制度頁（實習專區、實習課程…）最高 1，有招募詞的不算，網站名稱裡的「徵才」不算；人資、會計、業務、法務的同義詞（人力資源、lawyer、審計、sales）；「行政院」不算行政；硬體、晶片的設計不算「設計」，查「IC 設計」不受影響；「nvidia 行銷」兩個詞都要對得上；輝達、NVIDIA 互相比對；技能詞（Python）有實習職缺行＋內文有技能就算 3，JavaScript 不算 Java；半形字元算 0.5 字；付費實習方案網域、系所制度頁（內文招募詞少於 2 種）最高只算「提到」，輔仁會計系這種實習訊息版與系辦轉貼的單則公告不受影響 |
+| ExpiryDetector | 西元、民國年份；民國學年算到隔年；取最大年份；範圍外的數字（2000、32000、120）不算；內文「停止招募」、截止日已過（數字與英文日期）算過期；截止日在今天以後、沒有年份、日期不在截止詞附近、整頁還有之後的日期時不算；實習結束時間已過算過期 |
 | ForeignDetector | 簡體字標題、國外地名（菲律賓、美國、New York、Tokyo）、.cn／.hk／.sg 網域算非台灣；「香港商」「美國商會」「英國語文學系」「日文」「書法國際」不算；標題有台灣地名時不算，但「美國實習」「海外實習」不受台灣地名影響；英文地名要有字邊界（Korean 不算 Korea） |
 | DuplicateFolder | 標題與內文都相同的轉貼合併到排名前面的那筆；標題相同但內文不同的不合併；短標題（Instagram）不合併 |
 | KeywordCount | h1～h3 每個關鍵字最多算 5 次、內文最多 10 次 |
 | RelatedTermExtractor | df 相同時保留長詞；df 較高的短詞保留；過濾掉查詢詞、關鍵字、地區期別、數字和停用詞；開頭或結尾是虛字的片段（的工、個月）、通用詞（參與、團隊、university、email）不算；df 按網站計算（同一網站多頁只算 1）；只看前 10 名；最多 8 個 |
 | SearchCommand（Stage 4） | 自動延伸送出 2 個查詢、和 round 0 去重合併、標示 round 與相關詞；點選相關詞時查詢是「原始輸入 相關詞」；合併候選時文章頁排最後、名額不夠時先捨棄 |
+| SearchCommand（§5.4、§6.12） | 實習站職缺接在 Tavily 候選後面、不改變 Tavily 名次、用列表上的標題、不展開子連結；404 標「網頁已下架」，403 不標 |
+| InternSiteService | 只挑職稱同時有查詢詞與實習詞的職缺；跨列表去重、最多 5 筆；讀不到的列表略過並回報不完整；逾時時保留已讀到的列表（固定 HTML，不連網路） |
 | QueryExpander | 中文輸入、英文輸入、字典查不到、有偏好四種情況，產生的查詢都正確；公司名（NVIDIA → 輝達 實習）；多個詞逐詞翻譯；Q5 只搜尋 Yourator、Cake（include_domains）；非台灣頁面乘 0.3 |
 | URL 正規化 | 去掉 fragment、utm、ref、locale/lang/hsLang 參數後，視為同一個網址；其他參數保留 |
 | getSubLinks | §7.1 的排除規則、排序（實習詞 → 同網站 → 出現順序）、同一上層路徑最多先挑 2 個 |
@@ -745,6 +761,7 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 | 輸入空白 | 前端不送出並顯示提示；後端回 400 |
 | 沒設定 TAVILY_API_KEY、API 錯誤（401/429/5xx） | 有快取就用快取；沒有就回 503 並顯示「搜尋服務暫時無法使用」 |
 | Tavily 沒有結果 | 顯示「找不到結果」 |
+| 實習站列表讀不到或超過 10 秒（§5.4） | 用已經讀到的列表與 Tavily 的結果繼續，`meta.failedQueries` 加上「大港青年實習站」 |
 | 單頁 403、逾時、解析失敗、§7.3 的不能用頁面 | root 改用 raw_content 或 content 計分（Stage 1、2 沒有 Tavily，列為讀取失敗並排在最後）；子頁面略過，不算進平均 |
 | 整次查詢超過 `QUERY_DEADLINE_MS` | 取消還沒完成的任務，用已完成的部分排序，回傳 `partial: true` |
 | 網站回 429（請求太頻繁） | 不重試；這個網站暫停 `HOST_COOLDOWN_AFTER_429_MS`，期間的子頁面直接列為失敗 |
@@ -793,6 +810,7 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 16. **求職平台查詢、非台灣頁面、學校實習制度頁**（§5.1、§6.11、§6.12）：Stage 7 評估中 Python、設計排名最差。多送一個只搜尋 Yourator、Cake 的查詢（每次搜尋多 1 credit）；對岸、港澳、新加坡的頁面乘 0.3；學校的實習制度說明頁最高只算「提到」；技能詞（Python、Java、SQL、Excel）不要求和「實習」同一行。
 17. **文章頁、相關詞雜訊、新領域比對詞**（§4.4、§6.11）：使用者查「PM＋台北」時前 10 名有 104 college、Medium、Yourator 專欄等文章。網址是部落格、專欄路徑或文章平台的頁面最高只算「提到」；心得詞只看標題的頁面名稱；相關詞去掉通用詞與切在詞中間的片段；人資、會計、業務、法務補上同義詞。
 18. **內文過期、付費方案、系所制度頁、更多國外地名、文章排最後**（§5.3、§6.11、§6.12）：「設計」前 5 名仍是 0、「PM」第 5～9 名是文章、英文職缺標題超過 40 字、「會計」前 10 名有系所制度頁、美國的實習沒被標成「可能不在台灣」。內文「停止招募」或截止日已過也算過期；半形字算 0.5 字；系所頁內文招募詞少於 2 種最高只算「提到」；加入美日韓歐與東南亞地名；合併候選時文章排最後。Q5 改要 20 筆試過但變差，沒有採用。
+19. **直接讀取實習站、網頁已下架、設計的排除詞**（§5.4、§6.11、§6.12）：「設計」前 5 名仍是 0，原因是候選裡沒有開放中的職缺。加入大港青年實習站的公開列表；404／410 與實習結束日已過算過期；硬體、晶片的設計不算「設計」。`EXPIRED_FACTOR` 維持 0.5（試算 0.3 沒有改善）。
 
 ## 15. 不在範圍
 

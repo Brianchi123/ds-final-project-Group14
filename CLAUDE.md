@@ -23,7 +23,7 @@ Spring Boot 3.3 + Thymeleaf，套件 `com.example.search`：
 | 套件 | 內容 |
 | --- | --- |
 | `controller/` | `SearchController`（首頁）、`StagePageController`、`ApiController`（`/api/search`、`/api/stage1`、`/api/stage2`） |
-| `service/` | `TavilySearchService`（呼叫 Tavily、快取）、QueryExpander、FieldDictionary、HTMLHandler、TreeBuilder、QueryRelevance、PreferenceMatcher、RelatedTermExtractor |
+| `service/` | `TavilySearchService`（呼叫 Tavily、快取）、`InternSiteService`（直接讀實習站列表，spec §5.4）、QueryExpander、FieldDictionary、HTMLHandler、TreeBuilder、QueryRelevance、PreferenceMatcher、RelatedTermExtractor |
 | `model/` | SearchResult、SearchRequest、UserPreference（Region、Period）、DTO |
 | `core/` | Keyword、Node、Tree、BoManager、ScoreConfig：計分與樹，是這門課的重點 |
 | `command/` | Facade（Singleton）、AbstractCommand、SearchCommand、RelatedCommand（Command Pattern） |

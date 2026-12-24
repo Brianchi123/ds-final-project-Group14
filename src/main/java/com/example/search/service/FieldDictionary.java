@@ -81,12 +81,22 @@ public final class FieldDictionary {
             "業務", List.of("sales", "business development"),
             "法務", List.of("legal", "法律", "lawyer", "律師", "法遵"));
 
+    /** 硬體、晶片、程式的「設計」（{@link #EXCLUDED_TERMS}）。 */
+    private static final List<String> NON_VISUAL_DESIGN = List.of(
+            "ic設計", "ic 設計", "晶片設計", "電路設計", "機構設計", "系統設計", "程式設計", "軟體設計",
+            "system design", "ic design", "chip design", "circuit design", "physical design", "hardware design",
+            "design verification", "analog design", "mixed signal design", "software design");
+
     /**
      * §6.11 排除詞：包含查詢詞、但意思不同的長詞，長詞優先比對掉後不算查詢詞。
      * 2026-12-17 快取資料：「行政」第 6 名是「【111年實習】行政院環境保護署」，標題的職缺行來自機關名稱。
+     * 2026-12-24：「設計」第 1 名是 NVIDIA「System Design Intern」（伺服器硬體，要求電機／資工系）；
+     * 硬體、晶片、程式的設計不是「設計」領域。查「IC 設計」本身不受影響（排除詞只看輸入的詞）。
      */
     private static final Map<String, List<String>> EXCLUDED_TERMS = Map.of(
-            "行政", List.of("行政院", "行政區", "行政法人"));
+            "行政", List.of("行政院", "行政區", "行政法人"),
+            "設計", NON_VISUAL_DESIGN,
+            "design", NON_VISUAL_DESIGN);
 
     private FieldDictionary() {
     }

@@ -263,6 +263,19 @@ class QueryRelevanceTest {
     }
 
     @Test
+    void hardwareAndChipDesignIsNotTheDesignField() {
+        QueryRelevance q = new QueryRelevance("設計");
+        assertEquals(0, q.level(tree("System Design Intern, LDE - NVIDIA Internship in Taipei", "", ""), ""));
+        assertEquals(0, q.level(tree("ASIC Physical Design Intern - 2027", "", "IC 設計實習生"), ""));
+        assertEquals(0, new QueryRelevance("design").level(tree("Design Verification Intern", "", ""), ""));
+        // 真的設計實習、同一頁另有設計實習時照樣算
+        assertEquals(3, q.level(tree("Graphic Design Intern（平面設計實習生）", "", ""), ""));
+        assertEquals(3, q.level(tree("職缺列表", "", "程式設計實習生\n視覺設計實習生"), ""));
+        // 查詢本身是 IC 設計時不排除
+        assertEquals(3, new QueryRelevance("IC設計").level(tree("IC設計實習生", "", ""), ""));
+    }
+
+    @Test
     void excludedTermsDoNotCountAsTheQuery() {
         // 「行政院」不是行政工作：長詞優先比對掉
         QueryRelevance q = new QueryRelevance("行政");

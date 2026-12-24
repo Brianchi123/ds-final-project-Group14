@@ -224,6 +224,11 @@ public class HTMLHandler {
         return false;
     }
 
+    /** 失敗原因（{@link #describe} 的輸出）是不是「網頁已下架」（{@link ScoreConfig#GONE_STATUS}）。 */
+    public static boolean isGone(String error) {
+        return error != null && ScoreConfig.GONE_STATUS.stream().anyMatch(s -> error.startsWith("HTTP " + s));
+    }
+
     /** 把讀取失敗的例外轉成給人看的原因。 */
     public static String describe(Exception e) {
         if (e instanceof UnusablePageException) return e.getMessage();

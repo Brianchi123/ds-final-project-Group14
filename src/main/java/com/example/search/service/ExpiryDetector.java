@@ -52,13 +52,14 @@ public final class ExpiryDetector {
     private static final Pattern EN_DATE = Pattern.compile(
             "(?<![a-z])(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(20[1-3]\\d)"
                     + "|(?<!\\d)(\\d{1,2})\\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?,?\\s+(20[1-3]\\d)");
+    private static final Pattern INTERN_END = Pattern.compile(ScoreConfig.INTERN_END_PATTERN);
     private static final Map<String, Integer> MONTHS = Map.ofEntries(
             Map.entry("jan", 1), Map.entry("feb", 2), Map.entry("mar", 3), Map.entry("apr", 4), Map.entry("may", 5),
             Map.entry("jun", 6), Map.entry("jul", 7), Map.entry("aug", 8), Map.entry("sep", 9), Map.entry("sept", 9),
             Map.entry("oct", 10), Map.entry("nov", 11), Map.entry("dec", 12));
 
     /**
-     * 內文看起來已經不收人時回傳原因（「停止招募」或「2026/05/08 截止」），否則 null。
+     * 內文看起來已經不收人時回傳原因（「停止招募」「2026/05/08 截止」「2026/09/30 實習結束」），否則 null。
      * 截止日：{@link ScoreConfig#DEADLINE_WORDS} 後面 {@link ScoreConfig#DEADLINE_WINDOW_CHARS} 字內的完整日期，取最晚的；
      * 早於 today、而且頁面上沒有 today 以後的完整日期才算（「報名：2026/12/01～2027/01/15」不算過期）。
      */
@@ -67,6 +68,11 @@ public final class ExpiryDetector {
         String t = TextNormalizer.normalize(body).toLowerCase(Locale.ROOT);
         for (String w : ScoreConfig.CLOSED_WORDS) {
             if (t.contains(w)) return w;
+        }
+        Matcher end = INTERN_END.matcher(t);
+        if (end.find()) {
+            LocalDate d = date(String.valueOf(Integer.parseInt(end.group(1)) + ROC_OFFSET), end.group(2), end.group(3));
+            if (d != null && d.isBefore(today)) return format(d) + " 實習結束";
         }
         LocalDate latestDeadline = null;
         for (String w : ScoreConfig.DEADLINE_WORDS) {
@@ -82,8 +88,11 @@ public final class ExpiryDetector {
         }
         if (latestDeadline == null || !latestDeadline.isBefore(today)) return null;
         if (latestDate(t) != null && !latestDate(t).isBefore(today)) return null;
-        return String.format("%d/%02d/%02d 截止", latestDeadline.getYear(), latestDeadline.getMonthValue(),
-                latestDeadline.getDayOfMonth());
+        return format(latestDeadline) + " 截止";
+    }
+
+    private static String format(LocalDate d) {
+        return String.format("%d/%02d/%02d", d.getYear(), d.getMonthValue(), d.getDayOfMonth());
     }
 
     /** 從 window 開頭算 maxStart 字內開始的第一個完整日期。 */

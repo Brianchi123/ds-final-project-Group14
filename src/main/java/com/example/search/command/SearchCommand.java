@@ -15,6 +15,7 @@ import com.example.search.service.DuplicateFolder;
 import com.example.search.service.ExpiryDetector;
 import com.example.search.service.ForeignDetector;
 import com.example.search.service.HTMLHandler;
+import com.example.search.service.InternSiteService;
 import com.example.search.service.PreferenceMatcher;
 import com.example.search.service.QueryExpander;
 import com.example.search.service.QueryRelevance;
@@ -55,8 +56,11 @@ import java.util.Set;
  */
 public class SearchCommand extends AbstractCommand {
 
+    static final String GONE_NOTE = "網頁已下架";
+
     private final TavilySearchService tavily;
     private final HTMLHandler handler;
+    private final InternSiteService internSite;
     private final long deadlineMs;
     private final Clock clock;
     private final QueryExpander expander = new QueryExpander();
@@ -85,6 +89,7 @@ public class SearchCommand extends AbstractCommand {
     public SearchCommand(TavilySearchService tavily, HTMLHandler handler, long deadlineMs, Clock clock) {
         this.tavily = tavily;
         this.handler = handler;
+        this.internSite = new InternSiteService(handler);
         this.deadlineMs = deadlineMs;
         this.clock = clock;
     }
@@ -100,9 +105,11 @@ public class SearchCommand extends AbstractCommand {
 
         // ---- round 0 ----
         List<String> queries = expander.expand(request);
+        InternSiteService.Search site = internSite.start(relevance);   // 和 Tavily 查詢同時進行
         List<List<SearchResult>> perQuery = searchAll(queries, failed);
         if (perQuery.isEmpty()) throw new TavilyUnavailableException("所有查詢都失敗，也沒有快取");
-        List<SearchResult> candidates = merge(perQuery, ScoreConfig.MAX_CANDIDATES);
+        List<SearchResult> candidates = append(merge(perQuery, ScoreConfig.MAX_CANDIDATES),
+                sitePostings(site, start, failed));
         if (candidates.isEmpty()) {
             return new SearchResponse(List.of(), List.of(), new SearchResponse.Meta(queries, List.of(), failed,
                     System.currentTimeMillis() - start, false, 0, 0, 0));
@@ -163,6 +170,22 @@ public class SearchCommand extends AbstractCommand {
                 round0.fetched() + round1.fetched(), round0.failed() + round1.failed()));
     }
 
+    /** 等實習站的結果；有列表讀不到或超過時限時記進 failed，用已經讀到的繼續（§11）。 */
+    private static List<SearchResult> sitePostings(InternSiteService.Search site, long start, List<String> failed) {
+        InternSiteService.Result r = site.await(ScoreConfig.INTERN_SITE_DEADLINE_MS - (System.currentTimeMillis() - start));
+        if (!r.complete()) failed.add(ScoreConfig.INTERN_SITE_NAME);
+        return r.postings();
+    }
+
+    /** §5.4：實習站的職缺接在 Tavily 的候選後面，不佔它的名額；Tavily 已經有的網址不重複加。 */
+    static List<SearchResult> append(List<SearchResult> candidates, List<SearchResult> extra) {
+        Set<String> seen = new HashSet<>();
+        for (SearchResult r : candidates) seen.add(UrlNormalizer.normalize(r.url()));
+        List<SearchResult> out = new ArrayList<>(candidates);
+        for (SearchResult r : extra) if (seen.add(UrlNormalizer.normalize(r.url()))) out.add(r);
+        return out;
+    }
+
     /** 建樹，並計算每棵樹的 queryLevel 與 prefLevel。 */
     private Round buildRound(List<Source> sources, long deadline, SearchRequest request, QueryRelevance relevance) {
         List<TreeBuilder.Seed> seeds = sources.stream().map(s -> seed(s.result())).toList();
@@ -175,7 +198,7 @@ public class SearchCommand extends AbstractCommand {
             matcher.apply(t, snippet, request.preference());
             t.setExpiredYear(ExpiryDetector.expiredYear(t.getRoot().getTitle(), year));
             // 截止日常寫在小標（九典「// 收件截止日期 //」是 h3）
-            t.setExpiredNote(ExpiryDetector.closedNote(
+            t.setExpiredNote(HTMLHandler.isGone(t.getRoot().getError()) ? GONE_NOTE : ExpiryDetector.closedNote(
                     t.getRoot().getHeadText() + "\n" + t.getRoot().getBodyText(), LocalDate.now(clock)));
             t.setNonTaiwan(ForeignDetector.isNonTaiwan(t.getRoot().getTitle(), t.getRoot().getUrl()));
         }
@@ -266,6 +289,10 @@ public class SearchCommand extends AbstractCommand {
 
     /** root 讀不到時依序改用 raw_content、content（§5.2）。 */
     private static TreeBuilder.Seed seed(SearchResult r) {
+        if (r.tavilyRank() == 0) {
+            return new TreeBuilder.Seed(r.url(), r.title(), r.content(), ScoreConfig.INTERN_SITE_NAME, true,
+                    ScoreConfig.INTERN_SITE_MAX_DEPTH);
+        }
         if (!r.rawContent().isBlank()) return new TreeBuilder.Seed(r.url(), r.title(), r.rawContent(), "Tavily raw_content");
         if (!r.content().isBlank()) return new TreeBuilder.Seed(r.url(), r.title(), r.content(), "Tavily content");
         return TreeBuilder.Seed.of(r.url());
