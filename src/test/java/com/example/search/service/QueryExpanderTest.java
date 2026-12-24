@@ -84,9 +84,9 @@ class QueryExpanderTest {
     @Test
     void companyNamesAreTranslated() {
         // 英文公司名也用中文查 Q1、Q2：台灣的實習公告多半寫「輝達」或「NVIDIA」加中文
-        assertEquals(List.of("輝達 實習", "輝達 實習生 招募", "NVIDIA internship Taiwan", "輝達 實習生（求職平台）"),
+        assertEquals(List.of("NVIDIA 徵才 官網", "輝達 實習", "輝達 實習生 招募", "NVIDIA internship Taiwan", "輝達 實習生（求職平台）"),
                 expander.expand("NVIDIA", UserPreference.NONE));
-        assertEquals(List.of("輝達 實習", "輝達 實習生 招募", "nvidia internship Taiwan", "輝達 實習生（求職平台）"),
+        assertEquals(List.of("輝達 徵才 官網", "輝達 實習", "輝達 實習生 招募", "nvidia internship Taiwan", "輝達 實習生（求職平台）"),
                 expander.expand("輝達", UserPreference.NONE));
     }
 

@@ -3,11 +3,13 @@ package com.example.search.service;
 import com.example.search.core.LanguageDetector;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * §5.1 常見領域與公司名稱的中英對照，用來產生另一種語言的查詢。
@@ -19,6 +21,7 @@ public final class FieldDictionary {
     /** 中文 → 英文（英文一律小寫）。 */
     private static final Map<String, String> ZH_TO_EN = new LinkedHashMap<>();
     private static final Map<String, String> EN_TO_ZH = new LinkedHashMap<>();
+    private static final Set<String> COMPANIES = new HashSet<>();
 
     static {
         String[][] pairs = {
@@ -39,17 +42,27 @@ public final class FieldDictionary {
                 // 中文頁面也寫英文的技能
                 {"Python", "python"}, {"Java", "java"}, {"SQL", "sql"}, {"Excel", "excel"}, {"PM", "pm"},
                 {"UI/UX", "ui/ux"},
-                // 公司名稱（使用者會輸入「輝達」或「NVIDIA」，兩種都要能比對）
+        };
+        // 公司名稱（使用者會輸入「輝達」或「NVIDIA」，兩種都要能比對）
+        String[][] companies = {
                 {"輝達", "nvidia"}, {"台積電", "tsmc"}, {"聯發科", "mediatek"}, {"鴻海", "foxconn"},
                 {"華碩", "asus"}, {"宏碁", "acer"}, {"廣達", "quanta"}, {"仁寶", "compal"}, {"緯創", "wistron"},
                 {"和碩", "pegatron"}, {"聯電", "umc"}, {"日月光", "ase"}, {"美光", "micron"}, {"英特爾", "intel"},
                 {"高通", "qualcomm"}, {"微軟", "microsoft"}, {"台達電", "delta electronics"},
                 {"中華電信", "chunghwa telecom"}, {"趨勢科技", "trend micro"}, {"蝦皮", "shopee"},
         };
-        for (String[] p : pairs) {
-            ZH_TO_EN.put(p[0], p[1]);
-            EN_TO_ZH.putIfAbsent(p[1], p[0]);
+        for (String[][] list : List.of(pairs, companies)) {
+            for (String[] p : list) {
+                ZH_TO_EN.put(p[0], p[1]);
+                EN_TO_ZH.putIfAbsent(p[1], p[0]);
+            }
         }
+        for (String[] p : companies) {
+            COMPANIES.add(p[0].toLowerCase(Locale.ROOT));
+            COMPANIES.add(p[1]);
+        }
+        COMPANIES.add("台積");
+        COMPANIES.add("臺積電");
         // 常見英文同義寫法
         EN_TO_ZH.put("data analyst", "資料分析");
         EN_TO_ZH.put("ux", "使用者體驗");
@@ -97,6 +110,19 @@ public final class FieldDictionary {
             "行政", List.of("行政院", "行政區", "行政法人"),
             "設計", NON_VISUAL_DESIGN,
             "design", NON_VISUAL_DESIGN);
+
+    /** 字典沒有翻譯、但看得出是領域的詞，不當成公司名稱。 */
+    private static final List<String> EXTRA_FIELDS = List.of(
+            "實習", "工讀", "intern", "護理", "攝影", "餐飲", "旅遊", "觀光", "傳播", "新聞", "記者", "社工", "心理",
+            "法律", "會展", "活動", "企劃", "美編", "插畫", "動畫", "遊戲", "剪輯", "採購", "品管", "建築", "室內",
+            "土木", "化工", "化學", "生物", "藥學", "醫學", "統計", "數學", "經濟", "國貿", "外貿", "英文", "日文",
+            "韓文", "教學", "工程", "程式", "網頁", "網路", "資安", "資訊", "電商", "零售", "門市", "金工",
+            "engineer", "developer", "design", "marketing", "analyst", "react", "c++", "c#", "javascript", "typescript",
+            "golang", "rust", "go", "kotlin", "swift", "php", "ruby", "c", "r", "matlab", "vue", "angular", "node.js",
+            "docker", "android", "ios", "autocad", "solidworks", "illustrator", "premiere", "tableau", "ui", "qa", "linux", "aws", "figma", "photoshop", "ai", "seo", "data");
+    /** 結尾是這些的是職務或領域（「護理師」「英文教學」「網頁設計」），不是公司名稱。 */
+    private static final List<String> FIELD_SUFFIXES = List.of("師", "員", "助理", "設計", "工程", "企劃", "行銷", "教學",
+            "分析", "管理", "實習", "實習生", "工讀", "工讀生");
 
     private FieldDictionary() {
     }
@@ -146,6 +172,20 @@ public final class FieldDictionary {
             out.add(t.orElse(w));
         }
         return any && out.size() > 1 ? Optional.of(String.join(" ", out)) : Optional.empty();
+    }
+
+    public static boolean isCompany(String word) {
+        return COMPANIES.contains(word.strip().toLowerCase(Locale.ROOT));
+    }
+
+    /** 字典裡的領域或技能（不含公司）。 */
+    public static boolean isField(String word) {
+        String w = word.strip();
+        String lower = w.toLowerCase(Locale.ROOT);
+        if (isCompany(w)) return false;
+        return ZH_TO_EN.keySet().stream().anyMatch(k -> k.equalsIgnoreCase(w)) || EN_TO_ZH.containsKey(lower)
+                || RELEVANCE_TERMS.containsKey(lower) || EXTRA_FIELDS.contains(lower)
+                || FIELD_SUFFIXES.stream().anyMatch(x -> lower.length() > x.length() && lower.endsWith(x));
     }
 
     /** 整串查字典（中文 → 英文），不逐詞翻譯。 */

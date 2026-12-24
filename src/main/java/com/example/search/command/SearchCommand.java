@@ -16,6 +16,7 @@ import com.example.search.service.ExpiryDetector;
 import com.example.search.service.ForeignDetector;
 import com.example.search.service.HTMLHandler;
 import com.example.search.service.InternSiteService;
+import com.example.search.service.NameQuery;
 import com.example.search.service.PreferenceMatcher;
 import com.example.search.service.QueryExpander;
 import com.example.search.service.QueryRelevance;
@@ -106,7 +107,7 @@ public class SearchCommand extends AbstractCommand {
         // ---- round 0 ----
         List<String> queries = expander.expand(request);
         InternSiteService.Search site = internSite.start(relevance);   // 和 Tavily 查詢同時進行
-        List<List<SearchResult>> perQuery = searchAll(queries, failed);
+        List<List<SearchResult>> perQuery = limitNameQueries(searchAll(queries, failed), queries, failed);
         if (perQuery.isEmpty()) throw new TavilyUnavailableException("所有查詢都失敗，也沒有快取");
         List<SearchResult> candidates = append(merge(perQuery, ScoreConfig.MAX_CANDIDATES),
                 sitePostings(site, start, failed));
@@ -118,6 +119,7 @@ public class SearchCommand extends AbstractCommand {
         Round round0 = buildRound(candidates.stream().map(r -> new Source(r, 0, null)).toList(), remaining,
                 request, relevance);
 
+        NameQuery.limitOfficialPages(round0.trees());
         BoManager bo = new BoManager();
         bo.addAll(round0.trees());
         List<Tree> ranked = bo.rank();
@@ -146,6 +148,9 @@ public class SearchCommand extends AbstractCommand {
             if (!fresh.isEmpty()) {
                 round1 = buildRound(fresh, ScoreConfig.EXPAND_DEADLINE_MS, request, relevance);
                 bo.addAll(round1.trees());
+                List<Tree> all = new ArrayList<>(round0.trees());
+                all.addAll(round1.trees());
+                NameQuery.limitOfficialPages(all);
                 ranked = bo.rank();
             }
         }
@@ -194,15 +199,28 @@ public class SearchCommand extends AbstractCommand {
         for (int i = 0; i < built.trees().size(); i++) {
             Tree t = built.trees().get(i);
             String snippet = sources.get(i).result().content();
-            relevance.apply(t, snippet);
             matcher.apply(t, snippet, request.preference());
             t.setExpiredYear(ExpiryDetector.expiredYear(t.getRoot().getTitle(), year));
             // 截止日常寫在小標（九典「// 收件截止日期 //」是 h3）
             t.setExpiredNote(HTMLHandler.isGone(t.getRoot().getError()) ? GONE_NOTE : ExpiryDetector.closedNote(
                     t.getRoot().getHeadText() + "\n" + t.getRoot().getBodyText(), LocalDate.now(clock)));
             t.setNonTaiwan(ForeignDetector.isNonTaiwan(t.getRoot().getTitle(), t.getRoot().getUrl()));
+            relevance.apply(t, snippet);   // 在 setNonTaiwan 之後：名稱查詢會再標記國外同名單位（§6.13）
         }
         return new Round(built.trees(), sources, built.partial(), built.pagesFetched(), built.pagesFailed());
+    }
+
+    /** §6.13：官網、實驗室的查詢只取前幾筆，不擠掉實習查詢的結果。 */
+    private static List<List<SearchResult>> limitNameQueries(List<List<SearchResult>> perQuery, List<String> queries,
+                                                             List<String> failed) {
+        List<String> ok = queries.stream().filter(q -> !failed.contains(q)).toList();
+        List<List<SearchResult>> out = new ArrayList<>();
+        for (int i = 0; i < perQuery.size(); i++) {
+            List<SearchResult> l = perQuery.get(i);
+            boolean nameQuery = NameQuery.isNameQuery(ok.get(i));
+            out.add(nameQuery ? l.subList(0, Math.min(ScoreConfig.NAME_QUERY_RESULTS, l.size())) : l);
+        }
+        return out;
     }
 
     /** 平行送出查詢；失敗（而且沒有快取）的查詢記進 failed，只回傳成功的結果。 */
@@ -313,8 +331,8 @@ public class SearchCommand extends AbstractCommand {
         String domain = host.startsWith("www.") ? host.substring(4) : host;
         String lang = LanguageDetector.pageLang(root.getTitle() + "\n" + root.getBodyText() + "\n" + r.content());
         return new TreeResult(rank, root.getUrl(), title, domain, lang, t.getScore(),
-                t.getRankScore(), t.getRankFactor(), r.tavilyRank(),
-                t.getQueryLevel(), relevance.tag(t.getQueryLevel(), t.getCapNote(), t.isUnverified()), t.isUnverified(),
+                t.getRankScore(), t.getRankFactor(), t.getBaseScore(), ScoreConfig.nameBonus(t.getNamePage()), r.tavilyRank(),
+                t.getQueryLevel(), relevance.tag(t), t.isUnverified(),
                 t.getExpiredYear(), t.getExpiredNote(), t.isNonTaiwan(), reposts, t.getPrefLevel(), pref.tags(), s.round(),
                 s.roundTerm(), r.content(), ok, failed, ResultMapper.node(root));
     }
