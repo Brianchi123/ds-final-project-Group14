@@ -46,6 +46,26 @@ public final class ExpiryDetector {
         return max;
     }
 
+    /** 網址裡的日期：20050902（後面可以接流水號）、/2019/、/2019-03-05。單獨的四位數可能是文章編號，不算。 */
+    private static final Pattern URL_DATE =
+            Pattern.compile("(?<!\\d)(20[0-3]\\d)(?:(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])|/|-\\d)");
+
+    /** 新聞區網址裡最大的年份（/News_Archive/…20050902）；不是新聞區或沒有日期時是 0。 */
+    static int newsYear(String url) {
+        if (!NameQuery.isNewsUrl(url)) return 0;
+        int max = 0;
+        Matcher m = URL_DATE.matcher(url);
+        while (m.find()) max = Math.max(max, Integer.parseInt(m.group(1)));
+        return max;
+    }
+
+    /** 標題的年份早於今年時回傳那個年份；標題沒有年份時看新聞區的網址。0 表示沒有過期。 */
+    public static int expiredYear(String title, String url, int currentYear) {
+        int year = latestYear(title);
+        if (year == 0) year = newsYear(url);
+        return year > 0 && year < currentYear ? year : 0;
+    }
+
     /** 完整日期：2026/05/08、2026-5-8、2026.05.08、2026 年 5 月 8 日、April 15, 2026、15 April 2026。 */
     private static final Pattern NUMERIC_DATE =
             Pattern.compile("(?<!\\d)(20[1-3]\\d)\\s*[/.\\-年]\\s*(\\d{1,2})\\s*[/.\\-月]\\s*(\\d{1,2})(?!\\d)");

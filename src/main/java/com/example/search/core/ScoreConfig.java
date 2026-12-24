@@ -317,7 +317,9 @@ public final class ScoreConfig {
     public static final List<String> ESSAY_WORDS = List.of(
             "心得", "經驗", "分享", "面試", "日常", "心路", "我的", "建議", "值得", "壓力", "攻略", "?",
             "日記", "週記", "周記", "旅程", "之旅", "開箱", "一天", "專訪", "專欄",
-            "interview", "experience", "tips", "advice", "r/");
+            "interview", "experience", "tips", "advice", "r/",
+            // 2026-12-24：「台積電 軟體工程」第 1 名是國外網站的「TSMC Internship 2027–2028: Deadlines & How to Apply」
+            "how to");
 
     /**
      * §6.11 文章頁：root 網址的路徑有這些段落（整段相同、不分大小寫），比照心得文最高只算「提到」。
@@ -404,7 +406,9 @@ public final class ScoreConfig {
             "澳洲", "雪梨", "加拿大", "德國", "法國", "菲律賓", "越南", "泰國", "印尼", "馬來西亞",
             "USA", "United States", "New York", "California", "San Francisco", "Silicon Valley", "Tokyo", "Japan",
             "Korea", "Seoul", "London", "Sydney", "Australia", "Canada", "Germany", "Philippines", "Manila",
-            "Vietnam", "Thailand", "Indonesia", "Malaysia");
+            "Vietnam", "Thailand", "Indonesia", "Malaysia",
+            // 2026-12-24：「台積電 軟體工程」第 1 名是台積電在波蘭徵才的 LinkedIn 職缺
+            "波蘭", "荷蘭", "Poland", "Netherlands", "Dresden", "Arizona");
 
     /**
      * §6.12 地名後面接這些字不算：「美國商會」「英國語文學系」「日文」「書法國際碩士班」（「法國」）。
@@ -466,6 +470,19 @@ public final class ScoreConfig {
     /** §6.12 標題相同、而且 root 內文的字元 bigram Jaccard 相似度至少這麼多，才算同一則公告。 */
     public static final double DUPLICATE_BODY_SIMILARITY = 0.5;
 
+    // ---- §4.3 讀懂輸入 ----
+    /** 輸入裡只表示「要找實習」的詞，去掉後才是領域或名稱。長的在前面。 */
+    public static final List<String> INPUT_INTENT_WORDS = List.of(
+            "實習機會", "實習職缺", "實習計畫", "工作機會", "實習生", "工讀生", "實習", "工讀", "職缺", "徵才", "招募",
+            "internships", "internship", "interns", "intern", "jobs", "job", "hiring");
+    /** 「實習」前面是這些詞時不拆：「校外實習」去掉實習後不是領域。 */
+    public static final List<String> INPUT_KEEP_BEFORE_INTENT = List.of(
+            "校外", "海外", "國外", "寒假", "短期", "長期", "帶薪", "有薪", "線上", "企業", "政府", "大學生", "無經驗", "全職", "兼職");
+    /** 輸入裡的期別詞 → 期別偏好。 */
+    public static final java.util.Map<String, List<String>> INPUT_PERIOD_WORDS = java.util.Map.of(
+            "暑期", List.of("暑期", "暑假", "暑期實習", "暑假實習", "暑期實習生", "summer"),
+            "學期", List.of("學期", "學期間", "學期實習", "學年實習"));
+
     // ---- §6.13 名稱查詢（公司、機構、實驗室）----
     /**
      * 官方網站與官方徵才頁的加分。徵才頁的「實習」次數少，樹分數常只有 0～30，沒有加分時排不過轉貼的公告。
@@ -480,18 +497,39 @@ public final class ScoreConfig {
     /** 完全沒提到這個單位的頁面。領域查詢是 0.1；名稱查詢用 0.1 時，不相關但「實習」很多的文章仍排在前 5 名。 */
     public static final double NAME_ABSENT_FACTOR = 0.01;
 
+    /**
+     * 名稱只出現在內文、標題和網域都看不出是這個單位的頁面，係數最高是這麼多：職缺總表、新聞標籤頁只列出公司一次，也會有實習職缺行。
+     * 2026-12-24「資誠」第 1 名是 41 家公司的職缺總表，「全聯」第 1 名是自由時報的「實習生」標籤頁。
+     * 和 {@link #QUERY_FACTOR} 的「只是提到」相同；0.3 時標籤頁仍在全聯的前 5 名。
+     */
+    public static final double NAME_NOT_IN_TITLE_MAX_FACTOR = 0.15;
+
     public static double nameBonus(Tree.NamePage p) {
         if (p == Tree.NamePage.OFFICIAL) return NAME_OFFICIAL_BONUS;
         return p == Tree.NamePage.JOBS || p == Tree.NamePage.TITLE ? NAME_TITLE_BONUS : 0;
     }
 
-    public static double nameFactor(Tree.NamePage p, int queryLevel) {
-        double f = queryLevel == 0 ? NAME_ABSENT_FACTOR : queryFactor(queryLevel);
-        return switch (p) {
+    /**
+     * 公司加領域（「永豐金控 行銷」）時，公司的頁面沒提到該領域再乘這個係數。
+     */
+    public static final double NAME_WITHOUT_FIELD_FACTOR = 0.6;
+
+    /**
+     * @param queryLevel 所有詞的最低等級（§6.11）
+     * @param nameLevel  名稱自己的等級
+     * @param fieldLevel 其他詞的最低等級；只有名稱時是 {@link Tree#NO_FIELD}
+     * @param onlyListed 名稱只出現在內文，標題和網域都沒有
+     */
+    public static double nameFactor(Tree.NamePage p, int queryLevel, int nameLevel, int fieldLevel, boolean onlyListed) {
+        // 名稱和領域只對上一邊的頁面，和領域查詢的「沒提到」一樣是 0.1；兩邊都沒有才壓到最低
+        boolean absent = nameLevel == 0 && fieldLevel <= 0;
+        double f = absent ? NAME_ABSENT_FACTOR : queryFactor(queryLevel);
+        double field = p != Tree.NamePage.NONE && fieldLevel == 0 ? NAME_WITHOUT_FIELD_FACTOR : 1;
+        return field * switch (p) {
             case OFFICIAL -> 1;
             case JOBS -> Math.max(f, NAME_JOBS_MIN_FACTOR);
             case TITLE -> Math.max(f, NAME_TITLE_MIN_FACTOR);
-            case NONE -> f;
+            case NONE -> onlyListed ? Math.min(f, NAME_NOT_IN_TITLE_MAX_FACTOR) : f;
         };
     }
 
@@ -506,6 +544,10 @@ public final class ScoreConfig {
     /** 輸入結尾是這些時當成實驗室，去掉後才是名稱。長的在前面。 */
     public static final List<String> NAME_LAB_SUFFIXES = List.of(
             "老師的實驗室", "老師實驗室", "教授實驗室", "實驗室", "研究室", "老師", "教授", "lab");
+    /** 名稱加領域（「中租控股 行銷」）時，用結尾判斷哪個詞是公司或機構。 */
+    public static final List<String> NAME_ORGANISATION_SUFFIXES = List.of("公司", "集團", "金控", "控股", "銀行", "證券", "人壽",
+            "科技", "電子", "電腦", "電信", "半導體", "生技", "製藥", "航空", "飯店", "百貨", "博物院", "博物館", "美術館",
+            "基金會", "協會", "研究院", "研究所", "大學", "醫院");
     /** 徵才頁的標題詞。 */
     public static final List<String> NAME_JOB_WORDS = List.of("徵才", "招募", "職缺", "工作機會", "加入我們", "人才", "誠徵",
             "career", "careers", "jobs", "hiring", "join us", "recruitment", "實習", "intern", "internship");
@@ -516,26 +558,42 @@ public final class ScoreConfig {
             "金控", List.of("金融控股", "金", "銀行", "銀", "商業銀行", "證券", "金證券", "人壽", "人才"),
             "銀行", List.of("商業銀行", "金控", "銀"),
             "集團", List.of(""));
-    /** 簡稱 → 全名。 */
+    /** 簡稱 → 全名；輸入全名時也會比對簡稱。 */
     public static final java.util.Map<String, String> NAME_ABBREVIATIONS = java.util.Map.of(
-            "中研院", "中央研究院", "資訊所", "資訊科學研究所", "工研院", "工業技術研究院");
+            "中研院", "中央研究院", "資訊所", "資訊科學研究所", "工研院", "工業技術研究院",
+            "資策會", "資訊工業策進會", "國衛院", "國家衛生研究院", "國研院", "國家實驗研究院",
+            "國網中心", "國家高速網路與計算中心", "中科院", "國家中山科學研究院",
+            "氣象署", "氣象局");   // 2023 年改制前的名稱
     /** 中文名稱開頭 → 官網網域的一段（中文名稱看不出英文網域時）；沒列的公司靠標題判斷。 */
     public static final java.util.Map<String, List<String>> NAME_HOSTS = orderedMap(
             "永豐", List.of("sinopac"), "玉山", List.of("esunbank", "esunfhc"), "國泰", List.of("cathayholdings", "cathaybk", "cathaylife"),
             "富邦", List.of("fubon"), "中信", List.of("ctbcbank", "ctbcholding"), "台新", List.of("taishinbank", "taishinholdings"),
             "工研院", List.of("itri"), "資策會", List.of("iii"), "中研院", List.of("sinica"), "誠品", List.of("eslite", "eslitecorp"),
-            "中華電信", List.of("cht"), "台達電", List.of("deltaww"));
+            "中華電信", List.of("cht"), "台達電", List.of("deltaww"),
+            "兆豐", List.of("megabank", "megaholdings"), "元大", List.of("yuanta"), "凱基", List.of("kgi", "kgibank"),
+            "資誠", List.of("pwc"), "勤業眾信", List.of("deloitte"), "安侯建業", List.of("kpmg"),
+            "鴻海", List.of("foxconn", "honhai"), "廣達", List.of("quantatw"), "緯創", List.of("wistron"), "宏碁", List.of("acer"),
+            "華碩", List.of("asus"), "聯發科", List.of("mediatek"), "聯電", List.of("umc"), "日月光", List.of("aseglobal"),
+            "友達", List.of("auo"), "群創", List.of("innolux"), "台灣大哥大", List.of("taiwanmobile"), "遠傳", List.of("fetnet"),
+            "統一企業", List.of("uni-president"), "全聯", List.of("pxmart"), "蝦皮", List.of("shopee"), "奧美", List.of("ogilvy"),
+            "長榮航空", List.of("evaair"), "中華航空", List.of("china-airlines"), "雄獅", List.of("liontravel"),
+            "國衛院", List.of("nhri"), "國研院", List.of("niar"), "國網中心", List.of("nchc"), "中央氣象署", List.of("cwa"));
     /**
      * 官網的新聞區不算官方徵才頁。2026-12-24「趨勢科技」：2019、2021 年的徵才新聞稿拿到官網加分，排在 2026 年的實習公告前面。
      */
     public static final List<String> NAME_NEWS_PATHS = List.of("news", "newsroom", "press", "press-release", "press-releases", "media");
+    /** 官網網址有這些段落時是徵才頁（careers.fubon.com、/hr/intern…）；標題有徵才詞也算。 */
+    public static final List<String> NAME_JOB_URL_WORDS = List.of(
+            "career", "careers", "job", "jobs", "hr", "ehr", "recruit", "recruitment", "campus_recruitment", "intern", "interns",
+            "internship", "internships", "joinus", "join-us", "join_us", "hiring");
     /** 求職平台、社群、新聞、百科：不會是官方網站。 */
     public static final List<String> NAME_THIRD_PARTY_HOSTS = List.of(
             "104.com.tw", "1111.com.tw", "518.com.tw", "yourator.co", "cakeresume.com", "cake.me", "linkedin.com",
             "chickpt.com.tw", "yes123.com.tw", "indeed.com", "glassdoor.com", "facebook.com", "instagram.com",
             "threads.com", "threads.net", "youtube.com", "ptt.cc", "dcard.tw", "wikipedia.org", "udn.com", "ctee.com.tw",
             "yahoo.com", "cna.com.tw", "ltn.com.tw", "chinatimes.com", "newtalk.tw", "moneydj.com", "tavily.com",
-            "salary.tw", "businessweekly.com.tw", "medium.com");
+            "salary.tw", "businessweekly.com.tw", "medium.com",
+            "careeros.cc", "jobera.com", "internships.com");
 
     public static double queryFactor(int queryLevel) {
         return QUERY_FACTOR[Math.max(0, Math.min(queryLevel, QUERY_FACTOR.length - 1))];

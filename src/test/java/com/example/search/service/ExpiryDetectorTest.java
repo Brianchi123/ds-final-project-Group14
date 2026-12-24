@@ -81,4 +81,17 @@ class ExpiryDetectorTest {
         // 不合法的日期不算
         assertNull(ExpiryDetector.closedNote("截止 2026/13/45", TODAY));
     }
+
+    @Test
+    void oldNewsPageUsesTheDateInItsUrl() {
+        String title = "友達光電推出「A+ 種子計劃」 暑期光電實習專案";
+        assertEquals(2004, ExpiryDetector.expiredYear(title, "https://www.auo.com/zh-TW/News_Archive/detail/news_other_20040601", 2026));
+        assertEquals(2019, ExpiryDetector.expiredYear(title, "https://a.com/newsroom/press-releases/2019/2019-03-05.html", 2026));
+        assertEquals(2020, ExpiryDetector.expiredYear(title, "https://www.ctee.com.tw/news/20200504700357-430503", 2026));
+        // 標題的年份優先；文章編號、新聞區以外的網址、今年的新聞不算
+        assertEquals(0, ExpiryDetector.expiredYear("2026 暑期實習", "https://a.com/news/20190305", 2026));
+        assertEquals(0, ExpiryDetector.expiredYear(title, "https://cd.nccu.edu.tw/news/view/2015", 2026));
+        assertEquals(0, ExpiryDetector.expiredYear(title, "https://a.com/files/20190305.pdf", 2026));
+        assertEquals(0, ExpiryDetector.expiredYear(title, "https://a.com/news/20260305", 2026));
+    }
 }
