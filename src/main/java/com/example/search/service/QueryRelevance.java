@@ -78,11 +78,16 @@ public class QueryRelevance {
     /** 和 matchers 一一對應：這個詞是不是技能詞（{@link ScoreConfig#SKILL_TERMS}）。 */
     private final List<Boolean> skills = new ArrayList<>();
     private final String display;
+    /** §6.13 輸入是公司、機構或實驗室名稱時才有。 */
+    private final Optional<NameQuery> name;
 
     public QueryRelevance(String query) {
+        this.name = NameQuery.of(query);
         for (String word : words(query)) {
             Map<String, List<String>> dict = new LinkedHashMap<>();
-            dict.put(QUERY, List.copyOf(termsOf(word)));
+            Set<String> terms = termsOf(word);
+            name.ifPresent(n -> terms.addAll(n.terms()));
+            dict.put(QUERY, List.copyOf(terms));
             List<String> excluded = FieldDictionary.excludedTerms(word);
             if (!excluded.isEmpty()) dict.put(EXCLUDED, excluded);
             matchers.add(new DictionaryMatcher(dict, false));
@@ -136,6 +141,7 @@ public class QueryRelevance {
         String note = raw > MENTION ? capNote(tree.getRoot()) : null;
         int level = note != null ? MENTION : raw;
         tree.setQueryLevel(level);
+        name.ifPresent(n -> n.apply(tree, tavilySnippet));
         tree.setCapNote(note);
         return level;
     }
@@ -304,6 +310,16 @@ public class QueryRelevance {
     /** 結果上的標籤；root 讀不到時註明是依搜尋摘要判斷。 */
     public String tag(int level, boolean unverified) {
         return tag(level, null, unverified);
+    }
+
+    /** 名稱查詢（§6.13）的官網、徵才頁直接寫出來；其他同 {@link #tag(int, String, boolean)}。 */
+    public String tag(Tree t) {
+        String base = tag(t.getQueryLevel(), t.getCapNote(), t.isUnverified());
+        if (t.getNamePage() == Tree.NamePage.OFFICIAL) {
+            return t.getQueryLevel() == ROOT_POSTING ? base + "・官方網站" : "「" + display + "」官方網站";
+        }
+        if (t.getNamePage() == Tree.NamePage.JOBS && t.getQueryLevel() < CHILD_POSTING) return "「" + display + "」徵才頁";
+        return base;
     }
 
     /** 同上；因為心得文、相似工作推薦頁、實習制度說明頁被降級時註明（capNote）。 */

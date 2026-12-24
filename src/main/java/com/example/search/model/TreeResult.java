@@ -8,8 +8,10 @@ import java.util.List;
  * @param rank        本系統的名次
  * @param domain      來源網域（去掉 www.）
  * @param lang        root 的語言："zh" 或 "en"
- * @param rankScore   §6.10 排序分數 = treeScore × rankFactor（負分時改用除的）
+ * @param rankScore   §6.10 排序分數 = (baseScore + nameBonus) × rankFactor（負分時改用除的）
  * @param rankFactor  查詢相關度係數 × 偏好係數
+ * @param baseScore   加分前的分數：等於 treeScore，但官方網站的負分當 0（§6.13）
+ * @param nameBonus   §6.13 名稱查詢的官網／徵才頁加分，乘係數前加上；0 表示沒有
  * @param tavilyRank  Tavily 原始名次：round 0 是合併多個查詢、去重後的順序（§5.3）；
  *                    round 1 是在該相關詞查詢中的名次
  * @param queryLevel  §6.11 查詢相關度：3 = 點進去的頁面有職缺行，2 = 只有子頁有，1 = 只是提到，0 = 沒有
@@ -28,7 +30,7 @@ import java.util.List;
  * @param failedPages 樹上讀取失敗的頁數
  */
 public record TreeResult(int rank, String url, String title, String domain, String lang, double treeScore,
-                         double rankScore, double rankFactor, int tavilyRank, int queryLevel, String queryTag, boolean unverified,
+                         double rankScore, double rankFactor, double baseScore, double nameBonus, int tavilyRank, int queryLevel, String queryTag, boolean unverified,
                          int expiredYear, String expiredNote, boolean nonTaiwan, List<String> reposts, int prefLevel, List<String> prefTags, int round, String roundTerm, String snippet,
                          int pages, int failedPages, NodeResult root) {
 }

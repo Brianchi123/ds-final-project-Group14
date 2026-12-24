@@ -55,6 +55,7 @@ public class QueryExpander {
         }
 
         LinkedHashSet<String> queries = new LinkedHashSet<>();
+        NameQuery.of(q).ifPresent(n -> queries.addAll(n.queries()));   // 官網、實驗室的查詢排最前面
         if (zh != null) {
             queries.add(zh + " 實習");
             queries.add(zh + " 實習生 招募");

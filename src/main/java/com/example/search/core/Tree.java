@@ -31,6 +31,16 @@ public class Tree {
     /** §6.8 偏好係數（Stage 1、2 與沒選偏好時是 1）。 */
     private double prefFactor = 1.0;
 
+    /** §6.13 名稱查詢時，這一頁和該單位的關係；null 表示不是名稱查詢。 */
+    public enum NamePage {
+        /** 官方網站或官方徵才頁。 */ OFFICIAL,
+        /** 別人刊登的徵才頁。 */ JOBS,
+        /** 標題有這個名稱。 */ TITLE,
+        /** 其他頁面。 */ NONE
+    }
+
+    private NamePage namePage;
+
     public static final int NO_QUERY = -1;
 
     public Tree(String rootUrl) {
@@ -76,6 +86,8 @@ public class Tree {
     }
 
     public Node getRoot() { return root; }
+    public NamePage getNamePage() { return namePage; }
+    public void setNamePage(NamePage namePage) { this.namePage = namePage; }
     public int getPrefLevel() { return prefLevel; }
     public void setPrefLevel(int prefLevel) { this.prefLevel = prefLevel; }
     public int getQueryLevel() { return queryLevel; }
@@ -101,9 +113,16 @@ public class Tree {
         if (expiredYear > 0 || expiredNote != null) f *= ScoreConfig.EXPIRED_FACTOR;
         if (nonTaiwan) f *= ScoreConfig.NON_TAIWAN_FACTOR;
         if (queryLevel == NO_QUERY) return f;
-        double q = ScoreConfig.queryFactor(queryLevel);
+        double q = namePage == null ? ScoreConfig.queryFactor(queryLevel) : ScoreConfig.nameFactor(namePage, queryLevel);
         if (isUnverified()) q *= ScoreConfig.UNVERIFIED_FACTOR;
         return q * f;
+    }
+
+    /**
+     * 加分前的分數：一般就是 treeScore。官方徵才頁會列出要求年資的正職，扣到負分不代表頁面不對，最低算 0（§6.13）。
+     */
+    public double getBaseScore() {
+        return namePage == NamePage.OFFICIAL ? Math.max(0, getScore()) : getScore();
     }
 
     /** root 的內容來自 Tavily（網頁讀不到），查詢相關度沒辦法用真的網頁驗證。 */
@@ -114,9 +133,10 @@ public class Tree {
     /**
      * §6.10 排序分數。treeScore 是負的時候改用除的：負分乘上小於 1 的係數會變得比較不負、反而往前排，
      * 除以係數才能讓係數小的一樣往後排。
+     * 名稱查詢（§6.13）先加上官網或徵才頁的加分，再乘係數。
      */
     public double getRankScore() {
-        double s = getScore();
+        double s = getBaseScore() + ScoreConfig.nameBonus(namePage);
         double f = getRankFactor();
         return s >= 0 ? s * f : s / f;
     }

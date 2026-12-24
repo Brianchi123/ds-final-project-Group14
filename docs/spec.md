@@ -197,6 +197,7 @@ Rank  Score  URL
 - **Q5（求職平台）**：一般搜尋的結果常被心得文、學校公告、課程頁占滿，求職平台上真正的職缺進不了候選。Q5 用 Tavily 的 `include_domains` 只搜尋 `ScoreConfig.PLATFORM_QUERY_HOSTS`（yourator.co、cake.me），字典查不到中文的英文輸入用 `xxx intern`。畫面上的查詢清單寫成「行銷 實習生（求職平台）」。
   - 2026-12-17 Stage 7 評估：「Python」只有 28 個候選頁，有搜尋的 Claude 找到的 5 筆裡 4 筆在 Yourator、1 筆在 Cake，本系統的候選裡一筆都沒有。
   - 實測：限定五個求職平台（含 104、1111、LinkedIn）時，回來的多半是 104 課程頁、Cake 文章、LinkedIn 個人頁與對岸文章，Yourator 一筆都沒有；只限 Yourator、Cake 並用「實習生」時，「Python 實習生」有 4 筆、「設計 實習生」有 5 筆真正的實習職缺。104、1111 的職缺本來就會出現在 Q1～Q4 裡。
+- **名稱查詢**（輸入是公司、機構或實驗室，§6.13）：最前面多送 `{名稱} 徵才 官網`；英文名稱或寫明實驗室時再加 `{名稱} 實驗室`。每次多 1～2 credits，領域查詢不受影響。
 - 地區選整個區域時，Q4 用該區域的主要城市（`ScoreConfig.REGION_QUERY_CITY`：北部→台北、中部→台中、南部→高雄、東部→花蓮、離島→澎湖），例如 `行銷 實習 台中`；職缺頁很少寫「中部」，用城市名比較找得到。比對時整個區域的縣市都算符合。
 
 ### 5.2 Tavily Search API（TavilySearchService）
@@ -513,6 +514,30 @@ Comparator<Tree> RANKING = Comparator.comparingDouble(Tree::getRankScore).revers
 - 不用標題相似度（不要求完全相同）：1111 同版型的不同職缺頁（「「行銷實習生」職缺- 2026年11月熱門工作機會」）、Medium 的 Part1 和 Part4、不同年份的同一計畫，相似度都超過 0.6，會被誤判為重複。
 - §15 原本把「依日期標示可能已過期」列為不做：當時「行銷」17 筆裡沒有過期的。13 組查詢的資料裡有 11 筆，所以改做；1111、Cake 標題的「2026年11月」是每月自動更新的字樣，一律是今年，不會被標成過期。
 
+### 6.13 名稱查詢：公司、機構、實驗室（NameQuery）
+
+2026-12-24 加入。使用者輸入「永豐金控」時，應該看到永豐金控的實習或徵才頁；輸入「soslab」時，應該看到那個實驗室的網站。領域查詢看的是「適不適合無經驗學生」，名稱查詢先看「是不是這個單位」，所以規則分開。
+
+**什麼算名稱**：單一個詞，而且不是 `FieldDictionary` 的領域、技能或職務（結尾是「師」「助理」「設計」…）。字典裡的公司（台積電、NVIDIA）算名稱。好幾個詞（「nvidia 行銷」）照原本的規則。結尾的「實驗室」「老師」「教授」「lab」去掉後才是名稱。
+
+**頁面類型與計分**：`rankScore = (treeScore + 加分) × 係數`
+
+| 類型 | 判斷 | 加分 | 查詢相關度係數 |
+| --- | --- | --- | --- |
+| 官方網站 | 網域有這個名稱（soslab.nccu.edu.tw），或標題是「名稱＋徵才詞」的短標題（永豐金控人才招募）；查實驗室時，學校網站上標題是該名稱的頁面 | 60，treeScore 最低算 0 | 1 |
+| 徵才頁 | 標題有名稱和徵才詞：求職平台、學校轉貼 | 20 | 最低 0.6 |
+| 標題有名稱 | — | 20 | 最低 0.3 |
+| 其他 | — | 0 | 同 §6.11，但完全沒提到是 0.01 |
+
+- 過期、非台灣、偏好、網頁讀不到的係數照乘。
+- 官方頁的 treeScore 最低算 0：徵才頁會列出要求年資的正職，綠藤生機「加入我們」頁因此是 −53 分。
+- 不算官方：求職平台、社群、新聞網站，官網的新聞區（趨勢科技 2019 年的徵才新聞稿），以及心得文、文章。
+- 同名的國外單位很多（soslab 有韓國公司、miulab 有杭州公司），所以網域比對還要是 .tw 或內容提到台灣；內文是韓文的算非台灣。
+- 同一個官方網域只有分數最高的一頁拿 60 分，其他頁降為徵才頁；有實習職缺行、標題又不同的不受限制。
+- 同一單位的其他寫法一起比對（永豐金控 → 永豐金、永豐銀行；中研院資訊所 → 中央研究院資訊科學研究所），不用「永豐」，因為永豐餘是別的公司。
+- 官網與實驗室的查詢各只取前 5 筆，不擠掉實習查詢的結果。
+- **只影響名稱查詢**：18 組測試查詢的名次與分數逐筆不變。
+
 ---
 
 ## 7. 讀取網頁與建樹
@@ -599,7 +624,7 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 | GET | `/api/stage1` | 無（使用伺服器上的 URL 檔） | Stage 1 排名表與關鍵字次數 |
 | GET | `/api/stage2` | 無 | Stage 2 排名與樹狀結構 |
 
-`TreeDTO`：`rank`、`url`、`title`、`domain`、`lang`、`treeScore`、`rankScore`、`rankFactor`、`tavilyRank`（0 表示實習站，§5.4）、`queryLevel`、`queryTag`、`unverified`、`expiredYear`（§6.12，0 表示沒有）、`reposts[]`（§6.12，重複轉貼的其他網址）、`prefLevel`、`prefTags[]`、`round`、`root: NodeDTO`；另外有 `snippet`（Tavily 摘要）、`pages` / `failedPages`（讀到的頁數 / 讀取失敗的頁數）。
+`TreeDTO`：`rank`、`url`、`title`、`domain`、`lang`、`treeScore`、`rankScore`、`rankFactor`、`baseScore`、`nameBonus`（§6.13）、`tavilyRank`（0 表示實習站，§5.4）、`queryLevel`、`queryTag`、`unverified`、`expiredYear`（§6.12，0 表示沒有）、`reposts[]`（§6.12，重複轉貼的其他網址）、`prefLevel`、`prefTags[]`、`round`、`root: NodeDTO`；另外有 `snippet`（Tavily 摘要）、`pages` / `failedPages`（讀到的頁數 / 讀取失敗的頁數）。
 `NodeDTO`：`url`、`title`、`depth`、`nodeScore`、`keywordCounts: {kw: {title, head, body}}`、`expCount`、`children[]`；另外有 `fetched`、`error`、`fallback`（root 讀取失敗、改用 Tavily 內容時的來源，例如 `Tavily raw_content`；這時 `error` 保留原本的失敗原因）。實作上 `keywordCounts` 是陣列 `keywords: [{keyword, group, weight, title, head, body, score}]`，與 Stage 2 共用。
 `meta` 另外有 `expandQueries`（自動延伸送出的查詢）、`failedQueries`、`candidates`（建樹的網址數，含 round 1）、`pagesFetched`、`pagesFailed`。改用 Tavily 內容的 root 不算「讀到」。
 `TreeDTO` 的 `round` 是 0 或 1，round 1 另有 `roundTerm`（來自哪個相關詞）；另外有 `queryLevel`、`queryTag`（§6.11）。
@@ -738,6 +763,7 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 | RelatedTermExtractor | df 相同時保留長詞；df 較高的短詞保留；過濾掉查詢詞、關鍵字、地區期別、數字和停用詞；開頭或結尾是虛字的片段（的工、個月）、通用詞（參與、團隊、university、email）不算；df 按網站計算（同一網站多頁只算 1）；只看前 10 名；最多 8 個 |
 | SearchCommand（Stage 4） | 自動延伸送出 2 個查詢、和 round 0 去重合併、標示 round 與相關詞；點選相關詞時查詢是「原始輸入 相關詞」；合併候選時文章頁排最後、名額不夠時先捨棄 |
 | SearchCommand（§5.4、§6.12） | 實習站職缺接在 Tavily 候選後面、不改變 Tavily 名次、用列表上的標題、不展開子連結；404 標「網頁已下架」，403 不標 |
+| NameQuery | 領域、技能、職務不算名稱；產生的查詢；同單位的其他寫法（不含永豐餘）；官方網站、徵才頁、心得文、官網新聞稿的分類；國外同名單位不算；同網域只有一頁拿滿加分；領域查詢的分數不變 |
 | InternSiteService | 只挑職稱同時有查詢詞與實習詞的職缺；跨列表去重、最多 5 筆；讀不到的列表略過並回報不完整；逾時時保留已讀到的列表（固定 HTML，不連網路） |
 | QueryExpander | 中文輸入、英文輸入、字典查不到、有偏好四種情況，產生的查詢都正確；公司名（NVIDIA → 輝達 實習）；多個詞逐詞翻譯；Q5 只搜尋 Yourator、Cake（include_domains）；非台灣頁面乘 0.3 |
 | URL 正規化 | 去掉 fragment、utm、ref、locale/lang/hsLang 參數後，視為同一個網址；其他參數保留 |
@@ -811,6 +837,7 @@ proposal 原本的 Swing 介面改為網站，沿用 repo 既有的 Spring Boot 
 17. **文章頁、相關詞雜訊、新領域比對詞**（§4.4、§6.11）：使用者查「PM＋台北」時前 10 名有 104 college、Medium、Yourator 專欄等文章。網址是部落格、專欄路徑或文章平台的頁面最高只算「提到」；心得詞只看標題的頁面名稱；相關詞去掉通用詞與切在詞中間的片段；人資、會計、業務、法務補上同義詞。
 18. **內文過期、付費方案、系所制度頁、更多國外地名、文章排最後**（§5.3、§6.11、§6.12）：「設計」前 5 名仍是 0、「PM」第 5～9 名是文章、英文職缺標題超過 40 字、「會計」前 10 名有系所制度頁、美國的實習沒被標成「可能不在台灣」。內文「停止招募」或截止日已過也算過期；半形字算 0.5 字；系所頁內文招募詞少於 2 種最高只算「提到」；加入美日韓歐與東南亞地名；合併候選時文章排最後。Q5 改要 20 筆試過但變差，沒有採用。
 19. **直接讀取實習站、網頁已下架、設計的排除詞**（§5.4、§6.11、§6.12）：「設計」前 5 名仍是 0，原因是候選裡沒有開放中的職缺。加入大港青年實習站的公開列表；404／410 與實習結束日已過算過期；硬體、晶片的設計不算「設計」。`EXPIRED_FACTOR` 維持 0.5（試算 0.3 沒有改善）。
+20. **名稱查詢**（§5.1、§6.13）：輸入公司或實驗室名稱時，官網常常不在候選裡，不相關但「實習」很多的文章反而排在前面。多送找官網的查詢，官方網站與徵才頁加分，沒提到該單位的頁面壓低。
 
 ## 15. 不在範圍
 

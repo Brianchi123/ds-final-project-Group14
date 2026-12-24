@@ -466,6 +466,77 @@ public final class ScoreConfig {
     /** §6.12 標題相同、而且 root 內文的字元 bigram Jaccard 相似度至少這麼多，才算同一則公告。 */
     public static final double DUPLICATE_BODY_SIMILARITY = 0.5;
 
+    // ---- §6.13 名稱查詢（公司、機構、實驗室）----
+    /**
+     * 官方網站與官方徵才頁的加分。徵才頁的「實習」次數少，樹分數常只有 0～30，沒有加分時排不過轉貼的公告。
+     * 2026-12-24 用 12 個名稱測試 0／20／40／60／80／120：官方頁進前 3 名的有 3／8／9／10／10／10 個，取最小的 60。
+     */
+    public static final double NAME_OFFICIAL_BONUS = 60;
+    /** 標題有名稱的頁面（別人刊登的徵才頁、介紹頁）的加分。 */
+    public static final double NAME_TITLE_BONUS = 20;
+    /** 徵才頁、標題有名稱的頁面，查詢相關度係數最低是這麼多（沒有實習職缺行時也不會被壓到 0.15）。 */
+    public static final double NAME_JOBS_MIN_FACTOR = 0.6;
+    public static final double NAME_TITLE_MIN_FACTOR = 0.3;
+    /** 完全沒提到這個單位的頁面。領域查詢是 0.1；名稱查詢用 0.1 時，不相關但「實習」很多的文章仍排在前 5 名。 */
+    public static final double NAME_ABSENT_FACTOR = 0.01;
+
+    public static double nameBonus(Tree.NamePage p) {
+        if (p == Tree.NamePage.OFFICIAL) return NAME_OFFICIAL_BONUS;
+        return p == Tree.NamePage.JOBS || p == Tree.NamePage.TITLE ? NAME_TITLE_BONUS : 0;
+    }
+
+    public static double nameFactor(Tree.NamePage p, int queryLevel) {
+        double f = queryLevel == 0 ? NAME_ABSENT_FACTOR : queryFactor(queryLevel);
+        return switch (p) {
+            case OFFICIAL -> 1;
+            case JOBS -> Math.max(f, NAME_JOBS_MIN_FACTOR);
+            case TITLE -> Math.max(f, NAME_TITLE_MIN_FACTOR);
+            case NONE -> f;
+        };
+    }
+
+    /** 官網、實驗室的查詢只取前幾筆，不擠掉實習查詢的結果。 */
+    public static final int NAME_QUERY_RESULTS = 5;
+    /** 英文名稱至少幾個字才和網域比對。 */
+    public static final int NAME_HOST_MIN_CHARS = 3;
+    /** 內文至少這麼多韓文字就當成韓國的同名單位（soslab.co）。 */
+    public static final int NAME_FOREIGN_MIN_CHARS = 20;
+    /** 官方頁的標題是「名稱＋徵才詞」（永豐金控人才招募），比名稱最多長幾個字；新聞標題更長。 */
+    public static final int NAME_TITLE_EXTRA_CHARS = 8;
+    /** 輸入結尾是這些時當成實驗室，去掉後才是名稱。長的在前面。 */
+    public static final List<String> NAME_LAB_SUFFIXES = List.of(
+            "老師的實驗室", "老師實驗室", "教授實驗室", "實驗室", "研究室", "老師", "教授", "lab");
+    /** 徵才頁的標題詞。 */
+    public static final List<String> NAME_JOB_WORDS = List.of("徵才", "招募", "職缺", "工作機會", "加入我們", "人才", "誠徵",
+            "career", "careers", "jobs", "hiring", "join us", "recruitment", "實習", "intern", "internship");
+    /** 同一單位的其他寫法：把結尾換掉（永豐金控 → 永豐銀行）。長的在前面。 */
+    public static final java.util.Map<String, List<String>> NAME_SUFFIX_VARIANTS = orderedMap(
+            "股份有限公司", List.of(""), "有限公司", List.of(""), "公司", List.of(""),
+            "金融控股", List.of("金控", "金", "銀行", "銀", "商業銀行", "證券", "金證券", "人壽", "人才"),
+            "金控", List.of("金融控股", "金", "銀行", "銀", "商業銀行", "證券", "金證券", "人壽", "人才"),
+            "銀行", List.of("商業銀行", "金控", "銀"),
+            "集團", List.of(""));
+    /** 簡稱 → 全名。 */
+    public static final java.util.Map<String, String> NAME_ABBREVIATIONS = java.util.Map.of(
+            "中研院", "中央研究院", "資訊所", "資訊科學研究所", "工研院", "工業技術研究院");
+    /** 中文名稱開頭 → 官網網域的一段（中文名稱看不出英文網域時）；沒列的公司靠標題判斷。 */
+    public static final java.util.Map<String, List<String>> NAME_HOSTS = orderedMap(
+            "永豐", List.of("sinopac"), "玉山", List.of("esunbank", "esunfhc"), "國泰", List.of("cathayholdings", "cathaybk", "cathaylife"),
+            "富邦", List.of("fubon"), "中信", List.of("ctbcbank", "ctbcholding"), "台新", List.of("taishinbank", "taishinholdings"),
+            "工研院", List.of("itri"), "資策會", List.of("iii"), "中研院", List.of("sinica"), "誠品", List.of("eslite", "eslitecorp"),
+            "中華電信", List.of("cht"), "台達電", List.of("deltaww"));
+    /**
+     * 官網的新聞區不算官方徵才頁。2026-12-24「趨勢科技」：2019、2021 年的徵才新聞稿拿到官網加分，排在 2026 年的實習公告前面。
+     */
+    public static final List<String> NAME_NEWS_PATHS = List.of("news", "newsroom", "press", "press-release", "press-releases", "media");
+    /** 求職平台、社群、新聞、百科：不會是官方網站。 */
+    public static final List<String> NAME_THIRD_PARTY_HOSTS = List.of(
+            "104.com.tw", "1111.com.tw", "518.com.tw", "yourator.co", "cakeresume.com", "cake.me", "linkedin.com",
+            "chickpt.com.tw", "yes123.com.tw", "indeed.com", "glassdoor.com", "facebook.com", "instagram.com",
+            "threads.com", "threads.net", "youtube.com", "ptt.cc", "dcard.tw", "wikipedia.org", "udn.com", "ctee.com.tw",
+            "yahoo.com", "cna.com.tw", "ltn.com.tw", "chinatimes.com", "newtalk.tw", "moneydj.com", "tavily.com",
+            "salary.tw", "businessweekly.com.tw", "medium.com");
+
     public static double queryFactor(int queryLevel) {
         return QUERY_FACTOR[Math.max(0, Math.min(queryLevel, QUERY_FACTOR.length - 1))];
     }
