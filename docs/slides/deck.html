@@ -160,7 +160,7 @@
       <tr><td class="mono">controller</td><td>首頁、Stage 1／2 頁面、<span class="mono">/api/search</span></td></tr>
       <tr><td class="mono">command</td><td>Facade（Singleton）、SearchCommand、RelatedCommand</td></tr>
       <tr><td class="mono">core</td><td>Keyword、Node、Tree、BoManager、<b>ScoreConfig</b></td></tr>
-      <tr><td class="mono">service</td><td>Tavily、建樹、讀網頁、查詢相關度、公司名稱、偏好、過期、非台灣、相關詞</td></tr>
+      <tr><td class="mono">service</td><td>Tavily、建樹、讀網頁、讀懂輸入、查詢相關度、公司名稱、偏好、過期、非台灣、相關詞</td></tr>
       <tr><td class="mono">config</td><td>每個 IP 每分鐘最多 5 次搜尋</td></tr>
     </table>
     <div style="display:flex;flex-direction:column;gap:14px">
@@ -347,12 +347,40 @@ post-order：先算子節點，再算父節點</div>
   <div class="num">11</div>
 </section>
 
-<!-- 12 測試結果 -->
+<!-- 12 問題與優化 4 -->
+<section class="slide">
+  <div class="kicker">設計流程 · 遇到的問題</div>
+  <h1>問題與優化（四）：換沒測過的公司，還有沒有用？</h1>
+  <div class="pf">
+    <div class="h">問題</div><div class="h">怎麼改</div><div class="h">結果</div>
+    <div><b>總表、標籤頁排第 1</b><br>只在內文列出公司名稱一次</div>
+    <div>標題和網域都看不出是這家公司時，係數最高 0.15</div>
+    <div class="res">資誠第 1 名：總表 → PwC 實習公告</div>
+    <div><b>2005 年的新聞排第 2</b><br>標題沒有年份</div>
+    <div>看新聞區網址裡的日期，舊的算過期</div>
+    <div class="res">友達：2026 年說明會升到第 2</div>
+    <div><b>簡稱、網域對不到官網</b></div>
+    <div>簡稱與全名互相對照，補官網網域</div>
+    <div class="res">中央氣象署的官網 第 23 → 第 1</div>
+    <div><b>「永豐金控 實習」找不到官網</b></div>
+    <div>搜尋前去掉「實習、職缺」，地區與期別轉成偏好</div>
+    <div class="res">和輸入「永豐金控」結果相同</div>
+  </div>
+  <table style="margin-top:20px">
+    <tr><th>官網進前 3 名</th><th class="r">修改前</th><th class="r">修改後</th></tr>
+    <tr><td>20 個名稱（看過結果後才修）</td><td class="r">11</td><td class="r">14</td></tr>
+    <tr class="hl"><td>8 個全新名稱（驗證用）</td><td class="r">3</td><td class="r">3</td></tr>
+  </table>
+  <p class="small muted" style="margin-top:12px">進步主要來自補上的對照表；全新名稱沒有變差，也沒有進步。領域查詢的名次與分數不變。</p>
+  <div class="num">12</div>
+</section>
+
+<!-- 13 測試結果 -->
 <section class="slide">
   <div class="kicker">測試結果</div>
   <h1>測試與驗收</h1>
   <div class="grid3" style="margin-bottom:20px">
-    <div class="card"><div class="big">207</div><p class="small" style="margin-top:8px">JUnit 測試全部通過。計分、regex、樹、排序、偏好都有測試；不連網路（Mockito 模擬 Tavily、固定的 HTML 檔）</p></div>
+    <div class="card"><div class="big">218</div><p class="small" style="margin-top:8px">JUnit 測試全部通過。計分、regex、樹、排序、偏好都有測試；不連網路（Mockito 模擬 Tavily、固定的 HTML 檔）</p></div>
     <div class="card"><div class="big">0 / 0</div><p class="small" style="margin-top:8px">年資 regex 在 195 句真實職缺句子（中文 100、英文 95）上的漏抓／誤抓</p></div>
     <div class="card"><div class="big">0.49</div><p class="small" style="margin-top:8px">13 組測試查詢的 P@5（前 5 名中適合的比例），Tavily 原始排序是 0.12</p></div>
   </div>
@@ -374,10 +402,10 @@ post-order：先算子節點，再算父節點</div>
       </ul>
     </div>
   </div>
-  <div class="num">12</div>
+  <div class="num">13</div>
 </section>
 
-<!-- 13 畫面 -->
+<!-- 14 畫面 -->
 <section class="slide">
   <div class="kicker">測試結果 · 實際畫面</div>
   <h1>搜尋「Python」：每一筆都看得到為什麼排在這裡</h1>
@@ -390,10 +418,10 @@ post-order：先算子節點，再算父節點</div>
       <div class="card"><h2>樹狀結構</h2><p class="small">展開後看每個子頁面的關鍵字次數與分數</p></div>
     </div>
   </div>
-  <div class="num">13</div>
+  <div class="num">14</div>
 </section>
 
-<!-- 14 LLM 比較：方法 -->
+<!-- 15 LLM 比較：方法 -->
 <section class="slide">
   <div class="kicker">跟 LLM 對比 · 方法</div>
   <h1>同一組查詢，比較四種找實習的方式</h1>
@@ -411,10 +439,10 @@ post-order：先算子節點，再算父節點</div>
     </div>
   </div>
   <p class="small muted" style="margin-top:18px">適合 = 有和查詢相關、現在或即將可申請的實習；不要求 1 年以上經驗；在台灣；不是心得文、課程廣告、懶人包、新聞。年資、偏好、連結有效性用網站本身的規則自動檢查。</p>
-  <div class="num">14</div>
+  <div class="num">15</div>
 </section>
 
-<!-- 15 LLM 比較：結果 -->
+<!-- 16 LLM 比較：結果 -->
 <section class="slide">
   <div class="kicker">跟 LLM 對比 · 結果</div>
   <h1>P@5：前 5 名中適合無經驗學生的比例</h1>
@@ -439,10 +467,10 @@ post-order：先算子節點，再算父節點</div>
       <tr><td>每組查詢耗時</td><td class="r">約 30 秒</td><td class="r">—</td><td class="r">—</td><td class="r">2.4～4.4 分</td></tr>
     </table>
   </div>
-  <div class="num">15</div>
+  <div class="num">16</div>
 </section>
 
-<!-- 16 解讀 -->
+<!-- 17 解讀 -->
 <section class="slide">
   <div class="kicker">跟 LLM 對比 · 解讀</div>
   <h1>本搜尋引擎有效用；LLM 要能上網才有用，而且很慢</h1>
@@ -464,10 +492,10 @@ post-order：先算子節點，再算父節點</div>
       <p class="small">Python、設計在本系統、Tavily、Claude 無搜尋都是 0 分，只有 Claude 有搜尋找得到 → 發現候選裡沒有求職平台職缺、技能寫在條件欄、對岸頁面混入。修正後 Python、設計各有 1 筆。</p>
     </div>
   </div>
-  <div class="num">16</div>
+  <div class="num">17</div>
 </section>
 
-<!-- 17 限制與下一步 -->
+<!-- 18 限制與下一步 -->
 <section class="slide">
   <div class="kicker">限制與下一步</div>
   <h1>還沒解決的事</h1>
@@ -487,14 +515,15 @@ post-order：先算子節點，再算父節點</div>
         <li>設計只有 1 筆適合：開放中的職缺少，實習站目前只涵蓋高雄，可再加其他縣市的公開列表</li>
         <li>PM 的候選職缺不夠：求職平台查詢多要 10 筆反而變差（Tavily 回另一組結果）</li>
         <li>標題沒有地名的國外實習抓不到</li>
-        <li>公司、實驗室的官網要 Tavily 有收錄才找得到（玉山銀行、鼎泰豐的官網沒進前面）</li>
+        <li>公司、實驗室的官網要 Tavily 有收錄才找得到（長榮航空、緯創、DSNS 實驗室都沒有）</li>
+        <li>Google、蝦皮前 3 名有國外整理站</li>
       </ul>
     </div>
   </div>
-  <div class="num">17</div>
+  <div class="num">18</div>
 </section>
 
-<!-- 18 結尾 -->
+<!-- 19 結尾 -->
 <section class="slide cover">
   <div class="title">謝謝<i>.</i></div>
   <div class="sub">Demo：搜尋「行銷」→ 加上台北＋暑期 → 點相關詞 → 搜尋「永豐金控」→ 手機開啟</div>
