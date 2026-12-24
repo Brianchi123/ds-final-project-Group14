@@ -80,13 +80,20 @@ public class QueryRelevance {
     private final String display;
     /** §6.13 輸入是公司、機構或實驗室名稱時才有。 */
     private final Optional<NameQuery> name;
+    /** 名稱是第幾個 matcher；-1 表示不是名稱查詢。 */
+    private int nameIndex = -1;
 
     public QueryRelevance(String query) {
         this.name = NameQuery.of(query);
-        for (String word : words(query)) {
+        List<String> words = words(query);
+        for (String word : words) {
             Map<String, List<String>> dict = new LinkedHashMap<>();
             Set<String> terms = termsOf(word);
-            name.ifPresent(n -> terms.addAll(n.terms()));
+            boolean isName = name.isPresent() && (words.size() == 1 || word.equals(name.get().name()));
+            if (isName) {
+                terms.addAll(name.get().terms());
+                nameIndex = matchers.size();
+            }
             dict.put(QUERY, List.copyOf(terms));
             List<String> excluded = FieldDictionary.excludedTerms(word);
             if (!excluded.isEmpty()) dict.put(EXCLUDED, excluded);
@@ -141,7 +148,13 @@ public class QueryRelevance {
         String note = raw > MENTION ? capNote(tree.getRoot()) : null;
         int level = note != null ? MENTION : raw;
         tree.setQueryLevel(level);
-        name.ifPresent(n -> n.apply(tree, tavilySnippet));
+        name.ifPresent(n -> {
+            int field = matchers.size() == 1 ? Tree.NO_FIELD : ROOT_POSTING;
+            for (int i = 0; i < matchers.size(); i++) {
+                if (i != nameIndex) field = Math.min(field, level(matchers.get(i), skills.get(i), tree, tavilySnippet));
+            }
+            n.apply(tree, tavilySnippet, level(matchers.get(nameIndex), false, tree, tavilySnippet), field);
+        });
         tree.setCapNote(note);
         return level;
     }
@@ -316,9 +329,9 @@ public class QueryRelevance {
     public String tag(Tree t) {
         String base = tag(t.getQueryLevel(), t.getCapNote(), t.isUnverified());
         if (t.getNamePage() == Tree.NamePage.OFFICIAL) {
-            return t.getQueryLevel() == ROOT_POSTING ? base + "・官方網站" : "「" + display + "」官方網站";
+            return t.getQueryLevel() == ROOT_POSTING ? base + "・官方網站" : "「" + name.map(NameQuery::name).orElse(display) + "」官方網站";
         }
-        if (t.getNamePage() == Tree.NamePage.JOBS && t.getQueryLevel() < CHILD_POSTING) return "「" + display + "」徵才頁";
+        if (t.getNamePage() == Tree.NamePage.JOBS && t.getQueryLevel() < CHILD_POSTING) return "「" + name.map(NameQuery::name).orElse(display) + "」徵才頁";
         return base;
     }
 

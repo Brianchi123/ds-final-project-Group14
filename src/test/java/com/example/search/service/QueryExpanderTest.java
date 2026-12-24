@@ -97,7 +97,7 @@ class QueryExpanderTest {
         assertEquals(Optional.empty(), FieldDictionary.toEnglish("行銷 社群經營"));      // 有中文詞查不到
         assertEquals(Optional.of("google 行銷"), FieldDictionary.toChinese("google marketing"));
         assertEquals(Optional.empty(), FieldDictionary.toChinese("deep learning"));     // 一個都翻不到
-        assertEquals(List.of("nvidia 行銷 實習", "nvidia 行銷 實習生 招募", "nvidia marketing internship Taiwan",
+        assertEquals(List.of("nvidia 徵才 官網", "nvidia 行銷 實習", "nvidia 行銷 實習生 招募", "nvidia marketing internship Taiwan",
                 "nvidia 行銷 實習生（求職平台）"),
                 expander.expand("nvidia 行銷", UserPreference.NONE));
     }

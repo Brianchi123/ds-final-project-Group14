@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * §5.1 查詢擴展：一次輸入產生 3～5 個 Tavily 查詢。
+ * §5.1 查詢擴展：一次輸入產生 3～6 個 Tavily 查詢。
  * <pre>
  *   Q1 一律                          {中文詞} 實習
  *   Q2 一律                          {中文詞} 實習生 招募

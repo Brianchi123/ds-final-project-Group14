@@ -15,6 +15,7 @@ import com.example.search.service.DuplicateFolder;
 import com.example.search.service.ExpiryDetector;
 import com.example.search.service.ForeignDetector;
 import com.example.search.service.HTMLHandler;
+import com.example.search.service.InputParser;
 import com.example.search.service.InternSiteService;
 import com.example.search.service.NameQuery;
 import com.example.search.service.PreferenceMatcher;
@@ -99,8 +100,9 @@ public class SearchCommand extends AbstractCommand {
      * @throws TavilyUnavailableException round 0 的所有查詢都失敗，而且沒有快取（§11：回 503）
      */
     @Override
-    public SearchResponse execute(SearchRequest request) {
+    public SearchResponse execute(SearchRequest input) {
         long start = System.currentTimeMillis();
+        SearchRequest request = InputParser.parse(input);
         QueryRelevance relevance = new QueryRelevance(request.query());
         List<String> failed = new ArrayList<>();
 
@@ -200,7 +202,7 @@ public class SearchCommand extends AbstractCommand {
             Tree t = built.trees().get(i);
             String snippet = sources.get(i).result().content();
             matcher.apply(t, snippet, request.preference());
-            t.setExpiredYear(ExpiryDetector.expiredYear(t.getRoot().getTitle(), year));
+            t.setExpiredYear(ExpiryDetector.expiredYear(t.getRoot().getTitle(), t.getRoot().getUrl(), year));
             // 截止日常寫在小標（九典「// 收件截止日期 //」是 h3）
             t.setExpiredNote(HTMLHandler.isGone(t.getRoot().getError()) ? GONE_NOTE : ExpiryDetector.closedNote(
                     t.getRoot().getHeadText() + "\n" + t.getRoot().getBodyText(), LocalDate.now(clock)));

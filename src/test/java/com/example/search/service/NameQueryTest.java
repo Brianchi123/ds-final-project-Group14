@@ -20,17 +20,17 @@ class NameQueryTest {
 
     private static Tree.NamePage kind(String query, String url, String title, String body) {
         Tree t = tree(url, title, body);
-        NameQuery.of(query).orElseThrow().apply(t, "");
+        NameQuery.of(query).orElseThrow().apply(t, "", 1, Tree.NO_FIELD);
         return t.getNamePage();
     }
 
     @Test
     void fieldsAndSkillsAreNotNames() {
         for (String q : List.of("行銷", "設計", "Python", "PM", "software engineering", "marketing", "資料分析",
-                "nvidia 行銷", "護理師", "網頁設計", "攝影", "AI", "Rust")) {
+                "護理師", "網頁設計", "攝影", "AI", "Rust")) {
             assertTrue(NameQuery.of(q).isEmpty(), q);
         }
-        for (String q : List.of("永豐金控", "台積電", "NVIDIA", "soslab", "綠藤生機", "郁方老師實驗室")) {
+        for (String q : List.of("永豐金控", "台積電", "NVIDIA", "soslab", "綠藤生機", "郁方老師實驗室", "nvidia 行銷")) {
             assertTrue(NameQuery.of(q).isPresent(), q);
         }
     }
@@ -78,7 +78,7 @@ class NameQueryTest {
     void foreignNamesakesAreNotOfficial() {
         assertEquals(Tree.NamePage.NONE, kind("miulab", "https://miulab.com/en/index.html", "Hangzhou Instruments", "laboratory"));
         Tree korean = tree("https://soslab.co", "SOSLAB", "고정형 라이다 솔루션 공급업체 에스오에스랩 회사 소개 채용 정보");
-        NameQuery.of("soslab").orElseThrow().apply(korean, "");
+        NameQuery.of("soslab").orElseThrow().apply(korean, "", 1, Tree.NO_FIELD);
         assertEquals(Tree.NamePage.NONE, korean.getNamePage());
         assertTrue(korean.isNonTaiwan());
     }
@@ -112,5 +112,75 @@ class NameQueryTest {
         new QueryRelevance("行銷").apply(t, "");
         assertNull(t.getNamePage());
         assertEquals(t.getScore() * t.getRankFactor(), t.getRankScore(), 1e-9);
+    }
+
+    @Test
+    void companyWithField() {
+        assertEquals(List.of("永豐金控 徵才 官網"), NameQuery.of("永豐金控 行銷").orElseThrow().queries());
+        assertTrue(NameQuery.of("社群 小編").isEmpty());   // 兩個都不是領域，分不出哪個是名稱
+        QueryRelevance rel = new QueryRelevance("永豐金控 行銷");
+        String body = "實習 ".repeat(10);
+        Tree both = tree("https://a.com/1", "永豐金控行銷實習生", body);
+        Tree company = tree("https://a.com/2", "永豐金控人事實習生招募", body);
+        Tree field = tree("https://a.com/3", "行銷實習生招募", body);
+        Tree none = tree("https://a.com/4", "暑期實習生招募", body);
+        for (Tree t : List.of(both, company, field, none)) rel.apply(t, "");
+        assertTrue(both.getRankScore() > company.getRankScore());
+        assertTrue(company.getRankScore() > field.getRankScore());
+        assertTrue(field.getRankScore() > none.getRankScore());
+    }
+
+    @Test
+    void pagesThatOnlyListTheNameRankBelowItsOwnPosting() {
+        QueryRelevance rel = new QueryRelevance("資誠");
+        Tree list = tree("https://www.example.com/job-radar", "2027 實習職缺｜41 家外商與知名企業・職缺雷達",
+                "資誠 實習生\n" + "實習 ".repeat(60));
+        Tree posting = tree("https://account.usc.edu.tw/p/1", "資誠聯合會計師事務所審計服務中心一年期實習生招募", "實習 ".repeat(10));
+        rel.apply(list, "");
+        rel.apply(posting, "");
+        assertTrue(list.getScore() > posting.getScore());
+        assertEquals(QueryRelevance.ROOT_POSTING, list.getQueryLevel());
+        assertEquals(ScoreConfig.NAME_NOT_IN_TITLE_MAX_FACTOR, list.getRankFactor(), 1e-9);
+        assertTrue(posting.getRankScore() > list.getRankScore());
+    }
+
+    @Test
+    void shortNameEnglishNameOrMissingTitleIsNotOnlyListed() {
+        String body = "永豐金控 實習生";
+        for (Tree t : List.of(
+                tree("https://www.facebook.com/x", "職缺統整｜2026 SinoPac 永豐暑期計畫", body),   // 標題寫簡稱、英文名
+                tree("https://a.edu.tw/file.pdf", "https://a.edu.tw/file.pdf", body))) {            // PDF 沒有標題
+            new QueryRelevance("永豐金控").apply(t, "");
+            assertEquals(1, t.getRankFactor(), 1e-9, t.getRoot().getTitle());
+        }
+    }
+
+    @Test
+    void abbreviationsMatchFullNamesBothWays() {
+        assertTrue(NameQuery.variants("國網中心").contains("國家高速網路與計算中心"));
+        assertTrue(NameQuery.variants("國家衛生研究院").contains("國衛院"));
+        assertEquals(Tree.NamePage.OFFICIAL, kind("國網中心", "https://www.nchc.org.tw/Page?itemid=38",
+                "人才招募-國家高速網路與計算中心", ""));
+        assertEquals(Tree.NamePage.OFFICIAL, kind("工業技術研究院", "https://www.itri.org.tw/career", "加入工研院", ""));
+    }
+
+    @Test
+    void onlyTheKnownDomainIsOfficial() {
+        assertEquals(Tree.NamePage.OFFICIAL, kind("長榮航空", "https://www.evaair.com/zh-tw/careers", "人才招募", "長榮航空"));
+        assertEquals(Tree.NamePage.JOBS, kind("長榮航空", "https://www.acda.org.tw/my-post", "長榮航空/飛行機師招募", ""));
+        assertEquals(Tree.NamePage.JOBS, kind("KKday", "https://jobboard.example.com/kkday-2", "KKday Jobs & Careers", ""));
+    }
+
+    @Test
+    void onlyOneOfficialPageUnrelatedToRecruiting() {
+        Tree jobs = tree("https://www.nhri.edu.tw/research", "大專生實習-國家衛生研究院", "");
+        Tree lab = tree("https://newcore.nhri.edu.tw", "核心儀器設施中心 – 國家衛生研究院", "");
+        Tree news = tree("https://ttic.nhri.edu.tw/a", "癌症治療新戰略 – 國家衛生研究院", "");
+        List<Tree> all = List.of(jobs, lab, news);
+        for (Tree t : all) new QueryRelevance("國家衛生研究院").apply(t, "");
+        assertTrue(all.stream().allMatch(t -> t.getNamePage() == Tree.NamePage.OFFICIAL));
+        NameQuery.limitOfficialPages(all);
+        assertEquals(Tree.NamePage.OFFICIAL, jobs.getNamePage());
+        assertEquals(1, all.stream().filter(t -> t != jobs && t.getNamePage() == Tree.NamePage.OFFICIAL).count());
     }
 }

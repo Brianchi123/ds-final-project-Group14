@@ -40,6 +40,12 @@ public class Tree {
     }
 
     private NamePage namePage;
+    private int nameLevel;
+    private int fieldLevel = NO_FIELD;
+    /** 名稱只出現在內文（職缺總表、標籤頁），標題和網域都看不出是這個單位。 */
+    private boolean onlyListed;
+    /** 名稱查詢只有名稱、沒有加領域。 */
+    public static final int NO_FIELD = -1;
 
     public static final int NO_QUERY = -1;
 
@@ -88,6 +94,12 @@ public class Tree {
     public Node getRoot() { return root; }
     public NamePage getNamePage() { return namePage; }
     public void setNamePage(NamePage namePage) { this.namePage = namePage; }
+    /** 名稱、領域各自的查詢相關度等級（{@link ScoreConfig#nameFactor}）。 */
+    public void setNameLevels(int nameLevel, int fieldLevel) {
+        this.nameLevel = nameLevel;
+        this.fieldLevel = fieldLevel;
+    }
+    public void setOnlyListed(boolean onlyListed) { this.onlyListed = onlyListed; }
     public int getPrefLevel() { return prefLevel; }
     public void setPrefLevel(int prefLevel) { this.prefLevel = prefLevel; }
     public int getQueryLevel() { return queryLevel; }
@@ -113,7 +125,8 @@ public class Tree {
         if (expiredYear > 0 || expiredNote != null) f *= ScoreConfig.EXPIRED_FACTOR;
         if (nonTaiwan) f *= ScoreConfig.NON_TAIWAN_FACTOR;
         if (queryLevel == NO_QUERY) return f;
-        double q = namePage == null ? ScoreConfig.queryFactor(queryLevel) : ScoreConfig.nameFactor(namePage, queryLevel);
+        double q = namePage == null ? ScoreConfig.queryFactor(queryLevel)
+                : ScoreConfig.nameFactor(namePage, queryLevel, nameLevel, fieldLevel, onlyListed);
         if (isUnverified()) q *= ScoreConfig.UNVERIFIED_FACTOR;
         return q * f;
     }

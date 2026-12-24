@@ -9,6 +9,7 @@ import com.example.search.core.Tree;
 import com.example.search.core.UrlNormalizer;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -32,7 +33,9 @@ public final class NameQuery {
 
     private static final Pattern HANGUL = Pattern.compile("[\\uac00-\\ud7a3]");
     private static final Pattern NEWS_PATH = Pattern.compile(
-            "/(?:" + String.join("|", ScoreConfig.NAME_NEWS_PATHS) + ")(?:[/?#]|$)", Pattern.CASE_INSENSITIVE);
+            "/(?:" + String.join("|", ScoreConfig.NAME_NEWS_PATHS) + ")(?:[_-][\\w-]*)?(?:[/?#]|$)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern JOB_URL = Pattern.compile(
+            "[/.](?:" + String.join("|", ScoreConfig.NAME_JOB_URL_WORDS) + ")(?:[/.?#]|$)", Pattern.CASE_INSENSITIVE);
     private static final DictionaryMatcher JOB = new DictionaryMatcher(Map.of("job", ScoreConfig.NAME_JOB_WORDS), false);
     private static final DictionaryMatcher TAIWAN = new DictionaryMatcher(Map.of("tw", ScoreConfig.TAIWAN_WORDS), false);
 
@@ -44,6 +47,8 @@ public final class NameQuery {
     private final Set<String> terms = new LinkedHashSet<>();
     private final Set<String> hostTokens = new LinkedHashSet<>();
     private final Set<String> aliasHosts = new LinkedHashSet<>();
+    /** 標題有這些字時也看得出是這個單位（「2026 SinoPac 永豐暑期實習計畫」），但不算標題有名稱、不加分。 */
+    private final Set<String> titleWords = new LinkedHashSet<>();
     private final DictionaryMatcher matcher;
 
     private NameQuery(String name, boolean lab) {
@@ -58,27 +63,48 @@ public final class NameQuery {
             if (s.matches("[a-z0-9]{" + ScoreConfig.NAME_HOST_MIN_CHARS + ",}")) hostTokens.add(s);
         }
         ScoreConfig.NAME_HOSTS.forEach((prefix, h) -> {
-            if (name.startsWith(prefix)) aliasHosts.addAll(h);
+            if (terms.stream().anyMatch(t -> t.startsWith(prefix))) {
+                aliasHosts.addAll(h);
+                titleWords.add(prefix);
+            }
         });
+        titleWords.addAll(aliasHosts);
         matcher = new DictionaryMatcher(Map.of("n", List.copyOf(terms)), false);
     }
 
-    /** 輸入是名稱時回傳 NameQuery；是領域、技能，或好幾個詞時是 empty（照原本的規則）。 */
+    /**
+     * 輸入有一個名稱時回傳 NameQuery：單獨一個名稱，或一個名稱加領域、技能（「永豐金控 行銷」）。
+     * 加領域時名稱要看得出是公司或機構：「行銷 社群經營」的「社群經營」不是。其他情況是 empty，照原本的規則。
+     */
     public static Optional<NameQuery> of(String query) {
         String q = query.strip().replaceAll("\\s+", " ");
         String core = q;
         boolean lab = false;
         for (String s : ScoreConfig.NAME_LAB_SUFFIXES) {
             if (core.toLowerCase(Locale.ROOT).endsWith(s) && core.length() > s.length()) {
-                String head = core.substring(0, core.length() - s.length()).strip();
-                if (s.charAt(0) < 128 && !core.substring(0, core.length() - s.length()).endsWith(" ")) continue;
-                core = head;
+                String head = core.substring(0, core.length() - s.length());
+                if (s.charAt(0) < 128 && !head.endsWith(" ")) continue;
+                core = head.strip();
                 lab = true;
                 break;
             }
         }
-        if (core.isEmpty() || core.indexOf(' ') >= 0 || FieldDictionary.isField(core)) return Optional.empty();
-        return Optional.of(new NameQuery(core, lab));
+        if (core.isEmpty()) return Optional.empty();
+        if (core.indexOf(' ') < 0) {
+            return FieldDictionary.isField(core) ? Optional.empty() : Optional.of(new NameQuery(core, lab));
+        }
+        List<String> names = Arrays.stream(core.split(" ")).filter(w -> !FieldDictionary.isField(w)).toList();
+        return names.size() == 1 && looksLikeOrganisation(names.get(0))
+                ? Optional.of(new NameQuery(names.get(0), lab)) : Optional.empty();
+    }
+
+    private static boolean looksLikeOrganisation(String w) {
+        return FieldDictionary.isCompany(w) || ScoreConfig.NAME_HOSTS.keySet().stream().anyMatch(w::startsWith)
+                || ScoreConfig.NAME_ORGANISATION_SUFFIXES.stream().anyMatch(s -> w.length() > s.length() && w.endsWith(s));
+    }
+
+    public String name() {
+        return name;
     }
 
     /** §5.1 多送的查詢。 */
@@ -110,12 +136,13 @@ public final class NameQuery {
         for (Map.Entry<String, String> e : ScoreConfig.NAME_ABBREVIATIONS.entrySet()) {
             for (String t : List.copyOf(out)) if (t.contains(e.getKey())) out.add(t.replace(e.getKey(), e.getValue()));
             if (term.contains(e.getKey())) out.add(term.replace(e.getKey(), e.getValue()));
+            if (term.contains(e.getValue())) out.add(term.replace(e.getValue(), e.getKey()));
         }
         return out;
     }
 
-    /** 判斷這一頁和該單位的關係，寫進 tree。 */
-    public void apply(Tree tree, String snippet) {
+    /** 判斷這一頁和該單位的關係，寫進 tree。等級見 {@link ScoreConfig#nameFactor}。 */
+    public void apply(Tree tree, String snippet, int nameLevel, int fieldLevel) {
         Node root = tree.getRoot();
         String text = TextNormalizer.normalize(root.getTitle() + "\n" + root.getHeadText() + "\n" + root.getBodyText()
                 + "\n" + (snippet == null ? "" : snippet));
@@ -123,13 +150,29 @@ public final class NameQuery {
                 >= ScoreConfig.NAME_FOREIGN_MIN_CHARS;
         if (korean) tree.setNonTaiwan(true);
         tree.setNamePage(kind(root, text, korean));
+        tree.setNameLevels(nameLevel, fieldLevel);
+        tree.setOnlyListed(onlyListed(root));
+    }
+
+    /** 名稱只出現在內文：標題、網域都看不出是這個單位。沒有標題的檔案（標題就是網址）判斷不出來，不算。 */
+    private boolean onlyListed(Node root) {
+        String title = TextNormalizer.normalize(root.getTitle()).strip().toLowerCase(Locale.ROOT);
+        if (title.isEmpty() || title.startsWith("http://") || title.startsWith("https://")) return false;
+        String host = UrlNormalizer.host(root.getUrl()).toLowerCase(Locale.ROOT);
+        if (hostHas(host, hostTokens) || hostHas(host, aliasHosts)) return false;
+        return matcher.find(title).isEmpty() && titleWords.stream().noneMatch(title::contains);
+    }
+
+    /** 網址的路徑有新聞區（/news/、/newsroom/、/News_Archive/）。 */
+    static boolean isNewsUrl(String url) {
+        return url != null && NEWS_PATH.matcher(url).find();
     }
 
     private Tree.NamePage kind(Node root, String text, boolean korean) {
         if (korean) return Tree.NamePage.NONE;
         String host = UrlNormalizer.host(root.getUrl()).toLowerCase(Locale.ROOT);
         boolean thirdParty = QueryRelevance.hostIn(root.getUrl(), ScoreConfig.NAME_THIRD_PARTY_HOSTS);
-        boolean news = NEWS_PATH.matcher(root.getUrl()).find();
+        boolean news = isNewsUrl(root.getUrl());
         if (!thirdParty && !news) {
             // 同名的國外單位很多（soslab 有韓國公司、miulab 有杭州公司），所以要有台灣的證據
             if (hostHas(host, hostTokens) && (host.endsWith(".tw") || !TAIWAN.find(text).isEmpty())) return Tree.NamePage.OFFICIAL;
@@ -137,6 +180,8 @@ public final class NameQuery {
         }
         if (QueryRelevance.capNote(root) != null) return Tree.NamePage.NONE;   // 心得文、文章提到公司不算
         boolean school = host.endsWith(".edu.tw");
+        // 知道官網網域時只認網域：「長榮航空/飛行機師招募」在民航協會網站、「KKday Jobs & Careers」在 jobera.com
+        boolean knownSite = !aliasHosts.isEmpty() || !hostTokens.isEmpty();
         boolean inTitle = false;
         for (String seg : QueryRelevance.TITLE_SEPARATOR.split(root.getTitle())) {
             String s = TextNormalizer.normalize(seg).strip();
@@ -146,7 +191,7 @@ public final class NameQuery {
                     && QueryRelevance.width(s) <= QueryRelevance.width(name) + ScoreConfig.NAME_TITLE_EXTRA_CHARS;
             if (lab && school && nameFirst) return Tree.NamePage.OFFICIAL;   // 學校網站上的老師頁、實驗室頁
             if (JOB.find(s).isEmpty()) continue;
-            return nameFirst && !thirdParty && !school && !news ? Tree.NamePage.OFFICIAL : Tree.NamePage.JOBS;
+            return nameFirst && !knownSite && !thirdParty && !school && !news ? Tree.NamePage.OFFICIAL : Tree.NamePage.JOBS;
         }
         if (!inTitle) return Tree.NamePage.NONE;
         // 「玉山銀行｜徵才中－104人力銀行」：名稱和徵才詞在不同段
@@ -156,6 +201,7 @@ public final class NameQuery {
     /**
      * 同一個官方網域只有分數最高的一頁拿官網加分，其他頁（FAQ、不同參數的首頁）降為徵才頁，不佔滿前幾名；
      * 有實習職缺行、標題又不同的頁面不受限制。
+     * 和徵才無關的官方頁（國衛院的儀器中心、癌症新聞，各在不同子網域）整組結果只留一頁。
      */
     public static void limitOfficialPages(List<Tree> trees) {
         Set<String> seen = new HashSet<>();
@@ -165,10 +211,16 @@ public final class NameQuery {
                     String host = UrlNormalizer.host(t.getRoot().getUrl()).replaceFirst("^www\\.", "");
                     boolean again = !seen.add(host);
                     boolean sameTitle = !seen.add(host + "\n" + t.getRoot().getTitle());
-                    if (sameTitle || (again && t.getQueryLevel() < QueryRelevance.ROOT_POSTING)) {
+                    boolean posting = t.getQueryLevel() >= QueryRelevance.ROOT_POSTING;
+                    boolean secondOther = !posting && !isJobPage(t.getRoot()) && !seen.add("other");
+                    if (sameTitle || (again && !posting) || secondOther) {
                         t.setNamePage(Tree.NamePage.JOBS);
                     }
                 });
+    }
+
+    private static boolean isJobPage(Node root) {
+        return JOB_URL.matcher(root.getUrl()).find() || !JOB.find(TextNormalizer.normalize(root.getTitle())).isEmpty();
     }
 
     /** 網域有一段就是這個名稱（soslab.nccu.edu.tw、careers.tsmc.com）。 */
