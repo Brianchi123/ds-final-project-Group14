@@ -204,9 +204,12 @@ public class SearchCommand extends AbstractCommand {
             String snippet = sources.get(i).result().content();
             matcher.apply(t, snippet, request.preference());
             t.setExpiredYear(ExpiryDetector.expiredYear(t.getRoot().getTitle(), t.getRoot().getUrl(), year));
-            // 截止日常寫在小標（九典「// 收件截止日期 //」是 h3）
+            // 截止日常寫在小標（九典「// 收件截止日期 //」是 h3）或標題（「高鐵全年實習方案招募(2026/12/23收件截止)」）
             t.setExpiredNote(HTMLHandler.isGone(t.getRoot().getError()) ? GONE_NOTE : ExpiryDetector.closedNote(
-                    t.getRoot().getHeadText() + "\n" + t.getRoot().getBodyText(), LocalDate.now(clock)));
+                    t.getRoot().getTitle() + "\n" + t.getRoot().getHeadText() + "\n" + t.getRoot().getBodyText(),
+                    // 系所彙整頁有很多則公告，最晚的截止日超過一年才算過期
+                    QueryRelevance.isDepartmentBoard(t.getRoot())
+                            ? LocalDate.now(clock).minusDays(ScoreConfig.BOARD_MAX_AGE_DAYS) : LocalDate.now(clock)));
             t.setNonTaiwan(ForeignDetector.isNonTaiwan(t.getRoot().getTitle(), t.getRoot().getUrl()));
             relevance.apply(t, snippet);   // 在 setNonTaiwan 之後：名稱查詢會再標記國外同名單位（§6.13）
         }

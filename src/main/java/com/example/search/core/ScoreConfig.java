@@ -343,6 +343,12 @@ public final class ScoreConfig {
             "招募", "徵才", "徵選", "開放", "職缺", "無經驗", "不需經驗", "免經驗", "hiring");
 
     /**
+     * §6.11 薪資情報頁：列的是別人回報的薪水，不是職缺，查詢相關度最高只算「提到」。
+     * 2026-12-24「裕隆集團」第 1、2 名與「陽明海運」第 1 名是比薪水的「…實習生 薪水情報」。
+     */
+    public static final List<String> SALARY_PAGE_WORDS = List.of("薪水情報", "薪資情報", "薪資調查", "薪資公開", "比薪水");
+
+    /**
      * §6.11 相似工作推薦頁：root 標題有這些詞時，查詢相關度最高只算「提到」。
      * 104「與「【商務PM】實習生」相似的工作」：標題裡的職缺只是比對基準，頁面列的是別的職缺（資安、AIoT），
      * 而且讀不到、清單每天變（2026-12-17 快取有 5 筆，全部被標題或摘要判成有職缺行）。
@@ -368,8 +374,23 @@ public final class ScoreConfig {
      * 2026-12-23：18 組查詢前 10 名有 22 筆（TDRI 2026 暑期 4/15、九典 5/8、凱基 2027 實習校內收件 10/28），
      * 有標記的全部是「不適合」；「設計」前 8 名有 6 筆是這種。
      */
-    public static final List<String> DEADLINE_WORDS = List.of("截止", "deadline", "until", "收件", "報名", "apply by");
+    public static final List<String> DEADLINE_WORDS = List.of("截止", "deadline", "until", "收件", "報名", "apply by",
+            "即日起至", "即日起到", "即日起~");
     public static final int DEADLINE_WINDOW_CHARS = 20;
+    /** 這些詞也常出現在標題結尾（「歡迎報名！」），後面的日期要在同一行才算。 */
+    public static final List<String> DEADLINE_SAME_LINE_WORDS = List.of("報名", "收件");
+    /** 日期範圍超過這麼多天時是實習期間，不是收件期間。 */
+    public static final int APPLY_PERIOD_MAX_DAYS = 90;
+    /** 日期範圍前面這麼多字內有 {@link #APPLY_PERIOD_WORDS} 時（「報名期間：」）一律是收件期間。 */
+    public static final int APPLY_LABEL_CHARS = 6;
+    /** 系所公告彙整頁：最晚的截止日超過這麼多天才算過期。 */
+    public static final int BOARD_MAX_AGE_DAYS = 365;
+    /** 沒有截止日、只有公告日的招募公告，超過這麼多天算過期（2022 年的富邦、2025 年的奧美公告）。 */
+    public static final int POSTING_MAX_AGE_DAYS = 180;
+    /** 「期間」那一行有這些詞時是收件期間，不是實習期間。 */
+    public static final List<String> APPLY_PERIOD_WORDS = List.of("報名", "申請", "收件", "招募", "徵才", "應徵", "投遞", "截止");
+    /** 日期寫在「截止」前面時，中間最多幾個字（「(一)下午五點截止」）。 */
+    public static final int DEADLINE_BEFORE_CHARS = 8;
 
     /**
      * §6.12 實習結束日（民國年-月-日）早於今天時算已過期。大港青年實習站的職缺頁沒有截止日，但有這個欄位：

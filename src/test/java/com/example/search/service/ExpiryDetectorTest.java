@@ -94,4 +94,57 @@ class ExpiryDetectorTest {
         assertEquals(0, ExpiryDetector.expiredYear(title, "https://a.com/files/20190305.pdf", 2026));
         assertEquals(0, ExpiryDetector.expiredYear(title, "https://a.com/news/20260305", 2026));
     }
+
+    @Test
+    void dateBeforeTheDeadlineWord() {
+        LocalDate today = LocalDate.of(2026, 12, 24);
+        assertEquals("2026/12/23 截止", ExpiryDetector.closedNote("【實習】台灣高鐵116年全年實習方案招募(2026/12/23收件截止)", today));
+        assertNull(ExpiryDetector.closedNote("【實習】台灣高鐵116年全年實習方案招募(2026/12/24收件截止)", today));   // 當天還能報名
+        assertEquals("2026/03/01 截止", ExpiryDetector.closedNote("長榮航空公司地勤人員招募中(115年3月1日截止)", today));
+        assertEquals("2026/06/15 截止", ExpiryDetector.closedNote("即日起至 2026年6月15日(一)下午五點截止", today));
+        assertNull(ExpiryDetector.closedNote("實習至 2026年8月31日止", today));               // 實習期間
+        assertNull(ExpiryDetector.closedNote("2026/11/01 截止日期：12月30日", today));        // 前面是公告日
+        assertNull(ExpiryDetector.closedNote("115年11月1日截止 ｜ 第二梯 116年1月20日截止", today));
+    }
+
+    @Test
+    void futureInternshipPeriodDoesNotMeanStillOpen() {
+        assertEquals("2026/11/23 截止", ExpiryDetector.closedNote(
+                "實習期間:2027/02/15 - 2027/08/31\n履歷預計投遞截止日:2026/11/23 12:00", TODAY));
+        assertNull(ExpiryDetector.closedNote("第一梯截止 2026/11/23\n第二梯報名期間：2026/12/01～2027/01/15", TODAY));
+    }
+
+    @Test
+    void applyRangeUsesItsEnd() {
+        assertEquals("2026/10/25 截止", ExpiryDetector.closedNote("報名時間2026/09/28~2026/10/25", TODAY));
+        assertEquals("2026/10/25 截止", ExpiryDetector.closedNote("報名時間：\n2026年9月28日 - 2026年10月25日", TODAY));
+        assertNull(ExpiryDetector.closedNote("報名時間：2026/12/01(二)~12/31(四)", TODAY));
+        assertNull(ExpiryDetector.closedNote("報名時間：2026/12/20~1/10", TODAY));
+    }
+
+    @Test
+    void publishDateOnTheNextLineIsNotADeadline() {
+        assertNull(ExpiryDetector.closedNote("2027 實習計畫，歡迎報名!\n2026-12-20 管理員", TODAY));
+        assertNull(ExpiryDetector.closedNote("第1梯次報名簡章及計畫簡介\n日期 : 2026-11-11", TODAY));
+    }
+
+    @Test
+    void rocDeadlineAndOpenEndedStart() {
+        assertNull(ExpiryDetector.closedNote("【實習招募】2027台積電學年實習，歡迎報名!\n2026-11-16 報名截止日期:116年1月31日(日)", TODAY));
+        assertEquals("2026/10/23 截止", ExpiryDetector.closedNote("報名截止時間 有意申請者請於 115年10月23日(星期五)前", TODAY));
+        assertEquals("2026/04/20 截止", ExpiryDetector.closedNote("【報名時間】 即日起至2026/4/20", TODAY));
+        assertNull(ExpiryDetector.closedNote("更新日期 115-12-01", TODAY));
+    }
+
+    @Test
+    void oldAnnouncementWithoutDeadlineIsExpired() {
+        assertEquals("2022/02/16 公告", ExpiryDetector.closedNote("暑期實習招募中，歡迎報名!\n2022-02-16", TODAY));
+        assertNull(ExpiryDetector.closedNote("寒假實習招募中，歡迎報名!\n2026-10-20", TODAY));
+    }
+
+    @Test
+    void longDateRangeIsTheInternshipItself() {
+        assertEquals("2026/12/23 截止", ExpiryDetector.closedNote("高鐵全年實習方案招募(2026/12/23收件截止)\n"
+                + "期間:116 年 7 月 1 日~117 年 8 月 31 日,共 14 個月。 (請有意申請者一併考量)", LocalDate.of(2026, 12, 24)));
+    }
 }
